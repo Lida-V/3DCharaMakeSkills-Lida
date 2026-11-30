@@ -180,6 +180,8 @@ Steps 1–5 can be run at once with `run`. If there is no map, write one with `b
 
 If the root estimates from `place` differ by a few millimetres between the hands and the mesh is mirror-symmetric, you can decide the joints on one hand and mirror them to the other. Then do not assume the mirror plane is x = 0: find it from the left-right centre of the two hands' points. A generated model can sit slightly off centre (about 1 mm in Lida's example), and mirroring at x = 0 doubles that error. Before mirroring, mirror one hand's points and measure the distance to the nearest point of the other hand to confirm the two sides match.
 
+When adjusting wrist, thumb, and finger rolls, watch **which way each bone's local `+Z` axis points**. Because Blender's right-handed rule (`+X × +Y = +Z`) swings the bone axis `+Y` toward `+Z` on a positive local `+X` rotation, pointing `+Z` toward the back of the hand makes positive `+X` rotation hyperextend fingers backward instead of curling into the palm. Keep `lida_hand_rig.py place`'s default `--z-toward palm` (unifying local `+Z` toward the palm across wrist, thumb, and 4-finger bones), and after any roll update automatically assert that rotating every wrist, thumb, and finger bone individually by positive local `+X` (e.g., `+45°`) moves its tip toward the palm in world space, then confirm the curl direction visually in rendered images and video.
+
 ## Examples
 
 ```sh

@@ -373,7 +373,7 @@
       {
         "source": "skills/lida-avatar-workflow/SKILL.md",
         "translation": "skills/lida-avatar-workflow/SKILL.en.md",
-        "source_sha256": "02108400611d748ffe89c4b5f9107c2138e2154c72b7fe26b8bbb4510ee50d30"
+        "source_sha256": "7b277e14b53c3ab40bc8309d08c89e7adf49dc2cea463bbce818f25ed8adc0d3"
       },
       {
         "source": "skills/lida-avatar-workflow/assets/README.md",
@@ -398,7 +398,7 @@
       {
         "source": "skills/lida-avatar-workflow/references/ai-instructions.md",
         "translation": "skills/lida-avatar-workflow/references/en/ai-instructions.md",
-        "source_sha256": "f8764cc3d624da09a1bc12b9b41d539ed4b6e1589ddeea7e3329a25ec1521399"
+        "source_sha256": "44daf0cbf67f1ff989f5f0de68dc8ea0554373eb5e0de65e019c47f9ea5ad304"
       },
       {
         "source": "skills/lida-avatar-workflow/references/cross-engine-look.md",
@@ -433,7 +433,7 @@
       {
         "source": "skills/lida-avatar-workflow/references/hair-workflow.md",
         "translation": "skills/lida-avatar-workflow/references/en/hair-workflow.md",
-        "source_sha256": "ea3c6de49f0c3ff48e14152be95ef9a01979f48d73ed5a71ecbcfce47facb0ee"
+        "source_sha256": "8a5138e38047bb6139e4c418e1b18a33882f382759097b150e1f5b8eb0ce2309"
       },
       {
         "source": "skills/lida-avatar-workflow/references/hand-shape.md",
@@ -443,7 +443,7 @@
       {
         "source": "skills/lida-avatar-workflow/references/input-materials.md",
         "translation": "skills/lida-avatar-workflow/references/en/input-materials.md",
-        "source_sha256": "826a0d5e3966655bfd0a5a78f0506c7fe9e784cd8de805d7926cde7b14ef34d1"
+        "source_sha256": "ef1083dade2056715362daed024a0251209f748153392316198e90d90388443c"
       },
       {
         "source": "skills/lida-avatar-workflow/references/knee-edge-placement.md",
@@ -468,7 +468,7 @@
       {
         "source": "skills/lida-avatar-workflow/references/mesh-weight.md",
         "translation": "skills/lida-avatar-workflow/references/en/mesh-weight.md",
-        "source_sha256": "132a8cdfcc868b90b9ee357c003bb15ee8d4d922c65c564e82c3b0a84c04d97f"
+        "source_sha256": "b22b944fcda6a52bcd5585248e48041de24b064a71f1cbef2d6ef4154df80f6f"
       },
       {
         "source": "skills/lida-avatar-workflow/references/model-tools.md",
@@ -598,7 +598,7 @@
       {
         "source": "skills/lida-avatar-workflow/references/hand-rig.md",
         "translation": "skills/lida-avatar-workflow/references/en/hand-rig.md",
-        "source_sha256": "a031af762bc086475128629490e9f8bad326a87374c03200aa6d5413a6db9891"
+        "source_sha256": "0d3712ef4b0127bd289064ad76c88b427344e9b7736fc554fb349d78e4ddd4a8"
       }
     ]
   },

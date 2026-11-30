@@ -4,7 +4,7 @@
 
 From the [process index](process-index.md), prepare only materials needed now. Consistency of character, proportions, scale, and pose matters more than image count.
 
-New production from images assumes a 3D generation service such as Tripo creates base models or part-specific references, followed by correction in software such as Blender. Supply reference images, generation service, and modeling software separately. Inspect and finish the generated mesh, motion, and agreement with the art. Correcting an existing model does not require new generation.
+New production from images assumes a 3D generation service such as Tripo creates base models or part-specific references, followed by correction in software such as Blender. **When generating a new 3D model via TripoMCP, always use Smartmesh P2.0 and a T-pose.** Supply reference images, generation service, and modeling software separately. Inspect and finish the generated mesh, motion, and agreement with the art. Correcting an existing model does not require new generation.
 
 ## Materials to prepare
 
