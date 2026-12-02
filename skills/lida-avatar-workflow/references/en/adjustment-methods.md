@@ -15,6 +15,23 @@ Separate causes before choosing displacement, reference axes, and fixed regions.
 5. Update corresponding clothes, ornaments, support surfaces, and corrective keys.
 6. Compare neutral, intermediate, required maximum, and return; record saved-file preservation and open issues.
 
+## Match frontal chin length and profile depth to the drawing
+
+Use a neutral closed mouth and an orthographic model render. Level the outer eye corners in front and align the nose tip in profile. Treat head tilt or an open mouth as a separate condition. Where hair, collar or ink overlaps the jaw, render the face alone and consistently pick one side of the outline, such as the transition from skin to ink.
+
+1. Draw a horizontal line through the center of the lip seam. W is the distance between its intersections with the cheeks, and H is the vertical distance from that line to the chin tip. Calculate H/W independently for each comparable drawing. Report the range and average equally authoritative views for the target r. If one drawing governs the design, use its ratio. Allow for uncertainty at thick or blurred outlines.
+2. Measure that same model span in real units as Wmm. Downward chin displacement is Wmm × (r − model H/W). A negative value moves the chin up. Eye spacing and maximum head width measure different spans. For millimeters from an orthographic image, calibrate with a known length at the same depth or the effective camera field of view.
+3. Divide each side from the centerline to the cheek intersection into quarters. At each station, normalize the vertical distance to the jaw outline by W. Interpolate the center and intermediate corrections, fading to zero at the lips, ears and neck seam. In profile, separately measure the horizontal offset between lower lip and chin using the mouth as the anchor. For the back of the skull, hide the hair, align nose tip, chin and crown, then compare sections behind the ears down to the nape.
+4. Apply the same basis displacement once to each corresponding expression shape. Distinguish UV splits, nearby oral surfaces and the neck boundary. Remeasure H/W and both sets of intermediate stations in the new front render, and lip-to-chin depth in profile. Test an open mouth, raised mouth corners and neck rotation, then read back the delivery format.
+
+The [face ratio calculator](../../scripts/lida_face_ratio.py) converts measured image spans to a signed millimeter displacement. The following synthetic example uses width and height in pixels for each pair. The views can have different pixel scales.
+
+```sh
+python scripts/lida_face_ratio.py --reference 80 24 --reference 160 56 --model 120 30 --width-mm 100 --after 240 78
+```
+
+The example target is 0.325 and the chin moves down 7.5 mm. The new render also measures 0.325. Landmark selection and visible deformation still require inspection.
+
 ## Choose adjustments for the symptom
 
 | Symptom | What to edit | Check together |

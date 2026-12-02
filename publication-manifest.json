@@ -221,7 +221,9 @@
     "skills/lida-avatar-workflow/scripts/lida_joint_check.py",
     "tests/test_joint_check.py",
     "skills/lida-avatar-workflow/scripts/lida_spring_check.py",
-    "tests/test_spring_check.py"
+    "tests/test_spring_check.py",
+    "skills/lida-avatar-workflow/scripts/lida_face_ratio.py",
+    "tests/test_face_ratio.py"
   ],
   "asset_sha256": {
     "skills/lida-avatar-workflow/assets/actual-knee-bend.png": "bab57a7ad833fadea8c9154e9cd6ed4692d911e8c70a9c66d24feac4538ef5e4",
@@ -303,7 +305,8 @@
     "skills/lida-avatar-workflow/scripts/lida_reference_check.py": "GPL-3.0-or-later",
     "skills/lida-avatar-workflow/scripts/lida_hand_rig.py": "GPL-3.0-or-later",
     "skills/lida-avatar-workflow/scripts/lida_joint_check.py": "GPL-3.0-or-later",
-    "skills/lida-avatar-workflow/scripts/lida_spring_check.py": "GPL-3.0-or-later"
+    "skills/lida-avatar-workflow/scripts/lida_spring_check.py": "GPL-3.0-or-later",
+    "skills/lida-avatar-workflow/scripts/lida_face_ratio.py": "GPL-3.0-or-later"
   },
   "visible_provenance": {
     "name": "Lida",
@@ -393,7 +396,7 @@
       {
         "source": "skills/lida-avatar-workflow/references/adjustment-methods.md",
         "translation": "skills/lida-avatar-workflow/references/en/adjustment-methods.md",
-        "source_sha256": "8331948eef1a6c7fea6c57daee2a98185350942055d6142029341dabe0c3e9ec"
+        "source_sha256": "186ba76da709f76d21a7c3e6c9d06aac7854b994ea4ad6c6d5e4612a7ca310b8"
       },
       {
         "source": "skills/lida-avatar-workflow/references/ai-instructions.md",
