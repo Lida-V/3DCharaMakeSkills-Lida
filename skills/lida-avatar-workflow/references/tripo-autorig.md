@@ -44,6 +44,24 @@
 5. **骨を先に、次に網目とウェイトを調整する。** [骨構成のCLI](model-tools.md#骨構成と人型への割当を調べる)で明示したリグと対応表を調べ、[画像・動作の判定](mechanical-visual-review.md)も分けて記録する。 本人左右、親子関係、人型への割当、関節中心、局所軸、基準姿勢を調べる。曲がる位置が違えば骨を直し、面の流れと重みの遷移を合わせる。[骨と基準姿勢の確認](mesh-weight.md#網目を直す前に骨と基準姿勢を確かめる)と[手指の骨・重み](hand-shape.md)を使う。名前が合うだけで割当成功としない。
 6. **動作と保存を確認する。** 肩・肘・股・膝・足首・手指について用途に必要な単独・左右・複合動作の途中、最大、戻りを確認する。服・髪・装飾の追従と貫通も照合し、別名保存・再読込する。変更部と保持部、必要な表情・揺れ・使用先の残件を次へ渡す。
 
+## 返却を取り込む：`lida_rig_return.py`
+
+Tripo の返却は、作例では**全体が高さ1にそろえられ、中心が原点・底が0**で返り、部品の名前と点の並びは送ったまま（重なった点がまとめられて、点が少し減る部品もある）でした。返却のメッシュで置き換えず、**送ったFBXの枠へ戻して、骨と重みだけを自分のモデルへ写します**。どれも入力のファイルを変えません。
+
+```sh
+blender --background --factory-startup --python lida_rig_return.py -- inspect --returned return.fbx --sent sent.fbx --report inspect.json
+blender --background --factory-startup --python lida_rig_return.py -- apply --input model.blend --returned return.fbx --sent sent.fbx --map map.json --out rigged.blend --report apply.json
+blender --background --factory-startup --python lida_rig_return.py -- rigid-follow --input rigged.blend --rig Armature --bone J_Bip_C_Head --object Face --object Hair --report head.json
+blender --background --factory-startup --python lida_rig_return.py -- bands --input rigged.blend --object Hair --report bands.json
+```
+
+- **`inspect`**：返却を送ったFBXの枠へ戻す倍率と移動、部品ごとに点の並びが保たれたか、骨の一覧を出します。部品ごとに、**点ごとの主な骨の枝（その骨・親・子）の外にある重みの割合**も出し、多ければ警告にします。
+- **`apply`**：`map.json` の表（自分のモデルの物体 → 返却の部品と材質）に従い、点の並びと位置が同じなら番号で、違えばいちばん近い点で重みを写します（距離を報告）。骨格は物体の行列を単位行列にし、各部品に Armature モディファイアを付けます。後始末の規則（骨を外す・移す・高さより上は指定の骨だけ・なめらかに置き換える・別の部品の表面から写す）も表に書けます。書き方はツールの先頭の説明にあります。
+- **`rigid-follow`**：頭の骨だけを回し（向き・うなずき・かしげ）、顔と髪の点が「頭と一緒に固く動いた場合」からどれだけずれるかを、高さの帯ごとに出します。首と頭を一緒に回すと、ずれが半分に見えて見落とします。
+- **`bands`**：部品の高さの帯ごとに、骨の重みの平均を出します。どの高さで重みが切り替わるかを見て、後始末の規則の高さを決めます。
+
+**初期の重みのよくある誤り**（作例で繰り返し出た物）：髪・頭・耳・髪飾りに肩・上腕の重み、頭の上の髪に首の重み、袖に指・手・太腿の重み、厚底の履物に脚の重み、帯の高さの服に太腿の重み、目の骨が眼球の中心からずれている。`inspect` の警告は「枝の外の重み」を挙げるだけなので、直すかどうかは、ポーズを付けた画像と `rigid-follow` の数で決めます。左右の脚にまたがる裾の混ざりのように、意図した混ざりもあります。
+
 オートリグは調整の出発点です。人型に翼がある場合も、身体の人型骨格と翼の補助骨は分けて設計します。髪・翼・衣装の支持、眼球の視線、表情キー、揺れが自動で完成するとは扱いません。網目を大きく作り直した場合は重みと依存部品を再対応し、オートリグだけを無条件に繰り返さず原因を診断します。
 
 ## つまずいた時の判断

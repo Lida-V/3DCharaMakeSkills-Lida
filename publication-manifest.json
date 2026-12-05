@@ -243,7 +243,9 @@
     "skills/lida-avatar-workflow/assets/retexture-flow.png",
     "skills/lida-avatar-workflow/assets/retexture-flow.svg",
     "skills/lida-avatar-workflow/assets/root-spring-center.png",
-    "skills/lida-avatar-workflow/assets/root-spring-center.svg"
+    "skills/lida-avatar-workflow/assets/root-spring-center.svg",
+    "skills/lida-avatar-workflow/scripts/lida_rig_return.py",
+    "tests/test_rig_return.py"
   ],
   "asset_sha256": {
     "skills/lida-avatar-workflow/assets/actual-knee-bend.png": "bab57a7ad833fadea8c9154e9cd6ed4692d911e8c70a9c66d24feac4538ef5e4",
@@ -334,7 +336,8 @@
     "skills/lida-avatar-workflow/scripts/lida_hand_rig.py": "GPL-3.0-or-later",
     "skills/lida-avatar-workflow/scripts/lida_joint_check.py": "GPL-3.0-or-later",
     "skills/lida-avatar-workflow/scripts/lida_spring_check.py": "GPL-3.0-or-later",
-    "skills/lida-avatar-workflow/scripts/lida_face_ratio.py": "GPL-3.0-or-later"
+    "skills/lida-avatar-workflow/scripts/lida_face_ratio.py": "GPL-3.0-or-later",
+    "skills/lida-avatar-workflow/scripts/lida_rig_return.py": "GPL-3.0-or-later"
   },
   "visible_provenance": {
     "name": "Lida",
@@ -374,7 +377,7 @@
       {
         "source": "README.md",
         "translation": "README.en.md",
-        "source_sha256": "12c05bfefd72f3e516e423ff1ae98b641adf9d9ef3ff31b9e276884fb5102bd3"
+        "source_sha256": "9106a80b503aadf2a24129de27b3dcdf80ee3ecd7d136e012565a87b5dc4d040"
       },
       {
         "source": "UPDATING.md",
@@ -404,7 +407,7 @@
       {
         "source": "skills/lida-avatar-workflow/SKILL.md",
         "translation": "skills/lida-avatar-workflow/SKILL.en.md",
-        "source_sha256": "da49584dd04af2dbbf3157d9befc25f4d9c0fc0a81d2ac6d71c65b3fc0ecfdd3"
+        "source_sha256": "984979eb45c278dc8db713303cf715d55d887970d380b6f5035fba0bd01aa4bb"
       },
       {
         "source": "skills/lida-avatar-workflow/assets/README.md",
@@ -504,7 +507,7 @@
       {
         "source": "skills/lida-avatar-workflow/references/model-tools.md",
         "translation": "skills/lida-avatar-workflow/references/en/model-tools.md",
-        "source_sha256": "89298e49f61d09bddc1533357bdeb01ce97430f2eeb66d79ff71fb393bbb3cc9"
+        "source_sha256": "2d72f57467341b38cedf824552def4ee9875c6a89227997ab76f8ac5aaa34839"
       },
       {
         "source": "skills/lida-avatar-workflow/references/mouth-shapes.md",
@@ -554,7 +557,7 @@
       {
         "source": "skills/lida-avatar-workflow/references/tripo-autorig.md",
         "translation": "skills/lida-avatar-workflow/references/en/tripo-autorig.md",
-        "source_sha256": "f6987639ed98ba36e1cff278babccff85bdc5cd51034f4abb8adc37349a69b0c"
+        "source_sha256": "8863d6531d089ebe19ae8505d378a9fc859be78c38f1fa1b9b61d88b65c7b55a"
       },
       {
         "source": "skills/lida-avatar-workflow/references/usage-and-attribution.md",

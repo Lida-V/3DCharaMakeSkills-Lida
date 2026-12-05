@@ -44,6 +44,24 @@ Do not uniformly coarsen face/fingers/joints merely for size. Record upload FBX 
 5. **Adjust bones before topology and weights.** Inspect the explicit rig/mapping using the [skeleton CLI](model-tools.md), recording [image/motion assessment](mechanical-visual-review.md) separately. Check character left/right, hierarchy, humanoid assignments, joint centers, local axes, and reference pose. Correct misplaced bending centers before aligning face flow and weight transitions. Use [bone/reference-pose checks](mesh-weight.md) and [hand bones/weights](hand-shape.md). Matching names alone does not prove correct mapping.
 6. **Check motion and saving.** For shoulders, elbows, hips, knees, ankles, and fingers, inspect intermediate, maximum, and return phases of required individual, left/right, and combined motions. Check clothing/hair/accessory following and penetration; save under another name and reopen. Handoff changing/preserved regions and outstanding expression, secondary-motion, and destination checks.
 
+## Bring the return in: `lida_rig_return.py`
+
+In the example, Tripo returned the model **scaled to a height of 1, centred at the origin with its bottom at 0**, keeping the part names and vertex order you sent (some parts lose a few vertices where coincident points were merged). Do not replace your meshes with the returned ones; **fit the return back onto the FBX you sent and copy only the bones and weights onto your own model**. None of the commands changes its input files.
+
+```sh
+blender --background --factory-startup --python lida_rig_return.py -- inspect --returned return.fbx --sent sent.fbx --report inspect.json
+blender --background --factory-startup --python lida_rig_return.py -- apply --input model.blend --returned return.fbx --sent sent.fbx --map map.json --out rigged.blend --report apply.json
+blender --background --factory-startup --python lida_rig_return.py -- rigid-follow --input rigged.blend --rig Armature --bone J_Bip_C_Head --object Face --object Hair --report head.json
+blender --background --factory-startup --python lida_rig_return.py -- bands --input rigged.blend --object Hair --report bands.json
+```
+
+- **`inspect`** reports the scale and offset that fit the return onto the sent FBX, whether each part kept its vertex order, and the bones. For each part it also reports **the share of weight outside each vertex's own branch** (its main bone, that bone's ancestors and descendants) and warns when it is large.
+- **`apply`** follows the table in `map.json` (your model's object → returned part and material) and copies weights by vertex index when order and positions match, otherwise from the nearest point (the distance is reported). The armature gets an identity object matrix, and each part gets an Armature modifier. Clean-up rules (remove or move a bone, keep only listed bones above a height, blend smoothly to new weights, copy from another part's surface) can be written in the same table; the format is in the tool's header.
+- **`rigid-follow`** turns the head bone alone (turn, nod, tilt) and reports, by height band, how far face and hair vertices stray from moving rigidly with the head. Turning neck and head together halves the error and hides it.
+- **`bands`** lists the mean bone weights per height band of a part, so you can see where weights switch and choose heights for clean-up rules.
+
+**Common errors in the initial weights** (seen repeatedly in the examples): shoulder and upper-arm weight on hair, head, ears and hair ornaments; neck weight on the hair above the head; finger, hand and thigh weight on sleeves; leg weight on platform shoes; thigh weight on clothing at sash height; eye bones off the eyeball centre. `inspect` only lists weight outside the branch; decide what to fix from posed images and the `rigid-follow` numbers. Some mixing is intended, such as a hem shared between both legs.
+
 Auto-rigging is a starting point. A winged humanoid still needs separate designs for the body humanoid skeleton and auxiliary wing bones. Hair/wing/clothing support, eye gaze, expressions, and secondary motion are not automatically finished. After major topology reconstruction, restore weight/dependency correspondence and diagnose the cause rather than repeatedly auto-rigging without a reason.
 
 ## Decisions when something goes wrong
