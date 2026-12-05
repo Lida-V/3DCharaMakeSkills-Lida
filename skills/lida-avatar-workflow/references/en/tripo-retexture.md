@@ -63,6 +63,26 @@ Do not add lighting shadows, glow, or background decorations; use a plain light 
 5. **Match the color tone with parts that were not repainted.** Place before and after side by side from the same camera and compare skin to skin and white to white. Measure skin color with the median rather than the mean (the mean is pulled by eye and margin colors). Check the skin difference between face and neckline in a frontal close-up.
 6. When applying a toon or similar shader, first make a plain material per part that reads the returned base color, then reapply the shader.
 
+## With the tool: `lida_retexture_kit.py`
+
+![Original schematic: export each group as one object with one material and draw guides, fit the reference images' bounding boxes, and match the return by points and face direction to copy UVs per corner](../../assets/retexture-kit-flow.png)
+
+This tool does steps 1 to 3 above without rewriting a script for each production. No command saves its input; results go to new paths.
+
+```sh
+blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python lida_retexture_kit.py -- export --input model.blend --groups groups.json --out-dir kit --report kit-report.json
+blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python lida_retexture_kit.py -- fit-refs --kit kit/kit.json --refs generated --out-dir refs-fitted --report fit-report.json
+blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python lida_retexture_kit.py -- import --input model.blend --kit kit/kit.json --return head=returned/head --return body=returned/body.glb --out model-retex.blend --report import-report.json
+```
+
+- **Group table:** `{"groups": {"head": {"objects": ["Head"]}, "lower_body": {"objects": ["Dress#SkirtMat", "Sash"], "cull_back": false}}}`. `Object#Material` puts only that material's faces in the group.
+- **export:** for each group, the current shape (with modifiers that change the vertex count, such as an outline, switched off) becomes one object with one material in world coordinates, keeping only the render UV layer (named `UVMap`), and is written as FBX by default or GLB with `--format glb`. The material is a Principled reading the first base-colour image found; two or more base-colour images in a group are a warning. The file is read back and objects, materials, vertices, faces and UV layers are counted. If faces are lost on read-back, look for overlapping or zero-area faces. Front and back are drawn with the same orthographic frame: `guide_<view>.png` (grey shading with the wireframe, transparent), `guide_<view>_bg.png` (on a light background, for the image generator) and `current_<view>.png` (current colours), with the group list `kit.json`. For a head open at the back, `cull_back` skips back faces.
+- **fit-refs:** fits `<group>_front.png` and `<group>_back.png` in the `--refs` folder to the guide's bounding box, separately in x and y (lines thinner than 9 pixels are removed first). The picture is not redrawn; only its placement changes. A change beyond `--max-change` (12% by default) is refused. The silhouette overlap (IoU) before and after is recorded. A picture without transparency is outlined by its difference from the corner colour, with a warning.
+- **import:** if a return (FBX or GLB) is in a different frame from the sent file, it is fitted back by bounding box. How far the returned points lie from the sent points is reported, with a warning that the return may come from another version. For a group whose UVs came back as sent (hair with Kanzashi strand UVs, for example), UV layers are left alone and only the image is replaced. For a group whose UVs were rebuilt, each face of the model is matched to a returned face whose corners all lie within `--tol-mm` (0.6 mm by default), facing the same way and with the same corner count, and the UVs are copied per corner into a new layer. Faces without a match take the centre UV of the nearest returned face, and their number is a warning. By default the old UV layers are removed and the new layer takes the old render layer's name, so material references keep working; layers that other materials name are kept with a warning. `--keep-old-uv` keeps all old layers and names the new one `UVMap_retex`. Materials are copied with the returned image. When two groups share one material slot, a slot is appended with a warning (check outline material offsets). Points are never moved, and this is checked.
+- Exit codes: 0 no warnings, 2 warnings, 1 input or execution errors.
+
+Verified scope: on one other production, `export` matched the FBX sent in production for the head and ears, per corner in position and UV; `fit-refs` matched the production scales and overlaps within 0.002 (a difference of resampling); and `import` matched the production result in UVs and per-face group for five groups and five objects. How a service treats the file (whether it re-unwraps, how it splits parts) must be checked against its documentation and the return.
+
 ## Troubleshooting
 
 | Symptom | Check first | Direction |

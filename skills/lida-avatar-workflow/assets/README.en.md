@@ -2,7 +2,7 @@
 
 [Japanese source](README.md)
 
-The [English diagram index](../references/en/diagram-index.md) links all 36 PNG/SVG pairs to their chapters. PNG is for display; SVG is for enlargement. Shared figures retain Japanese labels; English chapter captions and legends explain their numbers, colors, directions, fixed areas, and line meanings.
+The [English diagram index](../references/en/diagram-index.md) links all 37 PNG/SVG pairs to their chapters. PNG is for display; SVG is for enlargement. Shared figures retain Japanese labels; English chapter captions and legends explain their numbers, colors, directions, fixed areas, and line meanings.
 
 ## Production reference model
 
@@ -30,6 +30,7 @@ All figures are original instructional schematics except the two historical knee
 | `root-spring-center` | Without a center, a spring chain tilts back just from moving forward; with Root as the spring center the travel is excluded. Travel goes on Root, body sway on the hips |
 | `spring-chain-weights` | A spring chain split into columns and segments: weight 1 at a bone's middle and half at a joint, blended with the next column by position, fading from the current weights at the top; the four kinds of `lida_spring_build.py` |
 | `pose-stretch-smoothing` | The ends of edges stretched in a pose become seeds, grow by three rings, mix with the neighbour average while coincident points stay equal, and every pose is counted again; the flow of `lida_pose_stretch.py`, with example numbers |
+| `retexture-kit-flow` | Export a group as one object with one material and draw guides, fit the reference image box separately in x and y, fit the return frame back, copy UVs only from faces whose corners, direction and distance agree, and how UV layers are handled; the flow of `lida_retexture_kit.py` |
 | `accessory-ring-fit` | Measure against the enclosing shape, move only the radius in ring coordinates, and bring bands to the target gap; placement is decided by a person |
 | `eye-structure-flow` | Eye surface, iris/pupil, sclera, optional reflection layer, and lines that must not rotate with the eyeball |
 | `eye-layer-stack` | Section of a generated plate eye and how to select the faces to remove; the four layers (eyeball, glass sphere, upper-lid shadow, highlights) and what each is attached to; iris shrinking with expression; highlights trembling with emotion. Dimensions, factors, and tremble patterns are illustrative |
@@ -61,6 +62,6 @@ Shapes, dimensions, row counts, and version symbols are not common settings. Mat
 
 ## Attribution visible on standalone figures
 
-All 36 SVG/PNG pairs have a margin below the explanation displaying “© 2026 Lida · 3DCharaMakeSkills-Lida” and `github.com/Lida-V/3DCharaMakeSkills-Lida`. This identifies the origin when an image is shared alone without covering text, lines, or arrows.
+All 37 SVG/PNG pairs have a margin below the explanation displaying “© 2026 Lida · 3DCharaMakeSkills-Lida” and `github.com/Lida-V/3DCharaMakeSkills-Lida`. This identifies the origin when an image is shared alone without covering text, lines, or arrows.
 
 The original SVG shapes and text are preserved; PNG is rendered from SVG. Check that the attribution band is readable in both. Adding the band did not change the usage terms.

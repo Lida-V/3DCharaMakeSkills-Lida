@@ -15,6 +15,7 @@
 | 進むだけで揺れ物が傾く | 進む分を Root に、体の傾きを腰に入れ、Root を揺れの中心にする | [二次揺れ](secondary-motion.md) | [PNG](../assets/root-spring-center.png) / [SVG](../assets/root-spring-center.svg) |
 | 揺れ物の骨と重みを作る | 列と節に分け、骨の中ほどで1・関節で半々、隣の列と混ぜて境で裂けないようにする | [二次揺れ](secondary-motion.md#鎖と重みを作りvrmの揺れを設定するlida_spring_buildpy) | [PNG](../assets/spring-chain-weights.png) / [SVG](../assets/spring-chain-weights.svg) |
 | ポーズで伸びた辺の周りの重み | 長く伸びた辺の両端から3輪だけ隣とならし、全部のポーズで数え直して悪くなっていないかを見る | [曲がるメッシュ](mesh-weight.md#全身のポーズで伸びた辺を数えその周りだけ重みをならすlida_pose_stretchpy) | [PNG](../assets/pose-stretch-smoothing.png) / [SVG](../assets/pose-stretch-smoothing.svg) |
+| 再テクスチャの書き出しと取り込み | 1物体・1材質とガイド、参照画像の外枠の合わせ、角・向き・距離のそろう面だけでUVを写す | [Tripoでの再テクスチャ](tripo-retexture.md#道具で行うlida_retexture_kitpy) | [PNG](../assets/retexture-kit-flow.png) / [SVG](../assets/retexture-kit-flow.svg) |
 | 局所補正の境目 | 移動量と戻す幅を別々に決める。修正マスクとスキンウェイトは別 | [調整方法](adjustment-methods.md) | [PNG](../assets/local-mask-transition.png) / [SVG](../assets/local-mask-transition.svg) |
 | 装飾の白飛び・曇り・細部の潰れ | M1割当/画像設定/UV・M2材質値/共有先・M3形/法線を分け、共有材質への波及と保持を確認 | [装飾の材質補正](accessory-materials.md) | [PNG](../assets/material-repair-selection.png) / [SVG](../assets/material-repair-selection.svg) |
 | 飾りの食い込み・浮き | F1相手を包む外形で測る・F2輪の座標で半径だけ動かす・F3帯は目標のすき間へ、上は入った所だけ外へ・F4崩れた方法と判定の表。置き方は人が決める | [飾りを体・頭へ合わせる](accessory-fit.md) | [PNG](../assets/accessory-ring-fit.png) / [SVG](../assets/accessory-ring-fit.svg) |

@@ -12,7 +12,7 @@ An AI-agent skill for creating 3D characters from reference illustrations (Japan
 | --- | --- | --- |
 | Skill | 1 | `lida-avatar-workflow`. Start from [SKILL.en.md](skills/lida-avatar-workflow/SKILL.en.md) and read only the chapters the current stage needs |
 | Stage chapters | 39 | See the table below. Every chapter is in Japanese and English |
-| Diagrams | 36 pairs | Original schematics (PNG and SVG). [Diagram index](skills/lida-avatar-workflow/references/en/diagram-index.md) |
+| Diagrams | 37 pairs | Original schematics (PNG and SVG). [Diagram index](skills/lida-avatar-workflow/references/en/diagram-index.md) |
 | Tools | 12 | Scripts for measuring, checking, and fitting, run in background Blender |
 | Reference model | 1 | A finished VRM 1.0, bundled in the official ZIP under its own terms |
 
@@ -50,6 +50,7 @@ All run in background Blender (or plain Python) and never save the input file. R
 | `lida_spring_check.py` | Runs the VRM springs on a test motion and counts drift at rest, lag behind the parent, and the state after stopping per chain | [Secondary motion](skills/lida-avatar-workflow/references/en/secondary-motion.md) |
 | `lida_spring_build.py` | Builds spring bones and weights for hair, hems, sleeves, tails and dangling ornaments from a table, then adds VRM spring values, colliders and end bones | [Secondary motion](skills/lida-avatar-workflow/references/en/secondary-motion.md) |
 | `lida_pose_stretch.py` | Puts several whole-body poses on the model, counts stretched edges per object, smooths weights only around them, and counts every pose again | [Bending meshes](skills/lida-avatar-workflow/references/en/mesh-weight.md) |
+| `lida_retexture_kit.py` | Exports retexture groups as one object with one material with guides, fits reference images to the guides, and copies the returned UVs per corner by matching points and face direction | [Tripo retexturing](skills/lida-avatar-workflow/references/en/tripo-retexture.md) |
 | `lida_accessory_fit.py`, `lida_accessory_fit_panel.py` | Measuring the gap between crowns, armlets, or chokers and the body; fitting that keeps the shape (the panel is optional) | [Fitting accessories](skills/lida-avatar-workflow/references/en/accessory-fit.md) |
 | `lida_penetration_check.py` | Lists every place hair or cloth passes through, proposes a repair, compares before and after | [Penetration check](skills/lida-avatar-workflow/references/en/penetration-check.md) |
 | `lida_vrm_check.py` | Missing settings in an exported VRM (materials, spring bones, look-at, expressions, images) | [Checks for what is easy to miss](skills/lida-avatar-workflow/references/en/automated-checks.md) |

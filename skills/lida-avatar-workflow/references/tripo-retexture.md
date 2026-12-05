@@ -63,6 +63,26 @@
 5. **貼り直さなかった部品と色味をそろえる。** 同じカメラで前後を並べ、肌どうし・白どうしを比べます。肌の色は、平均ではなく中央値で測ってそろえます（目や余白の色に平均が引かれるため）。顔と首元の肌の差は、正面から拡大して見ます。
 6. トゥーンなどのシェーダーを当てる場合は、返却の基本色を読む普通の材質を部品ごとに作ってから当て直します。
 
+## 道具で行う：`lida_retexture_kit.py`
+
+![組ごとに1物体・1材質で書き出してガイドを描き、参照画像の外枠を合わせ、返却を点と面の向きで照らしてUVを角ごとに写す自作模式図](../assets/retexture-kit-flow.png)
+
+上の1〜3を、制作ごとにスクリプトを書き直さずに行う道具です。どのコマンドも入力を保存せず、結果は新しい場所へ書きます。
+
+```sh
+blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python lida_retexture_kit.py -- export --input model.blend --groups groups.json --out-dir kit --report kit-report.json
+blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python lida_retexture_kit.py -- fit-refs --kit kit/kit.json --refs generated --out-dir refs-fitted --report fit-report.json
+blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python lida_retexture_kit.py -- import --input model.blend --kit kit/kit.json --return head=returned/head --return body=returned/body.glb --out model-retex.blend --report import-report.json
+```
+
+- **組の表：** `{"groups": {"head": {"objects": ["Head"]}, "lower_body": {"objects": ["Dress#SkirtMat", "Sash"], "cull_back": false}}}`。`物体#材質` で、その材質の面だけを組に入れます。
+- **export：** 組ごとに、今の形（外形の線のように点の数を変えるモディファイアは切る）を世界の座標で1物体・1材質にし、描画用のUVの層だけ（名前は `UVMap`）を残して書き出します（既定はFBX、`--format glb` も可）。材質は最初に見つかった基本色の画像を読むPrincipledです。組に基本色の画像が2枚以上あると警告にします。書いたファイルを読み戻して、物体・材質・点・面・UVの層を数えます。読み戻しで面が減ったら、重なった面や面積0の面を探します。前・後ろを同じ枠の平行投影で描き、`guide_<向き>.png`（灰色の陰影と網目、背景透過）、`guide_<向き>_bg.png`（明るい背景つき、画像生成に渡す用）、`current_<向き>.png`（今の色）と、組の一覧 `kit.json` を作ります。後ろが開いた頭は `cull_back` で裏面を描きません。
+- **fit-refs：** `--refs` のフォルダの `<組>_front.png`・`<組>_back.png` を、ガイドの外枠へ縦横別々に合わせます（9画素より細い線は先に消す）。絵は描き直さず、置き方だけ変えます。変える量が `--max-change`（既定 12%）を超える物は断ります。合わせる前後の輪郭の重なり（IoU）を記録します。背景が透過していない絵は、角の色との差で輪郭を取り、警告にします。
+- **import：** 返却（FBX・GLB）の枠が送ったファイルと違えば、外枠で戻します。返却の点が送った点からどれだけ離れているかも出し、離れていれば「別の版から作られた」と警告します。UVが送ったままの組（Kanzashiの毛束のUVの髪など）は、UVの層に触らず画像だけ差し替えます。UVが作り直された組は、モデルの面ごとに、角が全部 `--tol-mm`（既定 0.6mm）以内で、面の向きが同じで、角の数が同じ返却の面を探し、UVを角ごとに新しい層へ写します。対応の無い面は、いちばん近い返却の面のUVの中心を当て、数を警告にします。既定では古いUVの層を消し、新しい層に元の描画用の層の名前を付けます（材質の参照が切れない）。ほかの材質が名前で使っている層は残して警告にします。`--keep-old-uv` で古い層をすべて残し、新しい層は `UVMap_retex` にします。材質は写しを作って返却の画像に替えます。1つの材質の枠を2つの組が分け合うときは、枠を足して警告にします（外形の線の材質のずらしを確かめる）。点は動かさず、動いていないことを確かめます。
+- 終了コードは 0＝警告なし、2＝警告あり、1＝入力・実行の誤り。
+
+確認範囲：別の制作1体で、`export` の頭と耳が制作で送ったFBXと角ごとの位置とUVまで一致し、`fit-refs` の倍率と重なりが制作の値と0.002以内で一致し（拡大縮小の方法の差）、`import` のUVと面ごとの組が5つの組・5つの物体で制作の結果と一致しました。サービス側の扱い（UVを作り直すか、部品をどう分けるか）は、サービスの仕様と返却を見て確かめてください。
+
 ## つまずいた時の判断
 
 | 症状 | 先に確認すること | 調整の方向 |

@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1132" viewBox="0 0 1500 1132">
+<defs><marker id="ar182d45" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#182d45"/></marker><marker id="ar82909f" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#82909f"/></marker><marker id="arc44957" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#c44957"/></marker><marker id="ar247bb8" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#247bb8"/></marker><marker id="ar258c71" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#258c71"/></marker><marker id="arbd8532" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#bd8532"/></marker><marker id="ar8954a5" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#8954a5"/></marker><marker id="ar6f8192" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#6f8192"/></marker></defs>
+<rect width="1500" height="1010" fill="#f3f6fa"/>
+<text x="38" y="62" font-family="Meiryo, sans-serif" font-size="34" font-weight="700" fill="#182d45">lida_retexture_kit.py：書き出し・参照画像の合わせ・返却の取り込み</text>
+<text x="38" y="105" font-family="Meiryo, sans-serif" font-size="21" font-weight="400" fill="#82909f">自作模式図。0.6mm・12%・9画素は既定値</text>
+<rect x="40" y="130" width="460" height="400" rx="12" fill="#ffffff" stroke="#d9e3ed" stroke-width="2"/>
+<text x="62" y="176" font-family="Meiryo, sans-serif" font-size="23" font-weight="700" fill="#182d45" text-anchor="start">① export：1物体・1材質で書き出す</text>
+<rect x="70" y="210" width="120" height="44" rx="8" fill="#f7fafd" stroke="#247bb8" stroke-width="2.5"/>
+<text x="130" y="239" font-family="Meiryo, sans-serif" font-size="19" font-weight="700" fill="#247bb8" text-anchor="middle">上衣</text>
+<line x1="192" y1="232" x2="262" y2="262" stroke="#6f8192" stroke-width="2.5"/>
+<rect x="70" y="268" width="120" height="44" rx="8" fill="#f7fafd" stroke="#258c71" stroke-width="2.5"/>
+<text x="130" y="297" font-family="Meiryo, sans-serif" font-size="19" font-weight="700" fill="#258c71" text-anchor="middle">帯</text>
+<line x1="192" y1="290" x2="262" y2="262" stroke="#6f8192" stroke-width="2.5"/>
+<rect x="70" y="326" width="120" height="44" rx="8" fill="#f7fafd" stroke="#bd8532" stroke-width="2.5"/>
+<text x="130" y="355" font-family="Meiryo, sans-serif" font-size="19" font-weight="700" fill="#bd8532" text-anchor="middle">袖</text>
+<line x1="192" y1="348" x2="262" y2="262" stroke="#6f8192" stroke-width="2.5"/>
+<rect x="266" y="220" width="200" height="90" rx="10" fill="#f7fafd" stroke="#182d45" stroke-width="2.5"/>
+<text x="366" y="255" font-family="Meiryo, sans-serif" font-size="19" font-weight="700" fill="#182d45" text-anchor="middle">1物体・1材質</text>
+<text x="366" y="285" font-family="Meiryo, sans-serif" font-size="17" font-weight="400" fill="#82909f" text-anchor="middle">UV は UVMap の1層</text>
+<text x="62" y="400" font-family="Meiryo, sans-serif" font-size="17" font-weight="400" fill="#182d45" text-anchor="start">読み戻して 物体・材質・点・面・UV を数える</text>
+<text x="62" y="430" font-family="Meiryo, sans-serif" font-size="17" font-weight="400" fill="#c44957" text-anchor="start">画像が2枚以上・面が減った → 警告</text>
+<rect x="62" y="444" width="120" height="56" rx="6" fill="#ffffff" stroke="#9fb2c5" stroke-width="1.5" stroke-dasharray="5 4"/>
+<circle cx="122" cy="472" r="17" fill="#9a9a9a" stroke="#555555" stroke-width="1.5"/>
+<text x="122" y="518" font-family="Meiryo, sans-serif" font-size="15" font-weight="400" fill="#82909f" text-anchor="middle">guide</text>
+<rect x="202" y="444" width="120" height="56" rx="6" fill="#dcdcdc" stroke="#9fb2c5" stroke-width="1.5"/>
+<circle cx="262" cy="472" r="17" fill="#9a9a9a" stroke="#555555" stroke-width="1.5"/>
+<text x="262" y="518" font-family="Meiryo, sans-serif" font-size="15" font-weight="400" fill="#82909f" text-anchor="middle">guide_bg</text>
+<rect x="342" y="444" width="120" height="56" rx="6" fill="#ffffff" stroke="#9fb2c5" stroke-width="1.5" stroke-dasharray="5 4"/>
+<circle cx="402" cy="472" r="17" fill="#e8b7a5" stroke="none" stroke-width="1.5"/>
+<text x="402" y="518" font-family="Meiryo, sans-serif" font-size="15" font-weight="400" fill="#82909f" text-anchor="middle">current</text>
+<rect x="520" y="130" width="460" height="400" rx="12" fill="#ffffff" stroke="#d9e3ed" stroke-width="2"/>
+<text x="542" y="176" font-family="Meiryo, sans-serif" font-size="23" font-weight="700" fill="#182d45" text-anchor="start">② fit-refs：参照画像の外枠を合わせる</text>
+<rect x="585" y="250" width="190" height="200" rx="0" fill="none" stroke="#258c71" stroke-width="3"/>
+<rect x="568" y="234" width="224" height="232" rx="0" fill="none" stroke="#bd8532" stroke-width="2.5" stroke-dasharray="8 6"/>
+<text x="597" y="276" font-family="Meiryo, sans-serif" font-size="16" font-weight="700" fill="#258c71" text-anchor="start">ガイドの枠</text>
+<text x="568" y="224" font-family="Meiryo, sans-serif" font-size="16" font-weight="700" fill="#bd8532" text-anchor="start">絵の枠（大きく描かれた）</text>
+<line x1="806" y1="350" x2="780" y2="350" stroke="#bd8532" stroke-width="2.5" marker-end="url(#arbd8532)"/>
+<line x1="680" y1="482" x2="680" y2="458" stroke="#bd8532" stroke-width="2.5" marker-end="url(#arbd8532)"/>
+<text x="816" y="340" font-family="Meiryo, sans-serif" font-size="16" font-weight="400" fill="#bd8532" text-anchor="start">縦横</text>
+<text x="816" y="364" font-family="Meiryo, sans-serif" font-size="16" font-weight="400" fill="#bd8532" text-anchor="start">別々に</text>
+<text x="816" y="388" font-family="Meiryo, sans-serif" font-size="16" font-weight="400" fill="#bd8532" text-anchor="start">置き直す</text>
+<text x="542" y="503" font-family="Meiryo, sans-serif" font-size="16" font-weight="400" fill="#82909f" text-anchor="start">絵は描き直さない。12%を超える変更は断る。</text>
+<text x="542" y="524" font-family="Meiryo, sans-serif" font-size="16" font-weight="400" fill="#82909f" text-anchor="start">細い網目の線（9画素未満）は枠を取る前に消す</text>
+<rect x="1000" y="130" width="460" height="400" rx="12" fill="#ffffff" stroke="#d9e3ed" stroke-width="2"/>
+<text x="1022" y="176" font-family="Meiryo, sans-serif" font-size="23" font-weight="700" fill="#182d45" text-anchor="start">③ 返却の枠を戻す</text>
+<rect x="1050" y="230" width="90" height="150" rx="6" fill="#e9eff6" stroke="#9fb2c5" stroke-width="2"/>
+<text x="1095" y="405" font-family="Meiryo, sans-serif" font-size="17" font-weight="400" fill="#82909f" text-anchor="middle">返却</text>
+<text x="1095" y="428" font-family="Meiryo, sans-serif" font-size="15" font-weight="400" fill="#82909f" text-anchor="middle">中心0・底0・最長辺1</text>
+<line x1="1150" y1="305" x2="1250" y2="305" stroke="#247bb8" stroke-width="3" marker-end="url(#ar247bb8)"/>
+<rect x="1270" y="210" width="140" height="230" rx="8" fill="#e9eff6" stroke="#247bb8" stroke-width="2.5"/>
+<text x="1340" y="465" font-family="Meiryo, sans-serif" font-size="16" font-weight="700" fill="#247bb8" text-anchor="middle">送ったファイルの枠</text>
+<text x="1022" y="503" font-family="Meiryo, sans-serif" font-size="16" font-weight="400" fill="#182d45" text-anchor="start">戻した点を送った点と照らす。離れていれば</text>
+<text x="1022" y="524" font-family="Meiryo, sans-serif" font-size="16" font-weight="400" fill="#c44957" text-anchor="start">「別の版から作られた」と警告</text>
+<rect x="40" y="550" width="860" height="400" rx="12" fill="#ffffff" stroke="#d9e3ed" stroke-width="2"/>
+<text x="62" y="596" font-family="Meiryo, sans-serif" font-size="23" font-weight="700" fill="#182d45" text-anchor="start">④ 面を照らして、UV を角ごとに写す</text>
+<path d="M 80 650 L 200 650 L 200 740 L 80 740 Z" fill="#f7fafd" stroke="#182d45" stroke-width="3" stroke-linejoin="round" opacity="1"/>
+<line x1="140" y1="695" x2="140" y2="659" stroke="#182d45" stroke-width="2.5" marker-end="url(#ar182d45)"/>
+<text x="140" y="770" font-family="Meiryo, sans-serif" font-size="17" font-weight="700" fill="#182d45" text-anchor="middle">モデルの面</text>
+<path d="M 300 650 L 420 650 L 420 740 L 300 740 Z" fill="#f7fafd" stroke="#c44957" stroke-width="3" stroke-linejoin="round" opacity="1" stroke-dasharray="7 5"/>
+<line x1="360" y1="695" x2="360" y2="659" stroke="#c44957" stroke-width="2.5" marker-end="url(#arc44957)"/>
+<text x="360" y="770" font-family="Meiryo, sans-serif" font-size="16" font-weight="400" fill="#c44957" text-anchor="middle">角が 2mm 離れる</text>
+<text x="360" y="795" font-family="Meiryo, sans-serif" font-size="18" font-weight="700" fill="#c44957" text-anchor="middle">採らない</text>
+<path d="M 480 650 L 600 650 L 600 740 L 480 740 Z" fill="#f7fafd" stroke="#c44957" stroke-width="3" stroke-linejoin="round" opacity="1" stroke-dasharray="7 5"/>
+<line x1="540" y1="695" x2="540" y2="731" stroke="#c44957" stroke-width="2.5" marker-end="url(#arc44957)"/>
+<text x="540" y="770" font-family="Meiryo, sans-serif" font-size="16" font-weight="400" fill="#c44957" text-anchor="middle">近いが裏を向く</text>
+<text x="540" y="795" font-family="Meiryo, sans-serif" font-size="18" font-weight="700" fill="#c44957" text-anchor="middle">採らない</text>
+<path d="M 660 650 L 780 650 L 780 740 L 660 740 Z" fill="#f7fafd" stroke="#258c71" stroke-width="3" stroke-linejoin="round" opacity="1"/>
+<line x1="720" y1="695" x2="720" y2="659" stroke="#258c71" stroke-width="2.5" marker-end="url(#ar258c71)"/>
+<text x="720" y="770" font-family="Meiryo, sans-serif" font-size="16" font-weight="400" fill="#258c71" text-anchor="middle">角が全部 0.6mm 以内</text>
+<text x="720" y="795" font-family="Meiryo, sans-serif" font-size="18" font-weight="700" fill="#258c71" text-anchor="middle">採る</text>
+<text x="62" y="850" font-family="Meiryo, sans-serif" font-size="17" font-weight="400" fill="#182d45" text-anchor="start">角の数・向き・距離がそろう返却の面だけを使い、UV を角ごとに写す。</text>
+<text x="62" y="880" font-family="Meiryo, sans-serif" font-size="17" font-weight="400" fill="#82909f" text-anchor="start">重なった表裏の面（薄い布の両面）で、裏の面の UV を拾わないため。</text>
+<text x="62" y="910" font-family="Meiryo, sans-serif" font-size="17" font-weight="400" fill="#82909f" text-anchor="start">対応の無い面は、いちばん近い返却の面の UV の中心を当てて警告。</text>
+<rect x="920" y="550" width="540" height="400" rx="12" fill="#ffffff" stroke="#d9e3ed" stroke-width="2"/>
+<text x="942" y="596" font-family="Meiryo, sans-serif" font-size="23" font-weight="700" fill="#182d45" text-anchor="start">⑤ UV の層の扱い</text>
+<rect x="942" y="620" width="496" height="120" rx="12" fill="#f7fafd" stroke="#258c71" stroke-width="2.5"/>
+<text x="958" y="654" font-family="Meiryo, sans-serif" font-size="22" font-weight="700" fill="#258c71" text-anchor="start">UV が送ったまま返った組</text>
+<text x="958" y="686" font-family="Meiryo, sans-serif" font-size="19" font-weight="400" fill="#182d45" text-anchor="start">UV の層には触らず、画像だけ差し替える</text>
+<text x="958" y="716" font-family="Meiryo, sans-serif" font-size="19" font-weight="400" fill="#182d45" text-anchor="start">（毛束の UV の髪など）</text>
+<rect x="942" y="756" width="496" height="170" rx="12" fill="#f7fafd" stroke="#247bb8" stroke-width="2.5"/>
+<text x="958" y="790" font-family="Meiryo, sans-serif" font-size="22" font-weight="700" fill="#247bb8" text-anchor="start">UV が作り直された組</text>
+<text x="958" y="822" font-family="Meiryo, sans-serif" font-size="19" font-weight="400" fill="#182d45" text-anchor="start">新しい層に写し、古い層は消す</text>
+<text x="958" y="852" font-family="Meiryo, sans-serif" font-size="19" font-weight="400" fill="#182d45" text-anchor="start">新しい層に元の描画用の層の名前を付ける</text>
+<text x="958" y="882" font-family="Meiryo, sans-serif" font-size="19" font-weight="400" fill="#182d45" text-anchor="start">ほかの材質が使う層は残して警告</text>
+<g id="lida-provenance" aria-label="© 2026 Lida · 3DCharaMakeSkills-Lida; github.com/Lida-V/3DCharaMakeSkills-Lida">
+<rect x="0" y="1010" width="1500" height="122" fill="#eef3f8"/>
+<path d="M 32 1018 H 1468" fill="none" stroke="#b7c7d7" stroke-width="1"/>
+<text x="32" y="1059" font-family="Meiryo, sans-serif" font-size="31" font-weight="700" fill="#223e57">© 2026 Lida · 3DCharaMakeSkills-Lida</text>
+<text x="32" y="1098" font-family="Meiryo, sans-serif" font-size="31" fill="#355770">github.com/Lida-V/3DCharaMakeSkills-Lida</text>
+</g>
+</svg>
