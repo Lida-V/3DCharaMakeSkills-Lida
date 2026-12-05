@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="882" viewBox="0 0 1500 882">
+<defs><marker id="ar182d45" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#182d45"/></marker><marker id="ar82909f" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#82909f"/></marker><marker id="arc44957" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#c44957"/></marker><marker id="ar247bb8" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#247bb8"/></marker><marker id="ar258c71" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#258c71"/></marker><marker id="arbd8532" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#bd8532"/></marker><marker id="ar8954a5" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#8954a5"/></marker><marker id="ar6f8192" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#6f8192"/></marker></defs>
+<rect width="1500" height="760" fill="#f3f6fa"/>
+<text x="38" y="62" font-family="Meiryo, sans-serif" font-size="34" font-weight="700" fill="#182d45">今のUVのまま取り込み、原画を参照に貼り直して、UVを写し戻す</text>
+<text x="38" y="105" font-family="Meiryo, sans-serif" font-size="21" font-weight="400" fill="#82909f">模式図：エリースの作例の再テクスチャの流れ。数値は説明例で、サービスの仕様の保証ではありません。</text>
+<rect x="40" y="150" width="262" height="170" rx="12" fill="#f7fafd" stroke="#247bb8" stroke-width="2.5"/>
+<text x="56" y="184" font-family="Meiryo, sans-serif" font-size="22" font-weight="700" fill="#247bb8" text-anchor="start">1  UVを決める</text>
+<text x="56" y="216" font-family="Meiryo, sans-serif" font-size="19" font-weight="400" fill="#182d45" text-anchor="start">足りる部品は今のUV</text>
+<text x="56" y="246" font-family="Meiryo, sans-serif" font-size="19" font-weight="400" fill="#182d45" text-anchor="start">形を大きく直した部品は</text>
+<text x="56" y="276" font-family="Meiryo, sans-serif" font-size="19" font-weight="400" fill="#182d45" text-anchor="start">部品ごとに Smart UV</text>
+<line x1="304" y1="235" x2="324" y2="235" stroke="#6f8192" stroke-width="3" marker-end="url(#ar6f8192)"/>
+<rect x="327" y="150" width="262" height="170" rx="12" fill="#f7fafd" stroke="#247bb8" stroke-width="2.5"/>
+<text x="343" y="184" font-family="Meiryo, sans-serif" font-size="22" font-weight="700" fill="#247bb8" text-anchor="start">2  今のUVで取り込む</text>
+<text x="343" y="216" font-family="Meiryo, sans-serif" font-size="19" font-weight="400" fill="#182d45" text-anchor="start">Tripo MCP の取り込み</text>
+<text x="343" y="246" font-family="Meiryo, sans-serif" font-size="19" font-weight="400" fill="#182d45" text-anchor="start">UVを作り直さない</text>
+<text x="343" y="276" font-family="Meiryo, sans-serif" font-size="19" font-weight="400" fill="#182d45" text-anchor="start">大きさをそろえ直さない</text>
+<line x1="591" y1="235" x2="611" y2="235" stroke="#6f8192" stroke-width="3" marker-end="url(#ar6f8192)"/>
+<rect x="614" y="150" width="262" height="170" rx="12" fill="#f7fafd" stroke="#8954a5" stroke-width="2.5"/>
+<text x="630" y="184" font-family="Meiryo, sans-serif" font-size="22" font-weight="700" fill="#8954a5" text-anchor="start">3  原画を参照に貼る</text>
+<text x="630" y="216" font-family="Meiryo, sans-serif" font-size="19" font-weight="400" fill="#182d45" text-anchor="start">原画の正面・左・背面</text>
+<text x="630" y="246" font-family="Meiryo, sans-serif" font-size="19" font-weight="400" fill="#182d45" text-anchor="start">4K・焼き込みの光を除く</text>
+<text x="630" y="276" font-family="Meiryo, sans-serif" font-size="19" font-weight="400" fill="#182d45" text-anchor="start">原画に合わせる</text>
+<line x1="878" y1="235" x2="898" y2="235" stroke="#6f8192" stroke-width="3" marker-end="url(#ar6f8192)"/>
+<rect x="901" y="150" width="262" height="170" rx="12" fill="#f7fafd" stroke="#258c71" stroke-width="2.5"/>
+<text x="917" y="184" font-family="Meiryo, sans-serif" font-size="22" font-weight="700" fill="#258c71" text-anchor="start">4  UVを写し戻す</text>
+<text x="917" y="216" font-family="Meiryo, sans-serif" font-size="19" font-weight="400" fill="#182d45" text-anchor="start">ループごとに、点の位置と</text>
+<text x="917" y="246" font-family="Meiryo, sans-serif" font-size="19" font-weight="400" fill="#182d45" text-anchor="start">面の向きで元の面へ写す</text>
+<text x="917" y="276" font-family="Meiryo, sans-serif" font-size="19" font-weight="400" fill="#182d45" text-anchor="start">古いUVの層は消す</text>
+<line x1="1165" y1="235" x2="1185" y2="235" stroke="#6f8192" stroke-width="3" marker-end="url(#ar6f8192)"/>
+<rect x="1188" y="150" width="262" height="170" rx="12" fill="#f7fafd" stroke="#bd8532" stroke-width="2.5"/>
+<text x="1204" y="184" font-family="Meiryo, sans-serif" font-size="22" font-weight="700" fill="#bd8532" text-anchor="start">5  崩れを直す</text>
+<text x="1204" y="216" font-family="Meiryo, sans-serif" font-size="19" font-weight="400" fill="#182d45" text-anchor="start">島の境で切れた模様は</text>
+<text x="1204" y="246" font-family="Meiryo, sans-serif" font-size="19" font-weight="400" fill="#182d45" text-anchor="start">前のきれいな画像から</text>
+<text x="1204" y="276" font-family="Meiryo, sans-serif" font-size="19" font-weight="400" fill="#182d45" text-anchor="start">重心座標／3Dの近さで写す</text>
+<rect x="40" y="350" width="1420" height="190" rx="12" fill="#ffffff" stroke="#d9e3ed" stroke-width="2"/>
+<text x="62" y="392" font-family="Meiryo, sans-serif" font-size="24" font-weight="700" fill="#182d45" text-anchor="start">確かめる数</text>
+<text x="62" y="432" font-family="Meiryo, sans-serif" font-size="21" font-weight="400" fill="#182d45" text-anchor="start">・対応できた割合を部品ごとに出す（作例：体 99.99%、髪 100%）</text>
+<text x="62" y="470" font-family="Meiryo, sans-serif" font-size="21" font-weight="400" fill="#182d45" text-anchor="start">・返却の色を原画と並べる（焼き込みの光を除くと、髪がやや明るく返ることがある）</text>
+<text x="62" y="508" font-family="Meiryo, sans-serif" font-size="21" font-weight="400" fill="#182d45" text-anchor="start">・部品ごとの画像の解像度を見る（小さい部品は寄りで確かめ、足りなければ貼り直す）</text>
+<rect x="40" y="570" width="1420" height="150" rx="12" fill="#ffffff" stroke="#82909f" stroke-width="2" stroke-dasharray="10 8"/>
+<text x="62" y="610" font-family="Meiryo, sans-serif" font-size="24" font-weight="700" fill="#82909f" text-anchor="start">例外と別案</text>
+<text x="62" y="650" font-family="Meiryo, sans-serif" font-size="21" font-weight="400" fill="#182d45" text-anchor="start">・Kanzashi で毛束ごとのUVを作った髪は、Smart UV を掛けない（毛束のUVが消える）</text>
+<text x="62" y="688" font-family="Meiryo, sans-serif" font-size="21" font-weight="400" fill="#182d45" text-anchor="start">・原画が使えない（部品を外した・長さを変えた）組は、送る形を描いたガイドから参照画像を生成して渡す</text>
+<g id="lida-provenance" aria-label="© 2026 Lida · 3DCharaMakeSkills-Lida; github.com/Lida-V/3DCharaMakeSkills-Lida">
+<rect x="0" y="760" width="1500" height="122" fill="#eef3f8"/>
+<path d="M 32 768 H 1468" fill="none" stroke="#b7c7d7" stroke-width="1"/>
+<text x="32" y="809" font-family="Meiryo, sans-serif" font-size="31" font-weight="700" fill="#223e57">© 2026 Lida · 3DCharaMakeSkills-Lida</text>
+<text x="32" y="848" font-family="Meiryo, sans-serif" font-size="31" fill="#355770">github.com/Lida-V/3DCharaMakeSkills-Lida</text>
+</g>
+</svg>

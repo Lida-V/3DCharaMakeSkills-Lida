@@ -62,6 +62,8 @@ The goal of this stage is that **every part sits at the same scale, position, an
 
 ## 3. Generate the parts
 
+![Original schematic: segment the full body, generate the with-hair head and small items separately, then assemble](../../assets/part-generation-flow.png)
+
 ### Basic: generate the full body and segment it; generate the head and small items separately
 
 1. **Full body**: pass the T-pose front view plus the side and back of the three-view as multiview input and generate. Group the many small pieces returned by Tripo's part segmentation (about 190 in the example) by color and position into groups such as "skin, top, sleeves, corset, skirt, hem, boots, accessories fused into the body". Map the segmented pieces to the original textured mesh by nearest neighbor and make one object per group.

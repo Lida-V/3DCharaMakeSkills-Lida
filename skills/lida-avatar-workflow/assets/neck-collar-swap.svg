@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1182" viewBox="0 0 1500 1182">
+<defs><marker id="ar182d45" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#182d45"/></marker><marker id="ar82909f" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#82909f"/></marker><marker id="arc44957" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#c44957"/></marker><marker id="ar247bb8" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#247bb8"/></marker><marker id="ar258c71" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#258c71"/></marker><marker id="arbd8532" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#bd8532"/></marker><marker id="ar8954a5" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#8954a5"/></marker><marker id="ar6f8192" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#6f8192"/></marker></defs>
+<rect width="1500" height="1060" fill="#f3f6fa"/>
+<text x="38" y="62" font-family="Meiryo, sans-serif" font-size="34" font-weight="700" fill="#182d45">首を伸ばし、襟の高さで首の内外を入れ替える</text>
+<text x="38" y="105" font-family="Meiryo, sans-serif" font-size="21" font-weight="400" fill="#82909f">模式図：エリースの作例の首のつなぎ方。2mm・比の値は説明例で、共通の設定値ではありません。</text>
+<rect x="40" y="130" width="690" height="820" rx="12" fill="#ffffff" stroke="#d9e3ed" stroke-width="2"/>
+<path d="M 235 230 Q 225 330 325 380 L 505 380 Q 555 330 545 230" fill="none" stroke="#8954a5" stroke-width="4" stroke-linejoin="round" opacity="1"/>
+<text x="560" y="260" font-family="Meiryo, sans-serif" font-size="22" font-weight="700" fill="#8954a5" text-anchor="start">頭</text>
+<path d="M 265 600 L 305 570 L 515 570 L 555 600 L 555 660 L 265 660 Z" fill="#c9d3dd" stroke="#2d3e50" stroke-width="2" stroke-linejoin="round" opacity="1"/>
+<text x="570" y="636" font-family="Meiryo, sans-serif" font-size="22" font-weight="700" fill="#182d45" text-anchor="start">襟</text>
+<path d="M 375 380 L 375 560 M 495 380 L 495 560" fill="none" stroke="#8954a5" stroke-width="4" stroke-linejoin="round" opacity="1"/>
+<path d="M 325 470 L 325 760 M 445 470 L 445 760" fill="none" stroke="#258c71" stroke-width="4" stroke-linejoin="round" opacity="1"/>
+<circle cx="375" cy="500" r="7" fill="#c44957" stroke="none" stroke-width="2"/>
+<circle cx="445" cy="500" r="7" fill="#c44957" stroke="none" stroke-width="2"/>
+<circle cx="375" cy="540" r="7" fill="#c44957" stroke="none" stroke-width="2"/>
+<circle cx="445" cy="540" r="7" fill="#c44957" stroke="none" stroke-width="2"/>
+<text x="70" y="820" font-family="Meiryo, sans-serif" font-size="21" font-weight="400" fill="#182d45" text-anchor="start">頭の首（紫）と体の首（緑）の位置がずれている。</text>
+<text x="70" y="852" font-family="Meiryo, sans-serif" font-size="21" font-weight="400" fill="#182d45" text-anchor="start">襟の上で交互に突き抜ける（赤）。首も原画より短い。</text>
+<line x1="60" y1="570" x2="710" y2="570" stroke="#82909f" stroke-width="2" stroke-dasharray="10 8"/>
+<text x="66" y="560" font-family="Meiryo, sans-serif" font-size="19" font-weight="400" fill="#82909f" text-anchor="start">襟の高さ</text>
+<path d="M 125 780 Q 185 690 265 660 M 555 660 Q 635 690 695 780" fill="none" stroke="#258c71" stroke-width="4" stroke-linejoin="round" opacity="1"/>
+<rect x="770" y="130" width="690" height="820" rx="12" fill="#ffffff" stroke="#d9e3ed" stroke-width="2"/>
+<path d="M 965 230 Q 955 330 1055 380 L 1235 380 Q 1285 330 1275 230" fill="none" stroke="#8954a5" stroke-width="4" stroke-linejoin="round" opacity="1"/>
+<text x="1290" y="260" font-family="Meiryo, sans-serif" font-size="22" font-weight="700" fill="#8954a5" text-anchor="start">頭</text>
+<path d="M 995 600 L 1035 570 L 1245 570 L 1285 600 L 1285 660 L 995 660 Z" fill="#c9d3dd" stroke="#2d3e50" stroke-width="2" stroke-linejoin="round" opacity="1"/>
+<text x="1300" y="636" font-family="Meiryo, sans-serif" font-size="22" font-weight="700" fill="#182d45" text-anchor="start">襟</text>
+<path d="M 1075 380 L 1069 640 M 1195 380 L 1201 640" fill="none" stroke="#8954a5" stroke-width="4" stroke-linejoin="round" opacity="1"/>
+<path d="M 1069 640 L 1059 760 M 1201 640 L 1211 760" fill="none" stroke="#258c71" stroke-width="4" stroke-linejoin="round" opacity="1"/>
+<circle cx="1069" cy="640" r="8" fill="#bd8532" stroke="none" stroke-width="2"/>
+<circle cx="1201" cy="640" r="8" fill="#bd8532" stroke="none" stroke-width="2"/>
+<line x1="840" y1="440" x2="840" y2="330" stroke="#247bb8" stroke-width="4" marker-end="url(#ar247bb8)"/>
+<text x="800" y="476" font-family="Meiryo, sans-serif" font-size="19" font-weight="700" fill="#247bb8" text-anchor="start">頭ごと上げて</text>
+<text x="800" y="502" font-family="Meiryo, sans-serif" font-size="19" font-weight="700" fill="#247bb8" text-anchor="start">首を伸ばす</text>
+<text x="800" y="812" font-family="Meiryo, sans-serif" font-size="20" font-weight="400" fill="#182d45" text-anchor="start">襟より上は頭の首だけ。体の首は襟の高さの平面で切る。</text>
+<text x="800" y="844" font-family="Meiryo, sans-serif" font-size="20" font-weight="400" fill="#182d45" text-anchor="start">境目のずれは、下は頭の首を襟の 2mm 内側、上は体の首を</text>
+<text x="800" y="876" font-family="Meiryo, sans-serif" font-size="20" font-weight="400" fill="#182d45" text-anchor="start">頭の首の 2mm 内側へ入れて隠す。つなぎ目の輪（橙）は</text>
+<text x="800" y="908" font-family="Meiryo, sans-serif" font-size="20" font-weight="400" fill="#182d45" text-anchor="start">襟の中で、位置・法線・色・重みを両方の部品で同じにする。</text>
+<line x1="790" y1="570" x2="1440" y2="570" stroke="#82909f" stroke-width="2" stroke-dasharray="10 8"/>
+<text x="796" y="560" font-family="Meiryo, sans-serif" font-size="19" font-weight="400" fill="#82909f" text-anchor="start">襟の高さ</text>
+<path d="M 855 780 Q 915 690 995 660 M 1285 660 Q 1365 690 1425 780" fill="none" stroke="#258c71" stroke-width="4" stroke-linejoin="round" opacity="1"/>
+<text x="60" y="175" font-family="Meiryo, sans-serif" font-size="27" font-weight="700" fill="#c44957" text-anchor="start">直す前</text>
+<text x="790" y="175" font-family="Meiryo, sans-serif" font-size="27" font-weight="700" fill="#258c71" text-anchor="start">直した後</text>
+<text x="60" y="210" font-family="Meiryo, sans-serif" font-size="19" font-weight="400" fill="#82909f" text-anchor="start">（正面から見た模式図）</text>
+<text x="790" y="210" font-family="Meiryo, sans-serif" font-size="19" font-weight="400" fill="#82909f" text-anchor="start">首の長さは原画の比（あご〜肩の線 ÷ 頭の高さ）でそろえる</text>
+<text x="42" y="1038" font-family="Meiryo, sans-serif" font-size="21" font-weight="400" fill="#82909f">紫 = 頭の部品の首  ／  緑 = 体の首と肩  ／  赤 = 突き抜け  ／  橙 = つなぎ目の輪</text>
+<g id="lida-provenance" aria-label="© 2026 Lida · 3DCharaMakeSkills-Lida; github.com/Lida-V/3DCharaMakeSkills-Lida">
+<rect x="0" y="1060" width="1500" height="122" fill="#eef3f8"/>
+<path d="M 32 1068 H 1468" fill="none" stroke="#b7c7d7" stroke-width="1"/>
+<text x="32" y="1109" font-family="Meiryo, sans-serif" font-size="31" font-weight="700" fill="#223e57">© 2026 Lida · 3DCharaMakeSkills-Lida</text>
+<text x="32" y="1148" font-family="Meiryo, sans-serif" font-size="31" fill="#355770">github.com/Lida-V/3DCharaMakeSkills-Lida</text>
+</g>
+</svg>

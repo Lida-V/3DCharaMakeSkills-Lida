@@ -50,6 +50,8 @@ blender --background --factory-startup --disable-autoexec --python-exit-code 1 -
 
 ## When chains tilt back just from moving forward: use a Root bone as center
 
+![Original schematic: without a center the chain tilts back just from moving forward; with Root as center the forward movement is excluded](../../assets/root-spring-center.png)
+
 VRM spring chains tilt backward just from the body moving straight forward. The tilt is roughly "drag × speed ÷ stiffness". Lowering stiffness and drag to get more sway increases sway in place, but also increases the tilt during forward motion. Adding more joints to the chain does not remove this tilt.
 
 1. **Add a `Root` bone at the base of the body and make it the center of the spring chains.** The VRM center removes from the spring calculation only the amount the center bone moved since the previous frame (rotation is not removed). It works only when the center bone is an ancestor of the chain.

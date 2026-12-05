@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1202" viewBox="0 0 1500 1202">
+<defs><marker id="ar182d45" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#182d45"/></marker><marker id="ar82909f" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#82909f"/></marker><marker id="arc44957" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#c44957"/></marker><marker id="ar247bb8" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#247bb8"/></marker><marker id="ar258c71" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#258c71"/></marker><marker id="arbd8532" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#bd8532"/></marker><marker id="ar8954a5" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#8954a5"/></marker><marker id="ar6f8192" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#6f8192"/></marker></defs>
+<rect width="1500" height="1080" fill="#f3f6fa"/>
+<text x="38" y="62" font-family="Meiryo, sans-serif" font-size="34" font-weight="700" fill="#182d45">全身はパーツ分解し、頭と小物は別に生成して組み立てる</text>
+<text x="38" y="105" font-family="Meiryo, sans-serif" font-size="21" font-weight="400" fill="#82909f">模式図：エリースの作例の流れ。片の数・グループ名は説明例で、共通の決まりではありません。</text>
+<rect x="40" y="130" width="440" height="560" rx="12" fill="#ffffff" stroke="#d9e3ed" stroke-width="2"/>
+<text x="62" y="178" font-family="Meiryo, sans-serif" font-size="28" font-weight="700" fill="#247bb8" text-anchor="start">全身</text>
+<rect x="62" y="200" width="396" height="80" rx="12" fill="#f7fafd" stroke="#247bb8" stroke-width="2.5"/>
+<text x="78" y="234" font-family="Meiryo, sans-serif" font-size="22" font-weight="700" fill="#247bb8" text-anchor="start">入力</text>
+<text x="78" y="266" font-family="Meiryo, sans-serif" font-size="19" font-weight="400" fill="#182d45" text-anchor="start">Tポーズの正面図＋三面図</text>
+<line x1="260" y1="282" x2="260" y2="318" stroke="#247bb8" stroke-width="3" marker-end="url(#ar247bb8)"/>
+<rect x="62" y="322" width="396" height="150" rx="12" fill="#f7fafd" stroke="#247bb8" stroke-width="2.5"/>
+<text x="78" y="356" font-family="Meiryo, sans-serif" font-size="22" font-weight="700" fill="#247bb8" text-anchor="start">生成</text>
+<text x="78" y="388" font-family="Meiryo, sans-serif" font-size="19" font-weight="400" fill="#182d45" text-anchor="start">マルチビューで生成</text>
+<text x="78" y="418" font-family="Meiryo, sans-serif" font-size="19" font-weight="400" fill="#182d45" text-anchor="start">Tripoのパーツ分解</text>
+<text x="78" y="448" font-family="Meiryo, sans-serif" font-size="19" font-weight="400" fill="#182d45" text-anchor="start">（細かい片が多数返る）</text>
+<line x1="260" y1="474" x2="260" y2="502" stroke="#247bb8" stroke-width="3" marker-end="url(#ar247bb8)"/>
+<rect x="62" y="506" width="396" height="164" rx="12" fill="#f7fafd" stroke="#247bb8" stroke-width="2.5"/>
+<text x="78" y="540" font-family="Meiryo, sans-serif" font-size="22" font-weight="700" fill="#247bb8" text-anchor="start">分ける・整える</text>
+<text x="78" y="572" font-family="Meiryo, sans-serif" font-size="19" font-weight="400" fill="#182d45" text-anchor="start">色と位置でグループにまとめる</text>
+<text x="78" y="602" font-family="Meiryo, sans-serif" font-size="19" font-weight="400" fill="#182d45" text-anchor="start">肌・上衣・袖・コルセット</text>
+<text x="78" y="632" font-family="Meiryo, sans-serif" font-size="19" font-weight="400" fill="#182d45" text-anchor="start">スカート・裾・ブーツ</text>
+<text x="78" y="662" font-family="Meiryo, sans-serif" font-size="19" font-weight="400" fill="#182d45" text-anchor="start">体に溶けた飾り</text>
+<line x1="260" y1="690" x2="560" y2="760" stroke="#247bb8" stroke-width="3" marker-end="url(#ar247bb8)"/>
+<rect x="530" y="130" width="440" height="560" rx="12" fill="#ffffff" stroke="#d9e3ed" stroke-width="2"/>
+<text x="552" y="178" font-family="Meiryo, sans-serif" font-size="28" font-weight="700" fill="#8954a5" text-anchor="start">頭（髪あり）</text>
+<rect x="552" y="200" width="396" height="80" rx="12" fill="#f7fafd" stroke="#8954a5" stroke-width="2.5"/>
+<text x="568" y="234" font-family="Meiryo, sans-serif" font-size="22" font-weight="700" fill="#8954a5" text-anchor="start">入力</text>
+<text x="568" y="266" font-family="Meiryo, sans-serif" font-size="19" font-weight="400" fill="#182d45" text-anchor="start">髪ありの頭の三面図</text>
+<line x1="750" y1="282" x2="750" y2="318" stroke="#8954a5" stroke-width="3" marker-end="url(#ar8954a5)"/>
+<rect x="552" y="322" width="396" height="150" rx="12" fill="#f7fafd" stroke="#8954a5" stroke-width="2.5"/>
+<text x="568" y="356" font-family="Meiryo, sans-serif" font-size="22" font-weight="700" fill="#8954a5" text-anchor="start">生成</text>
+<text x="568" y="388" font-family="Meiryo, sans-serif" font-size="19" font-weight="400" fill="#182d45" text-anchor="start">正面・左・背面で生成</text>
+<text x="568" y="418" font-family="Meiryo, sans-serif" font-size="19" font-weight="400" fill="#182d45" text-anchor="start">Tripoのパーツ分解</text>
+<line x1="750" y1="474" x2="750" y2="502" stroke="#8954a5" stroke-width="3" marker-end="url(#ar8954a5)"/>
+<rect x="552" y="506" width="396" height="164" rx="12" fill="#f7fafd" stroke="#8954a5" stroke-width="2.5"/>
+<text x="568" y="540" font-family="Meiryo, sans-serif" font-size="22" font-weight="700" fill="#8954a5" text-anchor="start">分ける・整える</text>
+<text x="568" y="572" font-family="Meiryo, sans-serif" font-size="19" font-weight="400" fill="#182d45" text-anchor="start">髪・顔・髪飾り・耳飾り</text>
+<text x="568" y="602" font-family="Meiryo, sans-serif" font-size="19" font-weight="400" fill="#182d45" text-anchor="start">髪ゴムに分ける</text>
+<text x="568" y="632" font-family="Meiryo, sans-serif" font-size="19" font-weight="400" fill="#182d45" text-anchor="start">髪に隠れた頭皮・耳の裏・</text>
+<text x="568" y="662" font-family="Meiryo, sans-serif" font-size="19" font-weight="400" fill="#182d45" text-anchor="start">うなじを補う</text>
+<line x1="750" y1="690" x2="750" y2="760" stroke="#8954a5" stroke-width="3" marker-end="url(#ar8954a5)"/>
+<rect x="1020" y="130" width="440" height="560" rx="12" fill="#ffffff" stroke="#d9e3ed" stroke-width="2"/>
+<text x="1042" y="178" font-family="Meiryo, sans-serif" font-size="28" font-weight="700" fill="#bd8532" text-anchor="start">小物</text>
+<rect x="1042" y="200" width="396" height="80" rx="12" fill="#f7fafd" stroke="#bd8532" stroke-width="2.5"/>
+<text x="1058" y="234" font-family="Meiryo, sans-serif" font-size="22" font-weight="700" fill="#bd8532" text-anchor="start">入力</text>
+<text x="1058" y="266" font-family="Meiryo, sans-serif" font-size="19" font-weight="400" fill="#182d45" text-anchor="start">1点ずつの単体画像</text>
+<line x1="1240" y1="282" x2="1240" y2="318" stroke="#bd8532" stroke-width="3" marker-end="url(#arbd8532)"/>
+<rect x="1042" y="322" width="396" height="150" rx="12" fill="#f7fafd" stroke="#bd8532" stroke-width="2.5"/>
+<text x="1058" y="356" font-family="Meiryo, sans-serif" font-size="22" font-weight="700" fill="#bd8532" text-anchor="start">生成</text>
+<text x="1058" y="388" font-family="Meiryo, sans-serif" font-size="19" font-weight="400" fill="#182d45" text-anchor="start">1点ずつ生成</text>
+<line x1="1240" y1="474" x2="1240" y2="502" stroke="#bd8532" stroke-width="3" marker-end="url(#arbd8532)"/>
+<rect x="1042" y="506" width="396" height="164" rx="12" fill="#f7fafd" stroke="#bd8532" stroke-width="2.5"/>
+<text x="1058" y="540" font-family="Meiryo, sans-serif" font-size="22" font-weight="700" fill="#bd8532" text-anchor="start">分ける・整える</text>
+<text x="1058" y="572" font-family="Meiryo, sans-serif" font-size="19" font-weight="400" fill="#182d45" text-anchor="start">体に溶けた同じ物は</text>
+<text x="1058" y="602" font-family="Meiryo, sans-serif" font-size="19" font-weight="400" fill="#182d45" text-anchor="start">付けるときに体から外す</text>
+<line x1="1240" y1="690" x2="940" y2="760" stroke="#bd8532" stroke-width="3" marker-end="url(#arbd8532)"/>
+<rect x="330" y="764" width="840" height="140" rx="12" fill="#f2faf7" stroke="#258c71" stroke-width="2.5"/>
+<text x="346" y="798" font-family="Meiryo, sans-serif" font-size="22" font-weight="700" fill="#258c71" text-anchor="start">組み立てる</text>
+<text x="346" y="830" font-family="Meiryo, sans-serif" font-size="19" font-weight="400" fill="#182d45" text-anchor="start">頭は顔の中心線を体の中心線に合わせ、目印で大きさ・前後を決めて差し替える</text>
+<text x="346" y="860" font-family="Meiryo, sans-serif" font-size="19" font-weight="400" fill="#182d45" text-anchor="start">結んだ髪は、頭と一緒に生成した物と単体の物を比べて選ぶ</text>
+<rect x="40" y="930" width="1420" height="92" rx="12" fill="#ffffff" stroke="#82909f" stroke-width="2" stroke-dasharray="10 8"/>
+<text x="62" y="966" font-family="Meiryo, sans-serif" font-size="21" font-weight="700" fill="#82909f" text-anchor="start">別案（分解で分けきれない・隠れた所が足りない部品だけ）</text>
+<text x="62" y="1002" font-family="Meiryo, sans-serif" font-size="19" font-weight="400" fill="#182d45" text-anchor="start">全身三面図を参照に「同じ位置・同じ縮尺のまま、この部品だけ残す」で画像を作り、全方向を同じ枠で切って別に生成する</text>
+<g id="lida-provenance" aria-label="© 2026 Lida · 3DCharaMakeSkills-Lida; github.com/Lida-V/3DCharaMakeSkills-Lida">
+<rect x="0" y="1080" width="1500" height="122" fill="#eef3f8"/>
+<path d="M 32 1088 H 1468" fill="none" stroke="#b7c7d7" stroke-width="1"/>
+<text x="32" y="1129" font-family="Meiryo, sans-serif" font-size="31" font-weight="700" fill="#223e57">© 2026 Lida · 3DCharaMakeSkills-Lida</text>
+<text x="32" y="1168" font-family="Meiryo, sans-serif" font-size="31" fill="#355770">github.com/Lida-V/3DCharaMakeSkills-Lida</text>
+</g>
+</svg>

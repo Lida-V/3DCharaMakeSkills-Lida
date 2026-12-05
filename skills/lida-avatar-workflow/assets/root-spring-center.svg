@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1122" viewBox="0 0 1500 1122">
+<defs><marker id="ar182d45" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#182d45"/></marker><marker id="ar82909f" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#82909f"/></marker><marker id="arc44957" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#c44957"/></marker><marker id="ar247bb8" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#247bb8"/></marker><marker id="ar258c71" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#258c71"/></marker><marker id="arbd8532" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#bd8532"/></marker><marker id="ar8954a5" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#8954a5"/></marker><marker id="ar6f8192" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#6f8192"/></marker></defs>
+<rect width="1500" height="1000" fill="#f3f6fa"/>
+<text x="38" y="62" font-family="Meiryo, sans-serif" font-size="34" font-weight="700" fill="#182d45">進むだけで揺れ物が傾くときは、Root の骨を揺れの中心にする</text>
+<text x="38" y="105" font-family="Meiryo, sans-serif" font-size="21" font-weight="400" fill="#82909f">模式図：VRM の揺れ物の center。center は移動だけを外し、回転は外しません。値は説明例です。</text>
+<rect x="40" y="130" width="690" height="760" rx="12" fill="#ffffff" stroke="#d9e3ed" stroke-width="2"/>
+<rect x="770" y="130" width="690" height="760" rx="12" fill="#ffffff" stroke="#d9e3ed" stroke-width="2"/>
+<text x="62" y="178" font-family="Meiryo, sans-serif" font-size="24" font-weight="700" fill="#c44957" text-anchor="start">中心なし：体が進むだけで鎖が後ろへ傾く</text>
+<text x="792" y="178" font-family="Meiryo, sans-serif" font-size="24" font-weight="700" fill="#258c71" text-anchor="start">Root を中心にする：進む分を揺れの計算から外す</text>
+<line x1="100" y1="720" x2="680" y2="720" stroke="#6f8192" stroke-width="2"/>
+<circle cx="460" cy="390" r="32" fill="#ffffff" stroke="#182d45" stroke-width="4"/>
+<line x1="460" y1="422" x2="460" y2="560" stroke="#182d45" stroke-width="5"/>
+<line x1="460" y1="560" x2="420" y2="680" stroke="#182d45" stroke-width="5"/>
+<line x1="460" y1="560" x2="500" y2="680" stroke="#182d45" stroke-width="5"/>
+<line x1="460" y1="450" x2="470" y2="550" stroke="#182d45" stroke-width="5"/>
+<line x1="460" y1="450" x2="505" y2="540" stroke="#182d45" stroke-width="5"/>
+<path d="M 428,382 L 358,422 L 288,452 L 218,477" fill="none" stroke="#c44957" stroke-width="5" stroke-linejoin="round" opacity="1"/>
+<circle cx="428" cy="382" r="8" fill="#c44957" stroke="none" stroke-width="2"/>
+<circle cx="358" cy="422" r="8" fill="#c44957" stroke="none" stroke-width="2"/>
+<circle cx="288" cy="452" r="8" fill="#c44957" stroke="none" stroke-width="2"/>
+<circle cx="218" cy="477" r="8" fill="#c44957" stroke="none" stroke-width="2"/>
+<line x1="540" y1="500" x2="660" y2="500" stroke="#247bb8" stroke-width="4" marker-end="url(#ar247bb8)"/>
+<text x="550" y="486" font-family="Meiryo, sans-serif" font-size="20" font-weight="700" fill="#247bb8" text-anchor="start">進む</text>
+<text x="70" y="790" font-family="Meiryo, sans-serif" font-size="22" font-weight="700" fill="#182d45" text-anchor="start">傾き ≒ 抵抗 × 速さ ÷ 硬さ</text>
+<text x="70" y="826" font-family="Meiryo, sans-serif" font-size="20" font-weight="400" fill="#182d45" text-anchor="start">柔らかくするほど、進むだけで大きく傾く。</text>
+<text x="70" y="858" font-family="Meiryo, sans-serif" font-size="20" font-weight="400" fill="#182d45" text-anchor="start">節を増やしても消えない。</text>
+<line x1="830" y1="720" x2="1410" y2="720" stroke="#6f8192" stroke-width="2"/>
+<circle cx="1190" cy="390" r="32" fill="#ffffff" stroke="#182d45" stroke-width="4"/>
+<line x1="1190" y1="422" x2="1190" y2="560" stroke="#182d45" stroke-width="5"/>
+<line x1="1190" y1="560" x2="1150" y2="680" stroke="#182d45" stroke-width="5"/>
+<line x1="1190" y1="560" x2="1230" y2="680" stroke="#182d45" stroke-width="5"/>
+<line x1="1190" y1="450" x2="1200" y2="550" stroke="#182d45" stroke-width="5"/>
+<line x1="1190" y1="450" x2="1235" y2="540" stroke="#182d45" stroke-width="5"/>
+<path d="M 1158,382 L 1144,452 L 1136,522 L 1132,592" fill="none" stroke="#258c71" stroke-width="5" stroke-linejoin="round" opacity="1"/>
+<circle cx="1158" cy="382" r="8" fill="#258c71" stroke="none" stroke-width="2"/>
+<circle cx="1144" cy="452" r="8" fill="#258c71" stroke="none" stroke-width="2"/>
+<circle cx="1136" cy="522" r="8" fill="#258c71" stroke="none" stroke-width="2"/>
+<circle cx="1132" cy="592" r="8" fill="#258c71" stroke="none" stroke-width="2"/>
+<line x1="1270" y1="500" x2="1390" y2="500" stroke="#247bb8" stroke-width="4" marker-end="url(#ar247bb8)"/>
+<text x="1280" y="486" font-family="Meiryo, sans-serif" font-size="20" font-weight="700" fill="#247bb8" text-anchor="start">進む</text>
+<circle cx="1190" cy="710" r="10" fill="#bd8532" stroke="none" stroke-width="2"/>
+<text x="1208" y="710" font-family="Meiryo, sans-serif" font-size="20" font-weight="700" fill="#bd8532" text-anchor="start">Root</text>
+<line x1="1070" y1="735" x2="1310" y2="735" stroke="#bd8532" stroke-width="4" marker-end="url(#arbd8532)"/>
+<text x="800" y="790" font-family="Meiryo, sans-serif" font-size="22" font-weight="700" fill="#182d45" text-anchor="start">進む道筋と上から見た向き → Root</text>
+<text x="800" y="826" font-family="Meiryo, sans-serif" font-size="22" font-weight="700" fill="#182d45" text-anchor="start">体の傾き・うねり → 腰の骨</text>
+<text x="800" y="858" font-family="Meiryo, sans-serif" font-size="20" font-weight="400" fill="#182d45" text-anchor="start">Root を鎖の center にする（鎖の先祖のときだけ効く）。</text>
+<text x="42" y="978" font-family="Meiryo, sans-serif" font-size="21" font-weight="400" fill="#82909f">赤 = 中心なしの鎖  ／  緑 = Root を中心にした鎖  ／  橙 = Root の骨  ／  青 = 進む向き</text>
+<g id="lida-provenance" aria-label="© 2026 Lida · 3DCharaMakeSkills-Lida; github.com/Lida-V/3DCharaMakeSkills-Lida">
+<rect x="0" y="1000" width="1500" height="122" fill="#eef3f8"/>
+<path d="M 32 1008 H 1468" fill="none" stroke="#b7c7d7" stroke-width="1"/>
+<text x="32" y="1049" font-family="Meiryo, sans-serif" font-size="31" font-weight="700" fill="#223e57">© 2026 Lida · 3DCharaMakeSkills-Lida</text>
+<text x="32" y="1088" font-family="Meiryo, sans-serif" font-size="31" fill="#355770">github.com/Lida-V/3DCharaMakeSkills-Lida</text>
+</g>
+</svg>

@@ -42,6 +42,8 @@ Before building joining faces, compare the head-side neck edge and the body-side
 
 ## 3. Join the neck and fix its shape and tilt
 
+![Original schematic: lengthen the neck, swap which neck is inside at the collar height, and match the seam ring](../../assets/neck-collar-swap.png)
+
 1. **Cut both even, then bring them together.** Cut both necks with a plane at the same height, blend a few centimeters from one cut toward the other cut's shape (radius per angle), and finally place the cut's vertices on the other ring's polyline so no gap remains.
 2. **When the neck juts forward, pull back more toward the top.** Cut the neck even with a plane and pull it back progressively upward until it sits right under the head's neck edge. Line and tilt are fixed at once.
 3. **Remove the flare at the top of the neck.** A generated body's neck can flare forward or outward in its top 1–2 cm; left in place, it reads as a throat bump in the side outline. Rays from the front give a table of the neck front position per height, showing where and by how many millimeters it protrudes.

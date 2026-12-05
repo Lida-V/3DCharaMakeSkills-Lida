@@ -16,6 +16,8 @@ The goal of this stage is that **the new base color and UVs for each group come 
 
 ## Basic: send each group to Tripo with its current UVs and repaint (the Elyse example)
 
+![Original schematic: import with current UVs, repaint from the original art, and transfer the UVs back](../../assets/retexture-flow.png)
+
 In the Elyse example, the full body, head, hair, and small items were repainted and finished with the flow below. Steps 1-3 after this section are for when details do not match in this flow, or when sending from the web interface without MCP.
 
 1. **Decide the UVs.** Use the generated UVs as they are for parts where they suffice. Unwrap parts whose shape was changed a lot with Smart UV Project per part before sending. The hair was also repainted with Smart UV and finished that way (only hair that uses [Kanzashi](hair-workflow.md#split-generated-one-piece-hair-into-strands-with-kanzashi) per-strand UVs gets no Smart UV).
