@@ -2,7 +2,7 @@
 
 [日本語](README.md) · [English](README.en.md)
 
-[図解索引](../references/diagram-index.md)から、説明章とPNG/SVGへ進みます。全34枚に表示用PNGと拡大用SVGを同梱しています。
+[図解索引](../references/diagram-index.md)から、説明章とPNG/SVGへ進みます。全35枚に表示用PNGと拡大用SVGを同梱しています。
 
 - `material-repair-selection`：割当/画像設定/UV・材質値/共有先・形/法線、共有材質と元画像保持を分ける自作模式図。
 - `mesh-repair-selection`：意図した開口を残し、向き・局所パッチ・境界接続・局所再構築を選ぶ自作模式図。
@@ -25,6 +25,7 @@ GitHubのCode / Source code ZIPは保守用ソースです。モデルも一緒�
 - `neck-collar-swap`（自作模式図）：首を原画の比まで伸ばし、襟の高さで頭の首と体の首の内外を入れ替え、つなぎ目の輪をそろえる。2mm・比の値は説明例。
 - `retexture-flow`（自作模式図）：今のUVのまま取り込み、原画3面を参照に貼り直し、UVをループごとに写し戻して崩れを直す流れと、確かめる数・例外。サービスの仕様の保証ではない。
 - `root-spring-center`（自作模式図）：中心なしでは進むだけで揺れ物の鎖が後ろへ傾き、Root を揺れの中心にすると進む分が計算から外れる。進む道筋は Root、体の傾きは腰の骨。
+- `spring-chain-weights`（自作模式図）：揺れ物の鎖を列と節に分け、骨の中ほどで1・関節で隣と半々、隣の列と位置の割合で混ぜ、上端で今の重みからなめらかに移す。`lida_spring_build.py` の4つの種類。
 - `accessory-ring-fit`（自作模式図）：飾りを相手を包む外形で測り、輪の座標で半径だけ動かし、帯は目標のすき間へ寄せる。置き方は人が決める。
 - `eye-structure-flow`（自作模式図）：球面・虹彩/瞳孔・白目・任意の薄い反射面、眼球と一緒に回さない線の層。
 - `eye-layer-stack`（自作模式図）：生成のままの板の目の断面と外す面の選び方、眼球・ガラスの球体・上まぶたの影・ハイライトの4つの層と付け先、表情で縮む虹彩、感情で揺れるハイライト。寸法・倍率・揺れ方は説明例。
@@ -56,6 +57,6 @@ GitHubのCode / Source code ZIPは保守用ソースです。モデルも一緒�
 
 ## 資料単体で分かる出典表示
 
-全34組のSVGとPNGは、説明の下へ余白を足し、「© 2026 Lida · 3DCharaMakeSkills-Lida」と `github.com/Lida-V/3DCharaMakeSkills-Lida` を表示しています。本文・線・矢印を覆う透かしではなく、画像だけで共有された時の来歴表示です。
+全35組のSVGとPNGは、説明の下へ余白を足し、「© 2026 Lida · 3DCharaMakeSkills-Lida」と `github.com/Lida-V/3DCharaMakeSkills-Lida` を表示しています。本文・線・矢印を覆う透かしではなく、画像だけで共有された時の来歴表示です。
 
 SVGの元の図形・文字は保持し、PNGはそのSVGから描画しています。PNGとSVGの両方で出典帯が読めることを確認して更新してください。表示の追加で利用条件を変更してはいません。

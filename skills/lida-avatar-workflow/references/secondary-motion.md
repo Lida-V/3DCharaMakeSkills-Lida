@@ -48,6 +48,38 @@ blender --background --factory-startup --disable-autoexec --python-exit-code 1 -
 - 報告は揺れ物ごとに `drift_at_rest_mm`・`lag_max_mm`・`last_frame_motion_mm`・`lag_end_mm` など。基準姿勢のずれが10mmを超える、最後のコマでまだ1mm以上動く、値が有限でない時は警告にします。
 - `--values` に `{"kind": {"名前の頭": [硬さ, 重力, 抵抗, 当たりの半径]}}` を渡すと、その揺れ物の値を計算の中だけで置き換えて試せます。入力は保存しません。VRM Add-onのモジュール名が違う時は `--vrm-addon` で指定します。
 
+## 鎖と重みを作り、VRMの揺れを設定する：`lida_spring_build.py`
+
+![スカートを列と節に分け、骨の中ほどで1・関節で隣と半々、上端で今の重みからなめらかに移す自作模式図](../assets/spring-chain-weights.png)
+
+揺れ物の骨と重みを、制作ごとにスクリプトを書き直さずに作る道具です。表（JSON）に鎖を並べると、`build` が骨と重みを足した写しを、`vrm` が末端の骨・人型の割り当て・当たり判定・揺れの値を足した写しを、それぞれ新しいblendへ書きます。入力は保存しません。
+
+```sh
+blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python lida_spring_build.py -- build --input rigged.blend --spec chains.json --out chains.blend --report chains.report.json
+blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python lida_spring_build.py -- vrm --input chains.blend --spec springs.json --out springs.blend --report springs.report.json
+```
+
+鎖の種類は4つです。
+
+| 種類 | 向いている物 | 骨と重みの決め方 |
+| --- | --- | --- |
+| `radial` | 髪・スカート・すそ | 縦の軸（`center_bone` を通る）のまわりを `columns` 列に分け、列ごとに `bones` 節。関節は高さごとの点の中心。`top_z` より上は触らず、その下 `blend` m で今の重みから鎖へなめらかに移す |
+| `linear` | 袖の袋（袂） | 腕に沿った位置（`from`〜`to`）で列に分ける。`parents` で列ごとに上腕・前腕の子にできる。`edge` で内側の縁から鎖へなめらかに入る |
+| `axis` | 尾・耳 | 形の主な軸に沿った1本の鎖。親の骨に近い方の端が根元。`root_hold` で根元の一部を親に残し、なめらかに鎖へ移す |
+| `hanging` | かんざしの垂れ・玉飾り | `pivot_z` より下の垂れる物を高さで節に分ける。`rigid_size` より小さい塊（玉）は塊ごとに同じ重みにし、形がゆがまない |
+
+重みは、骨の中ほどで1、関節で隣の骨と半々にし、隣の列とも位置の割合で混ぜます。骨と骨・列と列の境で布が裂けません。`material` で物体の中の一部（上衣の袖だけ、など）に絞れます。`select`（`x_min`・`x_max`・`abs_x_max`）で左右を分けます。
+
+`vrm` は VRM Add-on が要ります。表の `kinds` で鎖の名前の頭ごとに硬さ・重力・抵抗・当たりの半径と当たり判定の組を決め、`colliders` で骨の長さの割合の位置に球・カプセルを置きます。鎖の最後には重みの無い末端の骨（`_end`）を足すので、最後の区間も揺れます。
+
+作った後は次を見ます。
+
+1. 報告の警告（点の少ない列、重みの無い点、見つからない骨）。
+2. [曲がるメッシュの検査](mesh-weight.md)と同じように、ポーズを付けて伸びた辺を数える。
+3. `lida_spring_check.py` の `check` で、基準姿勢のずれ・遅れ・止めた後を数える。休止の形が当たり判定の中にある鎖は、休止のまま押し出されます。
+
+確認範囲：別の制作1体で、髪・すそ・袖の鎖（24本）と尾・かんざし・玉飾りの鎖が、制作で使ったスクリプトの結果と骨の位置・重みとも一致し（差は尾の重みで最大0.0001）、`vrm` の結果も揺れ物40本・当たり判定14個・組4つ・人型の割り当てまで一致しました。耳は制作と根元の決め方が違い、関節が約2cm根元寄りになります。
+
 ## 進むだけで揺れ物が後ろへ傾くとき：Root の骨を中心にする
 
 ![中心なしでは進むだけで鎖が後ろへ傾き、Root を中心にすると進む分が揺れの計算から外れる自作模式図](../assets/root-spring-center.png)

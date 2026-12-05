@@ -22,6 +22,7 @@
 | [肘・膝の補助の骨](mesh-weight.md#肘膝の深い曲げは半分だけ回る補助の骨で受ける)の`check`／`helpers`（別ファイル `lida_joint_check.py`） | 肘・膝などを曲げたつぶれと伸びた辺を数える時。つぶれが残る関節に、下の骨の回転を半分受ける補助の骨を足した写しを作る時 | 関節・角度ごとの距離の比、伸びた辺の場所と重み、横と内側の画像（新しいフォルダ）のJSON。`helpers`は新しいblendへ書き、入力は保存しない |
 | [オートリグの返却の取り込み](tripo-autorig.md#返却を取り込むlida_rig_returnpy)の`inspect`／`apply`／`rigid-follow`／`bands`（別ファイル `lida_rig_return.py`） | オートリグの返却を受け取った時。返却を送ったFBXの枠へ戻し、点の並びと枝の外の重みを調べ、骨と重みだけを自分のモデルへ写す。頭だけ回したずれと高さごとの重みを数える | 枠の倍率と移動、部品ごとの対応と警告のJSON。`apply`は新しいblendへ書き、入力は保存しない |
 | [二次揺れ](secondary-motion.md)の`check`（別ファイル `lida_spring_check.py`） | VRMの揺れの値を決める時・変えた時。基準姿勢のずれ、親からの遅れ、止めた後を鎖ごとに数える（VRM Add-onが要る） | 鎖ごとの値、脚を上げた向き、指定のコマの画像のJSON。値の試しは計算の中だけで、入力は保存しない |
+| [二次揺れ](secondary-motion.md#鎖と重みを作りvrmの揺れを設定するlida_spring_buildpy)の`build`／`vrm`（別ファイル `lida_spring_build.py`） | 揺れ物の骨と重みを作る時（髪・すそ・袖・尾・垂れ飾り）と、VRMの揺れの値・当たり判定・末端の骨を足す時（VRM Add-onが要る） | 鎖ごとの骨の数・点の数・警告のJSON。新しいblendへ書き、入力は保存しない |
 
 ウェイト検査は変形に使う骨のグループを対象にし、単なるマスクを総和へ混ぜません。正規化はロックとマスクを保持し、未ロックの変形ウェイトの合計を調整します。未割当・負値・非有限値・ロック条件の矛盾は、勝手に補完骨へ割り当てず未解決として扱います。
 
@@ -146,6 +147,6 @@ FBX条件CLIは合成ヘッダ・容量境界・既存出力の保持など19テ
 
 このBlender用スクリプトは **GPL-3.0-or-later**。適用範囲はファイル冒頭と[同梱GPL本文](../scripts/LICENSE-GPL-3.0-or-later.txt)を確認します。文書・図解の条件とは分け、GPLコードへ独自の出典条件を上乗せしません。元の著作者表示と適用ライセンスを保持します。
 
-[飾り合わせ](accessory-fit.md)の `lida_accessory_fit.py` と任意パネル `lida_accessory_fit_panel.py` も同じ GPL-3.0-or-later です。パネルはそのセッションだけ登録するスクリプトで、導入や設定の保存は行いません。 [貫通の検査](penetration-check.md)の `lida_penetration_check.py` も同じ GPL-3.0-or-later です。 [5つの検査](automated-checks.md)の `lida_vrm_check.py`・`lida_rigid_group_check.py`・`lida_shape_key_sweep.py`・`lida_evidence_manifest.py`・`lida_reference_check.py` も同じです。 [手の関節の配置](hand-rig.md)の `lida_hand_rig.py` も同じ GPL-3.0-or-later です。 [肘・膝の補助の骨](mesh-weight.md)の `lida_joint_check.py` と[二次揺れ](secondary-motion.md)の `lida_spring_check.py` も同じ GPL-3.0-or-later です。 [オートリグの返却の取り込み](tripo-autorig.md)の `lida_rig_return.py` も同じ GPL-3.0-or-later です。
+[飾り合わせ](accessory-fit.md)の `lida_accessory_fit.py` と任意パネル `lida_accessory_fit_panel.py` も同じ GPL-3.0-or-later です。パネルはそのセッションだけ登録するスクリプトで、導入や設定の保存は行いません。 [貫通の検査](penetration-check.md)の `lida_penetration_check.py` も同じ GPL-3.0-or-later です。 [5つの検査](automated-checks.md)の `lida_vrm_check.py`・`lida_rigid_group_check.py`・`lida_shape_key_sweep.py`・`lida_evidence_manifest.py`・`lida_reference_check.py` も同じです。 [手の関節の配置](hand-rig.md)の `lida_hand_rig.py` も同じ GPL-3.0-or-later です。 [肘・膝の補助の骨](mesh-weight.md)の `lida_joint_check.py` と[二次揺れ](secondary-motion.md)の `lida_spring_check.py` も同じ GPL-3.0-or-later です。 [オートリグの返却の取り込み](tripo-autorig.md)の `lida_rig_return.py` も同じ GPL-3.0-or-later です。 [二次揺れ](secondary-motion.md)の `lida_spring_build.py` も同じ GPL-3.0-or-later です。
 
 モデル・画像・動画を制作するだけなら、その成果物へのクレジットは不要です。文書や指示を組み込む公開アプリ・新Skillsの出典は[利用区分](usage-and-attribution.md)を引き継ぎます。

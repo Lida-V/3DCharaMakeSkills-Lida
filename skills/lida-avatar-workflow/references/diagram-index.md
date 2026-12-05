@@ -13,6 +13,7 @@
 | 首を伸ばす・襟でつなぐ | 首の長さを原画の比でそろえ、襟の高さで頭の首と体の首の内外を入れ替え、つなぎ目の輪の位置・法線・色をそろえる | [頭と体をつなぐ](head-neck-join.md) | [PNG](../assets/neck-collar-swap.png) / [SVG](../assets/neck-collar-swap.svg) |
 | 形を直した後の再テクスチャ | 今のUVのまま取り込み、原画3面を参照に貼り直し、UVをループごとに写し戻して崩れを直す | [Tripoでの再テクスチャ](tripo-retexture.md) | [PNG](../assets/retexture-flow.png) / [SVG](../assets/retexture-flow.svg) |
 | 進むだけで揺れ物が傾く | 進む分を Root に、体の傾きを腰に入れ、Root を揺れの中心にする | [二次揺れ](secondary-motion.md) | [PNG](../assets/root-spring-center.png) / [SVG](../assets/root-spring-center.svg) |
+| 揺れ物の骨と重みを作る | 列と節に分け、骨の中ほどで1・関節で半々、隣の列と混ぜて境で裂けないようにする | [二次揺れ](secondary-motion.md#鎖と重みを作りvrmの揺れを設定するlida_spring_buildpy) | [PNG](../assets/spring-chain-weights.png) / [SVG](../assets/spring-chain-weights.svg) |
 | 局所補正の境目 | 移動量と戻す幅を別々に決める。修正マスクとスキンウェイトは別 | [調整方法](adjustment-methods.md) | [PNG](../assets/local-mask-transition.png) / [SVG](../assets/local-mask-transition.svg) |
 | 装飾の白飛び・曇り・細部の潰れ | M1割当/画像設定/UV・M2材質値/共有先・M3形/法線を分け、共有材質への波及と保持を確認 | [装飾の材質補正](accessory-materials.md) | [PNG](../assets/material-repair-selection.png) / [SVG](../assets/material-repair-selection.svg) |
 | 飾りの食い込み・浮き | F1相手を包む外形で測る・F2輪の座標で半径だけ動かす・F3帯は目標のすき間へ、上は入った所だけ外へ・F4崩れた方法と判定の表。置き方は人が決める | [飾りを体・頭へ合わせる](accessory-fit.md) | [PNG](../assets/accessory-ring-fit.png) / [SVG](../assets/accessory-ring-fit.svg) |

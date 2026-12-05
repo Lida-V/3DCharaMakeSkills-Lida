@@ -48,6 +48,38 @@ blender --background --factory-startup --disable-autoexec --python-exit-code 1 -
 - The report gives `drift_at_rest_mm`, `lag_max_mm`, `last_frame_motion_mm`, `lag_end_mm` and more per spring. Drift at rest above 10 mm, more than 1 mm of motion in the last frame, or a value that is not finite is a warning.
 - `--values` with `{"kind": {"name prefix": [stiffness, gravity, drag, hit_radius]}}` replaces those springs' values in memory for a trial. The input is never saved. If the VRM Add-on module has another name, give it with `--vrm-addon`.
 
+## Build the chains and weights, then the VRM springs: `lida_spring_build.py`
+
+![Original schematic: a skirt split into columns and segments, weight 1 at a bone's middle and half at a joint, fading smoothly from the current weights at the top](../../assets/spring-chain-weights.png)
+
+This tool makes spring bones and their weights without rewriting a script for each production. List the chains in a table (JSON). `build` writes a copy with the bones and weights added; `vrm` writes a copy with end bones, the humanoid assignment, colliders and spring values. Each result is a new blend, and the input is never saved.
+
+```sh
+blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python lida_spring_build.py -- build --input rigged.blend --spec chains.json --out chains.blend --report chains.report.json
+blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python lida_spring_build.py -- vrm --input chains.blend --spec springs.json --out springs.blend --report springs.report.json
+```
+
+There are four kinds of chain.
+
+| Kind | Suits | How bones and weights are placed |
+| --- | --- | --- |
+| `radial` | hair, skirts, hems | `columns` columns around a vertical axis through `center_bone`, `bones` segments each. Joints sit at the centre of the vertices at each height. Nothing above `top_z` changes; over the `blend` metres below it the current weights fade into the chain |
+| `linear` | sleeve bags | columns by position along the arm (`from` to `to`). `parents` can attach each column to the upper arm or forearm. `edge` fades the chain in across the inner edge |
+| `axis` | tails, ears | one chain along the shape's principal axis; the end nearer the parent bone is the root. `root_hold` keeps part of the root on the parent and blends into the chain |
+| `hanging` | dangling hairpin ornaments, bead strings | items hanging below `pivot_z`, split into segments by height. Pieces smaller than `rigid_size` (beads) get one weight per piece so they do not deform |
+
+Weights are 1 at a bone's middle and half with the neighbour at a joint, and they blend with the next column by position, so the cloth does not tear at a bone or column boundary. `material` limits a chain to part of an object (only the sleeves of a top, for example). `select` (`x_min`, `x_max`, `abs_x_max`) separates left and right.
+
+`vrm` needs the VRM Add-on. In the table, `kinds` sets stiffness, gravity, drag, hit radius and collider groups per chain-name prefix, and `colliders` places spheres and capsules at fractions of a bone's length. A non-deforming end bone (`_end`) is added to each chain, so the last segment moves too.
+
+After building, check:
+
+1. The warnings in the report (columns with few vertices, unweighted vertices, missing bones).
+2. Pose the model and count stretched edges, as in the [bending mesh checks](mesh-weight.md).
+3. Run `check` of `lida_spring_check.py` for drift at rest, lag and the settled state. A chain whose rest shape lies inside a collider is pushed while at rest.
+
+Verified scope: on one other production, the hair, hem and sleeve chains (24) and the tail, hairpin and bead chains matched the result of the production script in bone positions and weights (largest difference 0.0001 in tail weights). The `vrm` result also matched: 40 springs, 14 colliders, 4 groups and the humanoid assignment. Ears use a different root rule from that production, so their joints sit about 2 cm nearer the root.
+
 ## When chains tilt back just from moving forward: use a Root bone as center
 
 ![Original schematic: without a center the chain tilts back just from moving forward; with Root as center the forward movement is excluded](../../assets/root-spring-center.png)

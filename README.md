@@ -12,7 +12,7 @@
 | --- | --- | --- |
 | スキル | 1 | `lida-avatar-workflow`。入口の [SKILL.md](skills/lida-avatar-workflow/SKILL.md) から、今の工程に要る章だけを読む |
 | 工程の章 | 39 | 下の表のとおり。全章が日本語と英語 |
-| 図解 | 30組 | 自作の模式図（PNG・SVG）。[図解索引](skills/lida-avatar-workflow/references/diagram-index.md) |
+| 図解 | 35組 | 自作の模式図（PNG・SVG）。[図解索引](skills/lida-avatar-workflow/references/diagram-index.md) |
 | ツール | 12本 | Blenderの背景実行で使う、測定・検査・合わせ込みのスクリプト |
 | 参照モデル | 1体 | 完成したVRM 1.0。公式ZIPに同梱（専用条件） |
 
@@ -48,6 +48,7 @@
 | `lida_joint_check.py` | 肘・膝などを曲げたつぶれと伸びた辺の検査、半分回る補助の骨を足した写しの作成 | [曲がるメッシュと重み](skills/lida-avatar-workflow/references/mesh-weight.md) |
 | `lida_rig_return.py` | オートリグの返却を送ったFBXの枠へ戻し、骨と重みだけを自分のモデルへ写す。枝の外の重み・頭だけ回したずれ・高さごとの重みを数える | [Tripoのオートリグ](skills/lida-avatar-workflow/references/tripo-autorig.md) |
 | `lida_spring_check.py` | VRMの揺れを試しの動きで計算し、基準姿勢のずれ・親からの遅れ・止めた後を鎖ごとに数える | [二次揺れ](skills/lida-avatar-workflow/references/secondary-motion.md) |
+| `lida_spring_build.py` | 髪・すそ・袖・尾・垂れ飾りの揺れ物の骨と重みを表から作り、VRMの揺れの値・当たり判定・末端の骨を足す | [二次揺れ](skills/lida-avatar-workflow/references/secondary-motion.md) |
 | `lida_accessory_fit.py`・`lida_accessory_fit_panel.py` | 冠・腕輪・首飾りと体のすき間の測定、形を保った合わせ込み（パネルは任意） | [飾りを合わせる](skills/lida-avatar-workflow/references/accessory-fit.md) |
 | `lida_penetration_check.py` | 髪・布の貫通を全部挙げる、直し方の提案、前後の比較 | [貫通の検査](skills/lida-avatar-workflow/references/penetration-check.md) |
 | `lida_vrm_check.py` | 書き出したVRMの設定の抜け（材質・揺れ・視線・表情・画像） | [見落としやすい所の検査](skills/lida-avatar-workflow/references/automated-checks.md) |
