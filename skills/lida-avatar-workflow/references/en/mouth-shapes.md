@@ -52,6 +52,29 @@ Use each Tripo model as a shape reference; do not transfer its vertex indices or
 - First test whether existing mouth/smile keys provide an open-mouth smile. Add references only where needed.
 - When combining emotion presets with vowel lip-sync in VRM 1.0, set `overrideMouth = "blend"` on wide-open emotions (`happy`, `surprised`) to prevent double-opening, while keeping `overrideMouth = "none"` on closed-mouth emotions (`angry`, `sad`, `relaxed`). If closed frowns narrow mouth width, document lip-sync weight caps or override rules so stacking `100%` narrow vowels (`ou`, `oh`) does not over-compress width.
 
+## Variation: local edge subdivision preserving UVs/lip lines with expression bones
+
+Use this optional procedure when you need wider openings or free-form performance beyond a fixed jaw while preserving existing mesh, UV, lip-line, and shape-key assets. Nearest-point projection from externally generated 3D vowel shapes tends to tear or shrink lip rims without fixing the side-view silhouette, and cutting out the mouth region for full concentric-quad retopology incurs high alignment cost against existing UVs, lip outlines, and shape keys. Instead, combine the following three non-destructive steps.
+
+1. **Two-stage local edge-midpoint subdivision (no topology replacement)**
+   - Symmetrically select spatial edges around the mouth (stage 1) and immediately adjacent to the lip rim (stage 2). To prevent T-junctions, triangulate quads bordering split edges along their shorter diagonal before inserting edge midpoints.
+   - Linearly interpolate coordinates, all shape keys, UVs, custom split normals, vertex groups (head/neck weights, outline masks, etc.), and inner-lip attributes for every new vertex. After rebuilding, reconnect drivers on other meshes (oral cavity, eyelashes, etc.) that reference face shape keys.
+   - Smoothly reclaim any neck-bone weight that leaked into the mouth area back onto the head bone to avoid asymmetric deformation.
+2. **Expression-bone rig and non-interfering weights**
+   - In the example setup, bones under the head bone were 1 jaw, 3 upper-lip (center/left/right), and 2 mouth-corner (left/right) bones (optionally 6 independent brow bones), and under the jaw bone were 3 lower-lip (center/left/right) and 1 tongue bone (adjust bone counts to fit the production).
+   - **Non-adhesion separation of upper and lower lips**: classify upper-lip vs. lower-lip vertices strictly from vertical displacement signs of open-mouth keys (such as `a`/`o`) and topological adjacency, then apply Laplacian weight smoothing strictly within each side so moving the upper lip produces zero pull on the lower lip.
+   - **UV-seam split prevention and sum preservation**: assign identical weights to colocated duplicate vertices (UV-seam clusters) and strictly preserve `head + sum(expression bones) == original head weight`. Fix expression weights to 0 along the neck seam and lower jaw boundary.
+   - **Inner-mouth (teeth/tongue) weight separation**: assign upper teeth = 100% head, lower teeth = 100% jaw, and tongue = root (blended head/jaw) to tip (primarily tongue bone) so inner-mouth parts follow as cohesive units rather than poking through lips or cheeks (avoid per-vertex transfer to separate shapes).
+3. **C² rim smoothing, rounded-mouth shaping, and opening role split**
+   - Keeping `Basis` unchanged, apply left-right mirror symmetrization and 1D volume-preserving Taubin smoothing to mouth shape-key displacements on the lip rim only, then harmonically diffuse the delta into surrounding skin to avoid cheek creases or overshoot.
+   - For rounded vowels (`u`, `o`, etc.), blend-project only the innermost boundary loop between face skin and oral-cavity material onto an ellipse and harmonically diffuse outward to remove D-shaped flattening or polygonal corners.
+   - Avoid elongating the face through excessive jaw rotation; combine modest jaw rotation with lower-lip sliding along the jaw for vertical openings (`a`, `o`, open smile). In strict 90° profile, maintain upper-lip lead (upper lip forward of lower lip) except in intentional poses such as a pout.
+
+**Checks and cautions**
+
+- Verify: zero coordinate delta outside the subdivided zone; preserved UVs, lip lines, and rest faces; zero new non-manifold edges or T-junctions; zero weight difference within UV-seam clusters; zero neck-boundary shift under jaw rotation; zero lower-lip pull when moving the upper lip; reduced 2D lip-rim corner angles; upper-lip lead and zero oral penetration across front, oblique, and 90° side views (including gray background); and pure-bone free acting with all shape keys at 0.
+- Forbid `SCRIPTED` drivers and use only safe built-in drivers. If view-correction keys exist, zero them during standard evaluation so raw 3D geometry defects are inspected first.
+
 ## First request
 
 > Create mouth-only shape keys on the closed-mouth baseline from the vowel reference models. Do not rotate/translate the jaw bone. Preserve jaw outline, cheeks, nose, eyes, neck, and everything outside the mouth. Adjust lip rims, neighboring faces, and mouth interior continuously; state width, opening, depth, and fade range. Compare individual keys, intermediate values, vowel blends, and return after saving. State the input-sum rule.
@@ -59,3 +82,5 @@ Use each Tripo model as a shape reference; do not transfer its vertex indices or
 ## Verified scope
 
 The production demonstrated local mouth-key creation with jaw/outside-mouth fixation and checked the specified deformation conditions. This alone did not approve tooth roots, tongue, every expression combination, whole-body attachment, VRM, or in-game appearance. Fix the baseline-face version before making expressions. See [process dependencies](process-index.md) and [Lida-specific design](lida-design.md).
+
+The local-subdivision and expression-bone variation was verified on one separate anime-style humanoid production (Blender 5.3, rigged authoring data in both toon and standard PBR variants) through automated audits (topology, UVs, weights, and driver health) and visual inspection of multi-angle comparison sheets and motion videos. Final rendering and expression behavior in external viewers after VRM 1.0 export, general reuse on other base bodies or topologies (extreme low-poly or non-anime), and simultaneous use with VRM SpringBone physics were not verified.

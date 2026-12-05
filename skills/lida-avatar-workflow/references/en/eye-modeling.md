@@ -160,6 +160,36 @@ Constructions used in another production. All optional.
 - **Gap-closing surfaces**: the inside of the head can show through the gap between lid edge and eyeball. Add an inner wall on the head side from the lid edge to the eyeball, and a sclera-colored shell around the sides and back of the eyeball. Seen from straight to the side, the view can cross the head and exit through the other eye's gap, so stand a sclera-colored partition on the nasal side of the eyeball. For the inner-wall color, see the "looks set back from the side" row in the failure table.
 - **Eyes that glow in dark scenes**: inside the material, add emission to the iris only, according to scene darkness. Read darkness from the key-light strength and the background brightness. The eye sits in the shadow of bangs and the dome, so do not measure light arriving at the surface. Separate the iris by image saturation and leave the sclera unlit. Expose strength, the brightness where glow begins, and an overall multiplier as adjustable values. This is an authoring-software material; rebuild it in the destination.
 
+## 11. Variation: separating, rebuilding, and compositing eyelashes
+
+Old eyelashes merely split off from a face mesh tend to suffer from fragmented islands, left-right asymmetry, stray floating polygons left on the face, baked-in lash smudges, and dark closed-eye blobs or harsh outlines from Solidify modifiers. As an optional procedure verified in another production, rebuild and composite lashes in four stages: face cleanup, parametric 3D ribbon reconstruction, full-expression clearance guarantees, and a dedicated lash material.
+
+1. **Face-side cleanup after separation (mesh, outline mask, texture)**
+   - Tuck stray outer-corner floating polygon islands on the face mesh inside the cranium at identical coordinates across all shape keys while keeping vertex counts and UV-seam cluster structure intact (non-destructive topology preserves shape-key assets).
+   - Smooth out any step where the lower outer corner drops in closed-eye or smile keys, and enforce exact coordinate equality across UV-seam clusters.
+   - Fade the face outline mask (e.g., `OutlineMask`) smoothly to `0.0` along the lid opening rim and inner socket wall while keeping `1.0` on crease lines and brows. This removes closed-eye Solidify dark blobs and outer-corner spikes.
+   - Locally inpaint only leftover baked lash marks on the outer corner and upper/lower lid edges of the face texture by rasterizing UVs to 3D positions and sampling nearby clean skin color in 3D space (Gaussian-weighted IDW), protecting brows, eyelid creases, and blush.
+2. **Parametric 3D ribbon rebuild from lid opening curves**
+   - Build Catmull-Rom splines from the face mesh's upper- and lower-lid opening-rim vertex sequences, and compute/smooth surface normals and tangent-plane upward vectors via skin BVH raycasts.
+   - Join the outer-corner wing with $C^1$ tangent continuity to the upper-lid curve so it reads light and clean when open, while smoothing out any S-curve undulation into a continuous band bridging the closed seam when shut.
+   - In the example build, upper lashes used a quad-based ribbon (3 rows: root, mid, tip) plus fine outer-shoulder feathers, and lower lashes used a light outer accent plus fine small spikes (adapt shapes to the artwork). Mirror `Basis` from one side for zero left-right asymmetry.
+3. **Full-expression tracking and three-stage clearance guarantee**
+   - Measure lid opening ratio for every face shape key and generate a matching lash shape key (optionally add standalone lash-up/lash-down control keys).
+   - Run three checks/corrections on every key:
+     1. **Prevent skin embedding**: use skin BVH raycasts to project upper-lash vertices and open-eye lower-lash tips a fixed clearance in front of the skin surface.
+     2. **Intermediate-weight clearance**: test distance against eyeball and cornea/lens BVHs across all intermediate weights `w ∈ {0.25, 0.50, 0.75, 1.0}`, pushing outward wherever linear-interpolation chords clip into the sphere.
+     3. **Closed-eye front-to-back order**: clamp tucked lower lashes on closed-eye keys so they never poke in front of the closed upper lashes.
+   - Connect tracking via non-scripted `AVERAGE` drivers reading face shape-key values (forbid `SCRIPTED` drivers) and unify weights to 100% head bone.
+4. **Dedicated material for clean shadows, outlines, and shading**
+   - Remove outline modifiers (such as Solidify) from the lash object, leaving only the Armature modifier.
+   - Disable shadow casting (`visible_shadow = False`) and shader shadow reception (`Receive Shadow = 0`) so lashes do not cast dark smudges onto the sclera or lids.
+   - Align UVs to `u = inner-to-outer corner` and `v = root-to-tip`, applying a soft gradient texture matched to the artwork rather than flat black (compatible with both toon and standard PBR).
+
+**Checks and cautions**
+
+- Verify: exact `Basis` mirror symmetry; zero Solidify/outline modifiers; zero unpacked images; zero driver errors and zero `SCRIPTED` drivers; zero eyeball/lens penetration and zero embedded upper-lash or open-eye lower-lash tips across all eye keys at 25/50/75/100% weights; 0 px eyeball/lens leakage in closed-eye ID-color renders; minimal rig tracking error under compound head rotations; and visual inspection from front, oblique, and 90° side views (with and without hair) as well as non-toon shading.
+- When pairing with a transparent lens dome (section 10), drive a flattening shape key on the lens dome during closed-eye keys so it does not collide with lids or lashes. Even with an exactly symmetric `Basis`, slight face-mesh asymmetry and skin BVH projection can introduce tiny left-right differences on non-Basis keys, so set separate tolerances for `Basis` and non-Basis checks.
+
 ## Put repeated failures into the next first request
 
 | Failure | Initial condition for next time |
@@ -176,6 +206,8 @@ Constructions used in another production. All optional.
 | The glass sphere hazes the whole eye white | Weaken the gloss and compare with no glass under identical light |
 | After repairing the eye image the mood changed and the iris looks taller | Restore the upper-lid shadow the original eye had, as a head-fixed layer |
 | Highlight tremble is invisible or flickers | First confirm the highlight is visible in that expression. Limit how far the wave advances per frame |
+| Leftover separated-lash fragments or Solidify cause dark blobs or corner spikes when eyes close | Tuck face-side floating polygons inside the cranium, fade the lid-rim outline mask to 0, and locally inpaint old baked lash marks |
+| Lashes clip into eyeballs/lenses mid-blink or cast dark shadows on the sclera | Guarantee skin/eyeball/lens clearance at 25/50/75/100% weights and turn off lash outlines, shadow casting, and shadow reception |
 
 ## First integrated request
 
@@ -194,3 +226,5 @@ The production made a new face opening, eyeballs, and lids, then added iris inde
 This chapter organizes verified methods for reuse. Existing production scripts depend on specific meshes, images, and mappings. The bundled tool neither generates eyeballs automatically nor automatically approves artwork fidelity. The AI and creator must build the required shape and judge its appearance.
 
 Sections 7–10 were added from another production that rebuilt generated flat-plate eyes. Verified scope: still images and per-expression images in the authoring software, key values driven by expressions, and presence of the expressions and morphs after export and reimport. Application-side animation over time, and rebuilding the glass and glow in other engines, were not verified. Scale factors and tremble patterns are proposals that had not yet been visually approved.
+
+Section 11 was verified on one separate anime-style humanoid production (Blender 5.3, rigged authoring data in both toon and standard PBR variants) through automated audits (topology, UVs, weights, clearance, ID-color renders, and driver health) and visual inspection of multi-angle comparison sheets and motion videos. Final rendering and expression behavior in external viewers after VRM 1.0 export, general reuse on other base bodies or topologies (extreme low-poly or non-anime), and simultaneous use with VRM SpringBone physics were not verified.

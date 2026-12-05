@@ -426,7 +426,7 @@
       {
         "source": "skills/lida-avatar-workflow/references/eye-modeling.md",
         "translation": "skills/lida-avatar-workflow/references/en/eye-modeling.md",
-        "source_sha256": "21e2c594555e95b7cc4c45191a8e1132b3e2e229cad357ef2deeb32aca8f4de7"
+        "source_sha256": "4593f9bbdb93d8441dd9f5432137ed1b0efd7cbee44bbe4f34924b9099d034e0"
       },
       {
         "source": "skills/lida-avatar-workflow/references/generation-feedback.md",
@@ -481,7 +481,7 @@
       {
         "source": "skills/lida-avatar-workflow/references/mouth-shapes.md",
         "translation": "skills/lida-avatar-workflow/references/en/mouth-shapes.md",
-        "source_sha256": "94870d5b71db489d16edaaeda513937dc8479bc54de4ed92ba2016cc07d8e229"
+        "source_sha256": "bae32761281ba7e1be6a276c1a2b576c2e4eb9b0a8a0262d018e8d8fe2103fe5"
       },
       {
         "source": "skills/lida-avatar-workflow/references/multiangle-threeview.md",
