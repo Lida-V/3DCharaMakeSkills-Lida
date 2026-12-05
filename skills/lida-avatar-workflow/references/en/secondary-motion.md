@@ -98,6 +98,13 @@ When exported to VRM, `Root` becomes the topmost bone. After exporting, read it 
 - **Check that the bones run through the center of the shape.** If chain bones are off the shape's center line, adding colliders pushes them out even at rest. Compare the bone positions with the center of the points in each height band, and move the bones' rest positions onto the center line (if the weights were distributed by position along the bones, the weights need not change).
 - **Do not give a chain a collider whose volume already contains its rest shape.** Hair resting on the chest, for example, gets pushed out at rest. After making colliders, count the drift at rest per chain type.
 
+## Cloth held by several chains (sleeves, floor-length hems)
+
+- **Make one column the main spring and have the others follow it.** When cloth held by several chains, such as a sleeve, gets body colliders, only the columns near the body are pushed, the columns spread apart and the cloth stretches. Other columns under the same parent bone copy the main column through a rotation constraint (Copy Rotation, local to local, add). VRM Add-on exports this as a `VRMC_node_constraint` rotation constraint. Re-place the follower bones as parallel copies of the main column (matching the roll alone leaves them pointing elsewhere). Columns with a different parent bone (upper-arm and forearm columns) cannot copy it, so make them independent springs.
+- **Do not bake the pose of constraint-driven bones after the simulation.** The rotation is applied twice. After a fix, measure the angle between columns and check directly that they are parallel.
+- **Do not give body colliders to columns near the armpit.** They are pushed far out when the arm comes down. Put colliders only on columns whose roots sit away from the body.
+- **A floor-length hem held by a few stiff chains lets the legs out between the columns when the knees bend deeply.** In the example, with 8 columns, this happened from 37°. When a pose is requested, render a deeply bent version once first and decide how far to bend after seeing whether the legs come out. Rotating the chains with a home-made solver to cover the legs made the hem flip up and break. Handle it with the spring settings and colliders, or in the pose.
+
 ## Difficulties and verification scope
 
 “Bones exist,” “settings persist in the saved file,” “a script can rebuild the setup,” “a baked Action contains keyed motion,” and “it actually moves in the destination” are separate checks. Do not describe a temporary scripted setup as present in the saved original.

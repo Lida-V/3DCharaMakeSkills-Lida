@@ -30,6 +30,11 @@ Do not use a pole angle computed by formula as is. In the example, the formula v
 - For both arms and both legs, move the targets forward, sideways, up, and down, and check that elbows and knees bend the right way and that wrists and ankles do not twist. When a bone's twist approaches parallel to the pole direction it can flip 180°, so decide the twist from the normal of the bending plane.
 - Switch between IK and FK and check that the pose does not jump.
 
+## Checking poses, and fixes for a single shot
+
+- **Write the pose as a table.** List per bone name what to aim at a world direction (aim), rotate (rot) and curl for fingers (curl), and apply it with a script. It does not depend on bone roll, and a fix is one line. In the first version, put the body direction, palm direction, neck turn and tilt, and gaze into words, and check them in an image next to the reference art. Write left and right as the character's own.
+- **Keep a fix for one shot out of the model itself.** Put it in a copy of the posed version as a single shape key (value 0 restores it). Convert the offsets found in the posed shape back to rest offsets with the inverse of each vertex's skinning matrix (the weight blend of "pose × inverse rest"). Only pushing inner vertices out of the surface makes it angular, so smooth the offsets only around edges that stretched or shrank. Give the shot version its own name.
+
 ## Notes for Tripo armatures
 
 - **The hip bone may be connected to `Root`.** Then the hip bone's position cannot be moved. In the Elyse example, `Root` (0.05 m long) was placed at the feet and the hip bone's (`J_Bip_C_Hips`) connection (`use_connect`) was turned off so the hips can move freely. In a rig where the connection cannot be removed, move `Root` to lower the hips and move the IK foot targets back by the same amount.

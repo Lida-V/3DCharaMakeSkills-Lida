@@ -109,6 +109,7 @@ Keep the T-pose (palms down), and do not change the shape, colors, or patterns.
 - **Split parts that come as one object for left and right (sleeves, footwear, hair ornaments) first.** Assign small clusters to the side of the nearer large cluster, not by the sign of x. After splitting, check that the left and right vertex counts are close. The two sides can also come back at different sizes.
 - **Place an accessory set that comes back laid out like an exploded view cluster by cluster**, rotating each to the orientation of the region it attaches to.
 - **A part with several materials can come back as separate parts per material.** It can be put back together by vertex positions.
+- **For parts attached in numbers, such as tails or wings, set the azimuth and the depth angle one by one.** Find the root and tip by principal components, build each direction from a table of azimuth and backward angle, and rotate around the root. Alternating the depth angle between neighbours gives two layers. From the front and back they look like a fan and you do not notice they are flat, so render from above and from the side. For parts in different colors, count the color groups first, make an order where the same color is never adjacent, then assign them (differences in names are not the same as visible color groups).
 
 ## 6. Assemble
 

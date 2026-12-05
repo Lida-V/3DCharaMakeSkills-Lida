@@ -51,6 +51,7 @@ Use each Tripo model as a shape reference; do not transfer its vertex indices or
 - That rule is not universal; choose it for the actual keys and software's additive behavior.
 - First test whether existing mouth/smile keys provide an open-mouth smile. Add references only where needed.
 - When combining emotion presets with vowel lip-sync in VRM 1.0, set `overrideMouth = "blend"` on wide-open emotions (`happy`, `surprised`) to prevent double-opening, while keeping `overrideMouth = "none"` on closed-mouth emotions (`angry`, `sad`, `relaxed`). If closed frowns narrow mouth width, document lip-sync weight caps or override rules so stacking `100%` narrow vowels (`ou`, `oh`) does not over-compress width.
+- A generated head may hold a coarse box inside the mouth (ceiling, floor, back wall) and lumps for teeth and tongue. A mouth pocket you build stays hidden behind the box's back wall. Render the open mouth color-coded by material, check that what you see is your own part, and remove the box and the tooth and tongue lumps. Generated teeth have chipped edges and stick forward, so do not show them; build the teeth you show (small fangs, for example) and move them with the upper lip (fixed to the head, their roots float when the lip rises).
 
 ## Variation: local edge subdivision preserving UVs/lip lines with expression bones
 

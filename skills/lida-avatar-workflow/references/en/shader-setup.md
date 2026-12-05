@@ -43,6 +43,7 @@ For differences, use [appearance adjustment by destination](cross-engine-look.md
 - The light bloom is a compositing effect; in another engine, rebuild it with that engine's bloom.
 - Where a part's original material already has a transparency image, check the range of its values before stacking a preset's opacity on top (it becomes transparent twice).
 - See the shader's README for usage, the list of inputs, and its LICENSE. No rights to the character images are granted.
+- **Replace the glow colors for each character.** The colors of the hair outline glow and the aurora come from color ramps inside the node group (`GlintRamp`, `AuroraRamp`), and the defaults are one particular character's palette. For another character, replace the ramps in the Blend after applying the shader with colors taken from its outfit, eyes and accessories (the shader code is not changed). When the colors do not fit, do not escape by raising whiteness to wash them out. To spread the light, raising only the bloom strength blows it out to white, so give the bloom itself a color (`Tint` and `Saturation` of the Glare node). The hair can look a different color only in frames where an aurora band passes; then list the material inputs and lower the band strength for the shot only.
 
 ## Updates and attribution
 

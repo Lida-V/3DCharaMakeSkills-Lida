@@ -533,7 +533,7 @@
       {
         "source": "skills/lida-avatar-workflow/references/mouth-shapes.md",
         "translation": "skills/lida-avatar-workflow/references/en/mouth-shapes.md",
-        "source_sha256": "bae32761281ba7e1be6a276c1a2b576c2e4eb9b0a8a0262d018e8d8fe2103fe5"
+        "source_sha256": "e0c86652d0bb80a287d7b18eb72a0021ea2f852198d98f5b1625cce828cb82b3"
       },
       {
         "source": "skills/lida-avatar-workflow/references/multiangle-threeview.md",
@@ -558,12 +558,12 @@
       {
         "source": "skills/lida-avatar-workflow/references/secondary-motion.md",
         "translation": "skills/lida-avatar-workflow/references/en/secondary-motion.md",
-        "source_sha256": "22b4c765b033a93b1fb48ec01d0df92121ce9ca256a3128bb581ba4e18aa8ac2"
+        "source_sha256": "843a7d5a3bec35b53e02eadb252d31f7f42d78b7ba3e94a27d44f0d0af2d1f1c"
       },
       {
         "source": "skills/lida-avatar-workflow/references/shader-setup.md",
         "translation": "skills/lida-avatar-workflow/references/en/shader-setup.md",
-        "source_sha256": "3b0e3fbc47a587b7347d006f593140ad7f5a6349b03668acb1ea04c4588d6867"
+        "source_sha256": "395cece0ea6c2ba9a79cd5b6f788fc6e7f4e5ab6a151e475fcf1d456cffca770"
       },
       {
         "source": "skills/lida-avatar-workflow/references/skirt-hidden-modeling.md",
@@ -658,7 +658,7 @@
       {
         "source": "skills/lida-avatar-workflow/references/part-generation.md",
         "translation": "skills/lida-avatar-workflow/references/en/part-generation.md",
-        "source_sha256": "9d97a1593d2ca8eac970913aa98b473e96c36dda762ad640c08806413c304c40"
+        "source_sha256": "d64c4c9ef8dbfb2b4cf8c93b5ea2dfce8217ec85ad159c279b8d11146e305c79"
       },
       {
         "source": "skills/lida-avatar-workflow/references/tripo-retexture.md",
@@ -678,7 +678,7 @@
       {
         "source": "skills/lida-avatar-workflow/references/ik-fk-switch.md",
         "translation": "skills/lida-avatar-workflow/references/en/ik-fk-switch.md",
-        "source_sha256": "f75f3e1c1d69416cb1172e7c2a362957cb70376b3da9658150795a273c572055"
+        "source_sha256": "df173a9a8c0600510c3512611c90ddbd199c1ac6337acd954b7ba81d37724a86"
       },
       {
         "source": "skills/lida-avatar-workflow/references/cloth-simulation.md",
