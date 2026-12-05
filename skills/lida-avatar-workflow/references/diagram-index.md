@@ -11,7 +11,7 @@
 | 入力素材・三面図 | 同じ基準から素材を分け、複数角度と基準絵を両方渡す | [入力素材](input-materials.md)、[三面図](multiangle-threeview.md) | [PNG](../assets/input-alignment-flow.png) / [SVG](../assets/input-alignment-flow.svg) |
 | パーツの生成と組み立て | 全身はパーツ分解、頭（髪あり）と小物は別に生成し、中心線・目印で組み立てる。分けきれない部品だけ部品画像で別に生成 | [パーツの生成と組み立て](part-generation.md) | [PNG](../assets/part-generation-flow.png) / [SVG](../assets/part-generation-flow.svg) |
 | 首を伸ばす・襟でつなぐ | 首の長さを原画の比でそろえ、襟の高さで頭の首と体の首の内外を入れ替え、つなぎ目の輪の位置・法線・色をそろえる | [頭と体をつなぐ](head-neck-join.md) | [PNG](../assets/neck-collar-swap.png) / [SVG](../assets/neck-collar-swap.svg) |
-| 首の傾きとうなじの線 | 横から首の軸を測り、切りそろえて上ほど後ろへ引き、うなじは頭の縁から帯を張る | [頭と体をつなぐ](head-neck-join.md#横から見て首の傾きとうなじの線を直す) | [PNG](../assets/neck-tilt-nape.png) / [SVG](../assets/neck-tilt-nape.svg) |
+| 首の傾きとうなじ・後頭部の線 | 首は垂直にせず少し前へ。後ろの線を後頭部の丸み・うなじのくぼみ・背中の上の丸みの S 字にし、1つのなめらかな変形を全部の層へかける | [頭と体をつなぐ](head-neck-join.md#横から見て首の傾きとうなじ後頭部の線を直す) | [PNG](../assets/neck-tilt-nape.png) / [SVG](../assets/neck-tilt-nape.svg) |
 | 形を直した後の再テクスチャ | 今のUVのまま取り込み、原画3面を参照に貼り直し、UVをループごとに写し戻して崩れを直す | [Tripoでの再テクスチャ](tripo-retexture.md) | [PNG](../assets/retexture-flow.png) / [SVG](../assets/retexture-flow.svg) |
 | 進むだけで揺れ物が傾く | 進む分を Root に、体の傾きを腰に入れ、Root を揺れの中心にする | [二次揺れ](secondary-motion.md) | [PNG](../assets/root-spring-center.png) / [SVG](../assets/root-spring-center.svg) |
 | 揺れ物の骨と重みを作る | 列と節に分け、骨の中ほどで1・関節で半々、隣の列と混ぜて境で裂けないようにする | [二次揺れ](secondary-motion.md#鎖と重みを作りvrmの揺れを設定するlida_spring_buildpy) | [PNG](../assets/spring-chain-weights.png) / [SVG](../assets/spring-chain-weights.svg) |

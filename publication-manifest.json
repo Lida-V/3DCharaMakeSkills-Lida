@@ -341,8 +341,8 @@
     "skills/lida-avatar-workflow/assets/pose-stretch-smoothing.svg": "335fc1a985c5c3150e9158005ba9f1b26dc1f05f2dad0f9736dbff1f28d29299",
     "skills/lida-avatar-workflow/assets/retexture-kit-flow.png": "68e7b75b00da0ec3b5fd097e945230616bf43130fb66a4d2bb25e0d8b00d957b",
     "skills/lida-avatar-workflow/assets/retexture-kit-flow.svg": "8054ca6117948c4884d90424567f04d0cd02f1d1aa15d0b7bedca444d73b5d5a",
-    "skills/lida-avatar-workflow/assets/neck-tilt-nape.png": "2ad5c6825eacd160f8210b4eb117a49b82fd2c4fadf0507dcf254757611abe3c",
-    "skills/lida-avatar-workflow/assets/neck-tilt-nape.svg": "a8c7c67c0f90d5a24bfb979b9f17b5c1f52110777ddcd14f193affb635b7f58a"
+    "skills/lida-avatar-workflow/assets/neck-tilt-nape.png": "4cd2b336e9b1e0a4bffe46412a43cdec77bd7c5b38ae4a2d8e16936e599514ea",
+    "skills/lida-avatar-workflow/assets/neck-tilt-nape.svg": "45d8573a36be111e4131d31431d053fbca7c30eed651e5eebd29f42e4bfe0db4"
   },
   "shader_repository": "https://github.com/Lida-V/LidaAngelToon",
   "code_licenses": {
@@ -437,7 +437,7 @@
       {
         "source": "skills/lida-avatar-workflow/assets/README.md",
         "translation": "skills/lida-avatar-workflow/assets/README.en.md",
-        "source_sha256": "913d176ad47728040567741faa5373d35b1420f525a78a9cb4d1f6deef1532f6"
+        "source_sha256": "f0201aa33569b37fab40929ee3757e6b382918f06300a8147adaef867cd6aace"
       },
       {
         "source": "skills/lida-avatar-workflow/references/README.md",
@@ -467,7 +467,7 @@
       {
         "source": "skills/lida-avatar-workflow/references/diagram-index.md",
         "translation": "skills/lida-avatar-workflow/references/en/diagram-index.md",
-        "source_sha256": "32e6beee1d439dcdcac912a76eeb708b63e24ae60db2986800fe549abee30f77"
+        "source_sha256": "55fb7eb412585c3742f1d3e85efc16e6453495b5b47c8866ec6c80e08595c303"
       },
       {
         "source": "skills/lida-avatar-workflow/references/expression-adjustment.md",
@@ -672,7 +672,7 @@
       {
         "source": "skills/lida-avatar-workflow/references/head-neck-join.md",
         "translation": "skills/lida-avatar-workflow/references/en/head-neck-join.md",
-        "source_sha256": "1bdd5f9dc194a002ffc0ce281538c813a134da4252c2c32e0022e5feeff83a2a"
+        "source_sha256": "2d33bcc487e554ab60da33fa7f66132064136bbaf744b401b3709f876f76c9fa"
       },
       {
         "source": "skills/lida-avatar-workflow/references/texture-touchup.md",
