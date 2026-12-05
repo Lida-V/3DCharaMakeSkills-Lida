@@ -21,7 +21,7 @@ Align upper/lower landmarks and scale and derive the necessary materials from on
 | Clothed art | Clothing silhouette on the same body, with supplementary hidden sleeve/hem/back views |
 | Art with outerwear | Opening, thickness, interior, and overlap with underlying clothing |
 | Head with hair | Front/side/back from the beginning; hairstyle outline, hairline, crown/back-of-head volume, overlap with ears |
-| Head without hair | Same face, skull, scale, expression as the with-hair version; cheeks, under-chin, ears, short neck; reference face/head after generation |
+| Head without hair (when needed) | Same face, skull, scale, expression as the with-hair version; cheeks, under-chin, ears, short neck; reference face/head after generation. Skip it if the scalp can be filled in after segmenting the with-hair head (the Elyse example) |
 | Hair/part art | Strand silhouettes and depth order, roots, thickness, tips; purpose of each part |
 | Expression sheet and individual images | Required mouth shapes, ordinary blink, left/right winks, and emotions from one neutral face; correspondence of neutral reference cell, character's left/right, fixed areas, image IDs |
 
@@ -31,9 +31,9 @@ Nude images are not required. Decide first whether the body under clothing becom
 
 1. Choose one finished design. Mark crown, chin, shoulders, crotch, knees, soles, and other landmarks.
 2. Derive clothing and then outerwear images from the same base body without changing proportions.
-3. Follow [multiple angles → three-view sheets](multiangle-threeview.md) to prepare both with-hair and without-hair versions of the same head.
+3. Follow [multiple angles → three-view sheets](multiangle-threeview.md) to prepare the with-hair head. Make a without-hair head only when a separate face/skull reference is needed.
 4. For expressive uses, [generate and compare the expression sheet and individual patterns](expression-sheets.md) from the accepted neutral face. Do not regenerate adequate existing references.
-5. For the body, hair, clothing, and accessories, make per-part images from the shared full-body three-view, generate them in 3D, and inspect and place them with [generating and assembling parts](part-generation.md). Generate both heads in 3D and [compose the good face/head and hair regions](multiangle-threeview.md). Compare neutral form/connections in front, side, and back views. Create required expression 3D references from individual images and retain them as shape references at this stage.
+5. Generate the full body in 3D from the T-pose three-view and split it by region with part segmentation; generate and segment the with-hair head the same way and swap it in; generate small items from standalone images ([generating and assembling parts](part-generation.md)). Only for parts that segmentation cannot separate, make part images from the full-body three-view and generate them separately. If a without-hair head was also made, [compose the good face/head and hair regions](multiangle-threeview.md#composing-meshes-after-3d-generation). Compare neutral form/connections in front, side, and back views. Create required expression 3D references from individual images and retain them as shape references at this stage.
 6. For a new moving humanoid, establish neutral shape/joint topology and use [Tripo VRM 1.0 auto-rigging with an FBX within 150 MB](tripo-autorig.md). Compare source/received data, then adjust bones, weights, and clothing/dependent deformation. Keep usable existing rigs.
 7. Make local expression keys on one reference face. Check connections through expressions and necessary neck motion. If keys already exist, retain them and compare preservation/movement through the auto-rig round trip.
 8. Finish detailed UVs, color, and materials after shape and basic movement are established. Repaint parts whose generated texture no longer fits with [retexturing with Tripo](tripo-retexture.md).

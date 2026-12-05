@@ -14,6 +14,19 @@ The goal of this stage is that **the new base color and UVs for each group come 
 - **Decide how to group.** In the example there were five groups: hair, head, upper body, lower body, and others. Show in an image where parts that cross the waist are cut, and confirm it.
 - **Cost estimate.** Tell the user the cost of generating reference images and of Tripo retexturing up front.
 
+## Basic: send each group to Tripo with its current UVs and repaint (the Elyse example)
+
+In the Elyse example, the full body, head, hair, and small items were repainted and finished with the flow below. Steps 1-3 after this section are for when details do not match in this flow, or when sending from the web interface without MCP.
+
+1. **Decide the UVs.** Use the generated UVs as they are for parts where they suffice. Unwrap parts whose shape was changed a lot with Smart UV Project per part before sending. The hair was also repainted with Smart UV and finished that way (only hair that uses [Kanzashi](hair-workflow.md#split-generated-one-piece-hair-into-strands-with-kanzashi) per-strand UVs gets no Smart UV).
+2. **Import with the current UVs.** In the Tripo MCP import (`tripo_import_model`), enable `use_original_uv` (do not rebuild UVs) and `skip_normalization` (do not re-normalize size and position).
+3. **Repaint with the original art as reference.** Pass the front, left, and back of the design as reference images to `tripo_texture_model`. The example settings were 4K, `delight` (remove baked lighting) enabled, and `texture_alignment` set to `original_image` (align to the original art). For a small item, use that item's design sheet as reference.
+4. **Copy the returned UVs per loop.** Match the returned faces to the original mesh faces by vertex position (tolerance 0.6 mm in the example) and face direction, and copy UVs per loop (face corner). Delete the old UV layers and settle on one new layer. Report the matched fraction per part (in the example, 99.99% for the body and 100% for the hair).
+5. **Fix image breakage.** Fix patterns cut at Smart UV island borders and stray colors left in the returned image with [local texture touch-up](texture-touchup.md). For parts whose mesh is the same as before Smart UV, the earlier clean image can be transferred to the current UVs by triangle and barycentric coordinates. For other parts, copy the color nearest in 3D position.
+
+- With `delight` enabled, hair and similar parts can come back slightly brighter than the original art. Compare the returned colors side by side with the art.
+- Returned image resolution can differ per part (in the example, small items came back at 256 px). Inspect parts with small images in close-up and repaint them if insufficient.
+
 ## 1. Make the upload FBX
 
 - **Make each group one object with one material.** With several materials, Tripo either refuses, treating each material as a separate part, or uses only the first image. After exporting, read it back and check the object, material, and vertex counts.
@@ -24,7 +37,7 @@ The goal of this stage is that **the new base color and UVs for each group come 
 
 ## 2. Make front and back reference images
 
-Give Tripo front and back reference images together with the FBX. Make the reference images with image generation.
+When the three views of the original art can be used as they are, pass the art as in the basic flow above. When the corrected shape differs greatly from the art (parts removed, lengths changed), or the group contains only parts not drawn in the art, make front and back reference images that match the shape being sent, using image generation.
 
 1. **Render a guide.** Render the upload FBX itself from the front and back in the same frame and lay it over a light background. When only a transparent guide was given, sleeves and similar parts were drawn at the design's length. Render the back with backface culling (otherwise the back of the face shows through the guide).
 2. **Use three inputs**: the guide, a render of the current colors in the same frame (only the objects in that group), and the design sheet. Instruct "paint to the guide's outline". Including the current-color render puts colors in the right places, but old dirt also carries over, so enlarge and check the result.
@@ -61,10 +74,10 @@ Do not add lighting shadows, glow, or background decorations; use a plain light 
 
 ## Short instruction for the AI
 
-> Repaint the textures of shape-corrected parts with Tripo. First present a per-part list of "repaint / keep as is" and confirm it. Write an FBX with one object and one material per group, then read it back and check objects, materials, vertices, and UV layers. Make the reference images from a guide that renders the upload FBX in the same frame, a current-color render, and the design sheet, and fit their bounds to the guide. Fit the return back to the uploaded FBX's bounds, compare by vertices, and copy UVs and images into a new layer without replacing the shape. Report the color difference from parts that were not repainted, and the cost.
+> Repaint the textures of shape-corrected parts with Tripo. First present a per-part list of "repaint / keep as is" and confirm it. As the basic route, import with the current UVs (per-part Smart UV for parts whose shape changed a lot) through the Tripo MCP (do not rebuild UVs, do not re-normalize size), repaint at 4K with the front, left, and back of the original art as reference, copy the returned UVs per loop by vertex position and face direction, and delete the old layers. When not using MCP or when the original art cannot be used, follow these steps instead. Write an FBX with one object and one material per group, then read it back and check objects, materials, vertices, and UV layers. Make the reference images from a guide that renders the upload FBX in the same frame, a current-color render, and the design sheet, and fit their bounds to the guide. Fit the return back to the uploaded FBX's bounds, compare by vertices, and copy UVs and images into a new layer without replacing the shape. Report the color difference from parts that were not repainted, and the cost.
 
 ## Scope
 
-This chapter collects the retexturing steps, and the failures met along the way, from several of Lida's productions. Tripo's acceptance conditions and return format are observations from those examples, not a guaranteed service specification.
+This chapter collects the retexturing steps, and the failures met along the way, from several of Lida's productions. The basic flow is the method used to finish the full body, head, hair, and small items in the Elyse example. Tripo's acceptance conditions and return format are observations from those examples, not a guaranteed service specification.
 
 © 2026 Lida · Source: [3DCharaMakeSkills-Lida](https://github.com/Lida-V/3DCharaMakeSkills-Lida)

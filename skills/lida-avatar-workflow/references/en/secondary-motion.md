@@ -48,6 +48,22 @@ blender --background --factory-startup --disable-autoexec --python-exit-code 1 -
 - The report gives `drift_at_rest_mm`, `lag_max_mm`, `last_frame_motion_mm`, `lag_end_mm` and more per spring. Drift at rest above 10 mm, more than 1 mm of motion in the last frame, or a value that is not finite is a warning.
 - `--values` with `{"kind": {"name prefix": [stiffness, gravity, drag, hit_radius]}}` replaces those springs' values in memory for a trial. The input is never saved. If the VRM Add-on module has another name, give it with `--vrm-addon`.
 
+## When chains tilt back just from moving forward: use a Root bone as center
+
+VRM spring chains tilt backward just from the body moving straight forward. The tilt is roughly "drag × speed ÷ stiffness". Lowering stiffness and drag to get more sway increases sway in place, but also increases the tilt during forward motion. Adding more joints to the chain does not remove this tilt.
+
+1. **Add a `Root` bone at the base of the body and make it the center of the spring chains.** The VRM center removes from the spring calculation only the amount the center bone moved since the previous frame (rotation is not removed). It works only when the center bone is an ancestor of the chain.
+2. **When animating, put the travel path and the heading seen from above on `Root`, and the body's tilt and undulation on the hip bone.** If the hip bone still carries the travel, the center has no effect, and the tilt grows by as much as the chains were softened.
+3. After changing values, measure the lag of the chain tips in three cases, **in-place motion, forward motion, and the fastest section**, and compare. Deciding from the in-place test alone misses the tilt during forward motion. In the example, the chest tip lag while swimming away went from 61 mm to 12 mm, while the in-place sway roughly doubled.
+
+When exported to VRM, `Root` becomes the topmost bone. After exporting, read it back and check the humanoid assignment and the spring chains' center.
+
+## The last bone of a chain, and drift at rest
+
+- **A VRM chain does not rotate the bone of its last joint.** Add an unweighted end bone (for example `_end`) at the end of the chain and put it last in the joint list. Without it, the last section of hair or fins stays stiff. After building springs, check that each chain ends in an end bone.
+- **Check that the bones run through the center of the shape.** If chain bones are off the shape's center line, adding colliders pushes them out even at rest. Compare the bone positions with the center of the points in each height band, and move the bones' rest positions onto the center line (if the weights were distributed by position along the bones, the weights need not change).
+- **Do not give a chain a collider whose volume already contains its rest shape.** Hair resting on the chest, for example, gets pushed out at rest. After making colliders, count the drift at rest per chain type.
+
 ## Difficulties and verification scope
 
 “Bones exist,” “settings persist in the saved file,” “a script can rebuild the setup,” “a baked Action contains keyed motion,” and “it actually moves in the destination” are separate checks. Do not describe a temporary scripted setup as present in the saved original.
@@ -59,6 +75,8 @@ Distinguish natural settling from forcibly reducing or zeroing motion at the vid
 Use [visual handoff and saved-version checks](visual-handoff.md) to match review materials to saved versions, and [goal setting](quality-goals.md) for start and exit conditions.
 
 ## Separate a layered-cloth proxy from rendering issues
+
+Concrete steps for moving sleeves, hakama, and skirts with Blender's cloth simulation are in the [cloth simulation chapter](cloth-simulation.md).
 
 For heavy layered clothing, consider simulating a shared proxy mesh with fewer points and binding each visible layer to it. In Lida's example, skirt layers followed a common proxy, while preserved regions at the waist and front opening retained skinning and corrective deformation. Neither its proxy point count nor the paid asset used is mandatory for every production.
 

@@ -75,7 +75,7 @@ Separate **recess depth, width, and return width to the sclera**. If the profile
 
 The cornea is optional. A Blender prototype placed a thin transparent reflective surface only over the iris; it was not a thick refractive volume. Adjust reflection strength, roughness, and mask extent separately. Compare with no cornea to ensure original iris color/highlights do not change too much.
 
-If the destination cannot reproduce it, compare image-based or supported-material alternatives. In this production's VRM output, the cornea appeared as a white disk, so **the cornea was excluded and the eye image supplied the visible iris/pupil**. Do not describe the working model with cornea and the export model as identical setups.
+**The Elyse example (a setup taken through to VRM)**: the iris was recessed, and a transparent lens dome floating 0.35 mm off the sclera and +0.5 mm over the iris was layered wide enough to cover the sclera and iris. Generated eyeballs are not always spheres (18-22 mm from the center), so the dome was not built as a sphere but as the eyeball surface offset outward (a sphere cut into the face). A closed eyelid sits only 0-0.4 mm from the sclera, so the dome was built in the open-eye shape and collapsed by a flattening key (`Lens_Flat`) linked to the eye-closing keys. In VRM it was set to MToon transparent (opacity 0.07) and exported without becoming a white disk. As an alternative when the destination cannot reproduce the cornea's look, another production **excluded the cornea and let the eye image supply the visible iris/pupil** (it appeared as a white disk in VRM). In either setup, record how the working model and the export model differ.
 
 ## 4. Separate eyelid lines from eyeball rotation
 
@@ -169,7 +169,7 @@ Findings:
 
 ## 10. Variations: transparent dome, gap-closing surfaces, eyes that glow in dark scenes
 
-Constructions used in another production. All optional.
+Constructions used in another production. All optional. The indentation and transparent dome are the setup taken through to VRM in the Elyse example (section 3).
 
 - **Indentation and transparent dome**: indent the iris region (section 3) and add a transparent dome slightly wider than the opening, covering out to the sclera and bulging slightly around the iris. It takes the place of the L2 glass sphere.
 - **Gap-closing surfaces**: the inside of the head can show through the gap between lid edge and eyeball. Add an inner wall on the head side from the lid edge to the eyeball, and a sclera-colored shell around the sides and back of the eyeball. Seen from straight to the side, the view can cross the head and exit through the other eye's gap, so stand a sclera-colored partition on the nasal side of the eyeball. For the inner-wall color, see the "looks set back from the side" row in the failure table.

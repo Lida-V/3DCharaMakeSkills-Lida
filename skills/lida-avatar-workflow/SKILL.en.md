@@ -51,6 +51,9 @@ For directions, change regions, or connections, select only needed figures from 
 | Repainting textures with Tripo on parts whose shape was corrected (upload FBX, reference images, bringing results back) | [Retexturing with Tripo](references/en/tripo-retexture.md) |
 | Head size balance, neck joint/shape/tilt, neck-to-shoulder line, filling head surfaces and the color of filled areas | [Joining head and body](references/en/head-neck-join.md) |
 | Fixing dirt, lines, or color differences in part of an image without changing the shape | [Local texture touch-up](references/en/texture-touchup.md) |
+| Adding arm/leg IK and switching with FK, pole angles, baking before VRM export | [IK/FK switching](references/en/ik-fk-switch.md) |
+| Moving sleeves, hakama, and skirts with Blender's cloth simulation (proxy cloth, values, display breakage) | [Cloth simulation](references/en/cloth-simulation.md) |
+| Springs tilt back just from moving forward; the last bone of a chain does not sway | [Root bone and chain ends](references/en/secondary-motion.md#when-chains-tilt-back-just-from-moving-forward-use-a-root-bone-as-center) |
 | Holes, dark squares, faces vanishing from behind (normals and face orientation) | [Check normals and face orientation](references/en/mesh-repair-completion.md#check-normals-and-face-orientation) |
 | Initial rig from FBX, 150 MB size preparation | [Tripo auto-rigging/VRM 1.0 skeleton](references/en/tripo-autorig.md) |
 | Topology, joints, skin weights | [Topology/weights](references/en/mesh-weight.md), [knee edge placement](references/en/knee-edge-placement.md) |

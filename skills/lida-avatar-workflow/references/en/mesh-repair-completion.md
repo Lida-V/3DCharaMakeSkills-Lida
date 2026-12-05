@@ -145,6 +145,7 @@ Generated meshes mix faces with reversed winding, vertices whose custom normals 
 | Custom normal pointing inward | Dark squares or blotches in shaded renders | Fix only corners that are visible from outside and point inward. Do not apply globally |
 | Single-sided thin membrane (fins, cloth edges) | Vanishes from behind | Add a flipped copy very slightly behind. Not needed if the destination renders back faces |
 
+- **How the Elyse example decided**: for closed parts such as the jacket, sleeves, hair, and boots, the orientation of each face was decided by whether its front or back is visible from outside. The skirt and hem were oriented toward the outside of the body per connected piece, and the tied hair per piece toward the more visible side. Single-layer cloth is visible from both sides, so its material was kept double-sided (double-sided in the VRM material as well).
 - **Do not fix every normal that disagrees with the face normal.** Generated hair has many faces with reversed winding where the custom normal is the correct one; applying it globally changed shading along strand edges.
 - **Exclude faces visible from both sides (single-sheet strands, single-layer hems) from automatic tests.** The "visible from outside but facing backward" test is only for closed thin plates; on a single sheet of cloth it flipped correct faces into a checkerboard of holes.
 - **When front and back faces share vertices, those vertex normals face one side and darken the other.** Mark the edges between front and back sharp to split the normals.

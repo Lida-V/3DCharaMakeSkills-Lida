@@ -17,11 +17,13 @@ The goal of this stage is that **the head size fits the current body, the neck r
 
 ## 1. Decide the head size
 
-1. **Compare with the art by both height and width.** Read the head against full-body height (crown to chin) and against shoulder and arm-span width (eye spacing, face width), overlaying the same grid on the art and the model. A head can match in height and still be small for the width, because generated models can be wider than the art. State which one you match before changing it.
-2. **Do not set the scale from eye spacing alone.** Separately generated faces differ in construction; matching by eye spacing can make the head too large. Compare crown-to-chin height too.
-3. **When the art's proportions are off, decide from the current body.** Do not chase the art's head-to-body ratio; use proportions based on the current body, and record the basis.
-4. **Scale only the head while the neck stays fixed.** Put the scaling center at the top of the neck (under the chin) and raise the factor smoothly from 0 to 1 over a few centimeters under the chin, so the chin tip, lower neck, collar, and hair ends hanging onto the shoulders do not move.
-5. **Show candidates for the user to choose.** This is a matter of taste: render, for example, 1.05, 1.10, and 1.15 with the same camera side by side.
+1. **Compare with the art by both height and width.** Read the head against full-body height (crown to chin) and against shoulder and arm-span width (eye spacing, face width), overlaying the same grid on the art and the model. A head can match in height and still be small for the width, because generated models can be wider than the art. State which one you match before changing it. In the Elyse example, "heads tall" and "shoulder width ÷ head width" were computed from the T-pose front view of the art (art: 7.1 heads, 3.1x; model: 6.3 heads, 2.7x), and the head was scaled by 0.886 around the top of the neck so both matched.
+2. **Compare depth from the side too.** Overlay the profiles with chin-to-crown height matched and compare the length from nose tip to back of the head. Generated heads can be long front to back (in the example, about 1.2 times the art, with the back of the head and ears sticking out backward). Shrink only front to back, reduce the shrink smoothly from under the chin to the neck, and leave the neck base unmoved. Move tied hair and earrings by the displacement at their attachment point, without changing their shape.
+3. **Match the left-right center line.** Measure whether the head's face center line is off the body's center line (2.35 cm sideways in the example). Move everything attached to the head by the same amount.
+4. **Do not set the scale from eye spacing alone.** Separately generated faces differ in construction; matching by eye spacing can make the head too large. Compare crown-to-chin height too.
+5. **When the art's proportions are off, decide from the current body.** Do not chase the art's head-to-body ratio; use proportions based on the current body, and record the basis.
+6. **Scale only the head while the neck stays fixed.** Put the center at the top of the neck (under the chin) and change the factor smoothly from 0 to 1 over a few centimeters under the chin, so the chin tip, lower neck, collar, and hair ends hanging onto the shoulders do not move. In a version with a rig or secondary motion, scale the head, eye, and hair bones, the head collider, and the collision radii of hair and accessory chains by the same ratio.
+7. **When the art does not settle it, show candidates for the user to choose.** This is a matter of taste: render, for example, 1.05, 1.10, and 1.15 with the same camera side by side.
 
 ## 2. Compare by numbers before joining the neck
 
@@ -48,7 +50,11 @@ Before building joining faces, compare the head-side neck edge and the body-side
 6. **Keep target order monotonic between rings that fold.** Where one ring turns sharply, as under an earlobe, targets on the other ring go back and forth and faces overlap. Make target directions follow the ring order before smoothing.
 7. **Decide face orientation in one place.** For a band whose rings share the same ordering, check orientation once and apply it to all. Deciding per face by "center to outside" flips faces behind the center.
 
-Keeping the neck length and matching the height at the head's neck edge preserves the neck-to-shoulder line better than stretching the neck cut up to the head.
+**Decide the neck length by comparing with the art.** Compute the length from chin to neck base (shoulder line) as a ratio to head height on both the art and the model. In the Elyse example, the art was about 0.19 of head height and the model less than half of that; everything below the shoulders stayed put, the head and everything attached to it was raised 2.5 cm, and the neck skin and collar were stretched smoothly within a height band. Clothing near the neck (within a few centimeters of the neck center) is stretched by the same amount, and the neck, head, eye, and hair bones move with it. When the neck length already matches the art, keeping it and matching the height at the head's neck edge preserves the neck-to-shoulder line better than stretching the neck cut up to the head.
+
+**With a collared garment, swap which neck is inside at the collar height.** In the example, below the collar height the head's neck went 2 mm inside the collar, and above it the body's neck went 2 mm inside the head's neck; the body's neck was cut with a horizontal plane at the collar height and the faces above removed. The boundary came out level, and penetrations counted by rays dropped to 0. The front-back offset between the head's neck and the body's neck (2.8 cm in the example) was fixed by moving the neck base forward, reducing the amount toward the top, without moving the chin or face.
+
+**Make the seam ring identical in position, normal, and color on both parts.** In the example, the ring where the head's neck meets the body skin (48 vertices) was given a position difference of 0.0002 mm or less, the same custom normals, and the same skin color. Count the ring's differences in poses with the neck turned and with expressions too (the weights are made identical as well).
 
 ## 4. Shape the line from neck to shoulders
 
@@ -61,10 +67,11 @@ Keeping the neck length and matching the height at the head's neck edge preserve
 ## 5. Fill missing head surfaces
 
 1. **Ask how much to fill first.** Filling everything is not always needed. In the example, the user said "only where skin shows when the hair sways", after everything had been filled. Show the extent in an image and confirm before filling.
-2. **Do not make a scalp just by following the inside of the hair.** It turns into a helmet. Fit an ellipsoid to the forehead skin and the edges, take the inner of it and the hair's inner surface, and near the hair pull the missing amount in gradually rather than clipping per vertex.
-3. **When projecting a hole to fill it, put the center in the middle of the hole.** Averaging edge directions pulls the center toward the forehead and fills the face side.
-4. **Limit rounding of coarse faces to the area being fixed.** When subdividing and smoothing large back-of-head faces, including the chin edge or the ear makes the jaw line jagged and the back of the ear lumpy. Faces at the border of the subdivision inherit normals from the original vertices.
-5. **When the far side shows through an eye gap, block it with shells.** The view can pass through the head and out of the other eye's gap. Block it with a sclera-colored shell sharing the eyeball center (its shape does not change when rotated) and a partition on the nose side (fixed to the head) ([eye chapter](eye-modeling.md)).
+2. **When the with-hair head was split with part segmentation, keep the scalp under the hair inside the hair.** In the Elyse example, the scalp, back of the head, backs of the ears, and nape that the hair had hidden were filled by local rebuilding, keeping the scalp curve within 4 mm of the inside of the hair. Match the back-of-head curve to the profile in the art (or to a without-hair design sheet, if there is one).
+3. **Do not make a scalp just by following the inside of the hair.** It turns into a helmet. Fit an ellipsoid to the forehead skin and the edges, take the inner of it and the hair's inner surface, and near the hair pull the missing amount in gradually rather than clipping per vertex.
+4. **When projecting a hole to fill it, put the center in the middle of the hole.** Averaging edge directions pulls the center toward the forehead and fills the face side.
+5. **Limit rounding of coarse faces to the area being fixed.** When subdividing and smoothing large back-of-head faces, including the chin edge or the ear makes the jaw line jagged and the back of the ear lumpy. Faces at the border of the subdivision inherit normals from the original vertices.
+6. **When the far side shows through an eye gap, block it with shells.** The view can pass through the head and out of the other eye's gap. Block it with a sclera-colored shell sharing the eyeball center (its shape does not change when rotated) and a partition on the nose side (fixed to the head) ([eye chapter](eye-modeling.md)).
 
 ## 6. Match the color of filled areas
 

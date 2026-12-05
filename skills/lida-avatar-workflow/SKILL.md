@@ -54,6 +54,9 @@ Lida制作の試行錯誤から、再利用できる判断と具体的な指示�
 | 形を直した部品のテクスチャをTripoで貼り直す（送るFBX・参照画像・戻し方） | [Tripoでの再テクスチャ](references/tripo-retexture.md) |
 | 頭の大きさのバランス、首筋の結合・形・傾き、首肩の線、頭の面の補完と補った所の色 | [頭と体をつなぐ](references/head-neck-join.md) |
 | 画像の一部の汚れ・線・色の違いを、形を変えずに直す | [部分のテクスチャ補正](references/texture-touchup.md) |
+| 腕・脚の IK を足して FK と切り替える、極の角度、VRM へ出す前の焼き込み | [IK/FK の切り替え](references/ik-fk-switch.md) |
+| Blender の布の計算で袖・袴・スカートを動かす（代理の布、値、表示の崩れ） | [布の計算](references/cloth-simulation.md) |
+| 進むだけで揺れ物が後ろへ傾く、鎖の最後が揺れない | [Root の骨と鎖の末端](references/secondary-motion.md#進むだけで揺れ物が後ろへ傾くときroot-の骨を中心にする) |
 | 穴・暗い四角・後ろから消える面（法線と面の裏表） | [法線と面の裏表を確かめる](references/mesh-repair-completion.md#法線と面の裏表を確かめる) |
 | FBXから初期骨格を導入、150MBの容量対策 | [TripoオートリグとVRM 1.0骨格](references/tripo-autorig.md) |
 | 網目・関節・スキンウェイト | [メッシュと重み](references/mesh-weight.md)、膝の具体例なら[線の配置](references/knee-edge-placement.md) |
