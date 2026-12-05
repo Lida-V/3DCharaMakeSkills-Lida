@@ -4,7 +4,7 @@
 
 [Process index](process-index.md) · [Input materials](input-materials.md)
 
-Inspect one face from multiple angles before generating three directions independently. Establish cheek, jaw, and skull volume, then organize a common-scale three-view sheet. **Prepare heads both with and without hair from the start, generate each in 3D, and combine the necessary meshes afterward.**
+Inspect one face from multiple angles before generating three directions independently. Establish cheek, jaw, and skull volume, then organize a common-scale three-view sheet. **Prepare heads both with and without hair from the start, generate each in 3D, and combine the necessary meshes afterward.** This chapter covers head three-views. Which of the full body, clothed body, base body, hair, clothing parts, hands, and accessories get three-views is listed first in [decide which three-views to make](part-generation.md#2-decide-which-three-views-to-make).
 
 ## Five steps
 

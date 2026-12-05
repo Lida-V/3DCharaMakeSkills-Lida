@@ -223,7 +223,11 @@
     "skills/lida-avatar-workflow/scripts/lida_spring_check.py",
     "tests/test_spring_check.py",
     "skills/lida-avatar-workflow/scripts/lida_face_ratio.py",
-    "tests/test_face_ratio.py"
+    "tests/test_face_ratio.py",
+    "skills/lida-avatar-workflow/references/part-generation.md",
+    "skills/lida-avatar-workflow/references/en/part-generation.md",
+    "skills/lida-avatar-workflow/references/tripo-retexture.md",
+    "skills/lida-avatar-workflow/references/en/tripo-retexture.md"
   ],
   "asset_sha256": {
     "skills/lida-avatar-workflow/assets/actual-knee-bend.png": "bab57a7ad833fadea8c9154e9cd6ed4692d911e8c70a9c66d24feac4538ef5e4",
@@ -376,7 +380,7 @@
       {
         "source": "skills/lida-avatar-workflow/SKILL.md",
         "translation": "skills/lida-avatar-workflow/SKILL.en.md",
-        "source_sha256": "7b277e14b53c3ab40bc8309d08c89e7adf49dc2cea463bbce818f25ed8adc0d3"
+        "source_sha256": "9bc7c843c7d579c1f0553369cff869129fa5d0e2a604f405b044656c651d30a1"
       },
       {
         "source": "skills/lida-avatar-workflow/assets/README.md",
@@ -416,7 +420,7 @@
       {
         "source": "skills/lida-avatar-workflow/references/expression-adjustment.md",
         "translation": "skills/lida-avatar-workflow/references/en/expression-adjustment.md",
-        "source_sha256": "6f7d1821ed0c70ebefcb9b0536030aaf9a5cb229ac639445f87d4364908642f8"
+        "source_sha256": "717773e0b2101645c69c59c274ecdf42dcab9a0e3cbbdd52695b5f3ff6a8c6b7"
       },
       {
         "source": "skills/lida-avatar-workflow/references/expression-sheets.md",
@@ -446,7 +450,7 @@
       {
         "source": "skills/lida-avatar-workflow/references/input-materials.md",
         "translation": "skills/lida-avatar-workflow/references/en/input-materials.md",
-        "source_sha256": "ef1083dade2056715362daed024a0251209f748153392316198e90d90388443c"
+        "source_sha256": "b90ef29edfaa5a149ee167b4a7708736a2b42b4b3ddc1664c97fc45946fa105c"
       },
       {
         "source": "skills/lida-avatar-workflow/references/knee-edge-placement.md",
@@ -486,12 +490,12 @@
       {
         "source": "skills/lida-avatar-workflow/references/multiangle-threeview.md",
         "translation": "skills/lida-avatar-workflow/references/en/multiangle-threeview.md",
-        "source_sha256": "05ce0de1e898f502b8848bd497c19c0940f2fa2983011a390a42f3093dbffc66"
+        "source_sha256": "f2a2826bd97595db2aacfa9eece33307deda0c4c1b381efaab164e47e7a2615e"
       },
       {
         "source": "skills/lida-avatar-workflow/references/process-index.md",
         "translation": "skills/lida-avatar-workflow/references/en/process-index.md",
-        "source_sha256": "14217739154fe5c1ddc9089c7050d03f9ce17ecbe2ae2db083cb6f1cb51aa9d9"
+        "source_sha256": "9800baa31d7f389f8bb036d4bdf27862c93f1bc9144fcd96e43fd2a4ff3e425b"
       },
       {
         "source": "skills/lida-avatar-workflow/references/production-plan.md",
@@ -602,6 +606,16 @@
         "source": "skills/lida-avatar-workflow/references/hand-rig.md",
         "translation": "skills/lida-avatar-workflow/references/en/hand-rig.md",
         "source_sha256": "0d3712ef4b0127bd289064ad76c88b427344e9b7736fc554fb349d78e4ddd4a8"
+      },
+      {
+        "source": "skills/lida-avatar-workflow/references/part-generation.md",
+        "translation": "skills/lida-avatar-workflow/references/en/part-generation.md",
+        "source_sha256": "53aa6045a7b2e8222212d95e47933c8142a57760954ada38ec67d621a6d082b5"
+      },
+      {
+        "source": "skills/lida-avatar-workflow/references/tripo-retexture.md",
+        "translation": "skills/lida-avatar-workflow/references/en/tripo-retexture.md",
+        "source_sha256": "9454b6c23426667096d26448c034cbb9465b2631fe6af76d4f6adc342cee9762"
       }
     ]
   },

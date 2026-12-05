@@ -6,6 +6,17 @@ Adjust contour lines, neighboring faces, and the motion between expression value
 
 To build eyeball curvature, iris, sclera, line layers, or gaze, first read [eye modeling](eye-modeling.md). Use the [bundled tools](model-tools.md) to inspect key structure and values; judge eyelid appearance, contact, and intermediate motion here.
 
+## Choosing the expression level (settled in the expression stage)
+
+Choose how far to build expressions in this stage to match the use and destination. The default is **standard expressions**; do not apply a heavier setup than needed automatically.
+
+| Expression level | Use | Setup and approach |
+| --- | --- | --- |
+| **Standard expressions (basic vowels, blink, emotions) [default]** | General VRM / games / avatars | Shape keys for the 5 basic vowels (a, i, u, e, o), ordinary blink, left/right winks, and basic emotions (joy, anger, sorrow, fun, surprise) |
+| **Perfect Sync (VRM / ARKit 52)** | VRM streaming, high-precision face tracking | The 52 ARKit BlendShapes plus VRM standard expressions. During production, shapes may be formed with auxiliary expression bones and baked to shape keys for VRM export |
+| **Facial rig with full expressions (video, UE/Unity)** | Blender video, UE / high-end Unity | Expression bones (jaw, upper lip, mouth corners, lower lip, tongue) together with high-precision shape keys and eyelash `AVERAGE` drivers (`SCRIPTED` drivers are not allowed) |
+| **Neutral face only** | Stills, display | Make no expression keys; concentrate on the close-up appeal of the neutral contour, eyes, and eyelashes |
+
 ## Materials to prepare
 
 If images are missing, start with [expression sheets and individual images](expression-sheets.md). Include generation and comparison in the initial plan instead of assuming references exist. Good existing references need not be regenerated.
