@@ -49,6 +49,9 @@ For directions, change regions, or connections, select only needed figures from 
 | Art, base body, clothing, part references | [Input materials](references/en/input-materials.md), [multiple angles to three-view sheets](references/en/multiangle-threeview.md) |
 | Generating body, head, hair, clothing, and accessories in 3D part by part; inspecting and assembling received parts | [Generating and assembling parts](references/en/part-generation.md) |
 | Repainting textures with Tripo on parts whose shape was corrected (upload FBX, reference images, bringing results back) | [Retexturing with Tripo](references/en/tripo-retexture.md) |
+| Head size balance, neck joint/shape/tilt, neck-to-shoulder line, filling head surfaces and the color of filled areas | [Joining head and body](references/en/head-neck-join.md) |
+| Fixing dirt, lines, or color differences in part of an image without changing the shape | [Local texture touch-up](references/en/texture-touchup.md) |
+| Holes, dark squares, faces vanishing from behind (normals and face orientation) | [Check normals and face orientation](references/en/mesh-repair-completion.md#check-normals-and-face-orientation) |
 | Initial rig from FBX, 150 MB size preparation | [Tripo auto-rigging/VRM 1.0 skeleton](references/en/tripo-autorig.md) |
 | Topology, joints, skin weights | [Topology/weights](references/en/mesh-weight.md), [knee edge placement](references/en/knee-edge-placement.md) |
 | Diagnosing shape, shading, or following | [Adjustment methods](references/en/adjustment-methods.md) |

@@ -54,6 +54,21 @@ A good standalone image can still make the pupil look narrow or hide a highlight
 
 ## 3. Adjust iris indentation and optional cornea
 
+### Choose the iris shape first: recessed, flat, or bulging
+
+The iris shape depends on taste and destination, so show the user a comparison and let them choose before building it in. Do not make any one shape the rule for every character.
+
+| Shape | Look | Suits | Watch out for |
+| --- | --- | --- | --- |
+| Recessed (iris pushed inward) | From an angle the pupil sits deeper, giving depth and clarity | Close-up video and stills; combining with a transparent dome for a glassy look | Too deep reads as a step or thin plate from the side. In toon shading, shadow can pool in the recess. Transparent domes can sort incorrectly in some destinations |
+| Flat (sclera sphere as is) | The painted eye keeps its impression from every angle | Anime and toon looks, mid to far distance, light game/VRM use | Looks flat near profile; depth comes from the image and highlights |
+| Bulging (cornea built over the iris) | More realistic; highlights sit in front | Realistic styles, strong reflections | Destinations that cannot render transparent volume can show a white disc |
+
+- Compare from the front, 45 degrees, and the side, with the gaze moved up, down, left, and right, under the same lighting. For toon, render with the material in use.
+- In every shape, keep the iris position and size seen from the front (the design position) and change only depth.
+- Record the chosen shape and the reason, and check expressions (pupil size changes, highlight sway) and the destination with that shape.
+
+
 This production started from a sphere, recessed only the iris center, and blended into the sclera. The recess moved in depth while preserving front-projected design positions. It is one way to make an anime-style translucent appearance, not a required shape for every character.
 
 Separate **recess depth, width, and return width to the sclera**. If the profile looks like a sudden step or thin plate, check transition width and sectional curvature as well as depth. Compare while preserving front iris position, UVs, rotation center, and lid clearance.

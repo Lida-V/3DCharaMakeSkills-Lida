@@ -38,11 +38,14 @@ The shared Japanese diagram shows design/check regions. It is neither a successf
 
 | Region | Initial adjustment/check |
 | --- | --- |
+| Hand/body balance | Compare the length from the wrist line to the middle fingertip with face height (chin to hairline), forearm length, and full-body height, and check the same ratios as the art. This drifts easily when hands are generated separately or come from a base body. When resizing, scale uniformly around the wrist and check that wrist thickness joins the forearm |
 | Palm/finger balance | Compare palm length, width, thickness, and individual phalangeal segments, not only total length. Do not compensate for a shorter palm by lengthening one finger segment, and do not shorten only the thumb metacarpal so it becomes shorter than the proximal phalanx; also check lateral offset of the four-finger row against the forearm axis and cuff ornament |
 | Finger bases | Mark web valleys and joint centers separately. Match base heights to the artwork instead of automatically aligning them |
 | Palm/back volume | Inspect palm relief, thenar bulge, and surfaces descending from back to fingers in side/section views. Avoid plate-like thinness, excessive valleys, and abrupt slopes |
 | Thumb/index gap | Check U-shaped opening, rim thickness, and round transition toward the index separately. Widening the gap alone does not fix connection |
 | Thumb/wrist | Align thumb direction, base, and nail direction in the chosen reference pose; join thenar volume smoothly to the wrist. Do not copy thumb-base height ratios mechanically from another avatar with different palm proportions—check the split in a relaxed hanging hand, and place thumb bones near mid-carpal depth rather than deep toward the palm |
+
+Generated hands can have fused fingers, a thumb that does not match the palm direction, or a band (step) at the wrist that looks copied from a cuff. Measuring thickness per direction finely with rays outward from the wrist axis locates the step, and joining the thicknesses on both sides of the band with a smooth curve fixes it. Rebuild custom normals where vertices moved. Color painted into the band remains after the shape is fixed; repair it with [local texture touch-up](texture-touchup.md).
 
 Define measurement endpoints: which wrist line and which web/joint center/fingertip. Overlay endpoints on images to prevent measuring a neighboring fingertip. Example ratios, angles, and millimeters are not universal character standards. Do not rely on a wide-spread T-pose thumb or extreme muscle-slider limits as primary review views; compare relaxed hanging, naturally open, lightly gripped, and pinching hands.
 

@@ -227,7 +227,11 @@
     "skills/lida-avatar-workflow/references/part-generation.md",
     "skills/lida-avatar-workflow/references/en/part-generation.md",
     "skills/lida-avatar-workflow/references/tripo-retexture.md",
-    "skills/lida-avatar-workflow/references/en/tripo-retexture.md"
+    "skills/lida-avatar-workflow/references/en/tripo-retexture.md",
+    "skills/lida-avatar-workflow/references/head-neck-join.md",
+    "skills/lida-avatar-workflow/references/en/head-neck-join.md",
+    "skills/lida-avatar-workflow/references/texture-touchup.md",
+    "skills/lida-avatar-workflow/references/en/texture-touchup.md"
   ],
   "asset_sha256": {
     "skills/lida-avatar-workflow/assets/actual-knee-bend.png": "bab57a7ad833fadea8c9154e9cd6ed4692d911e8c70a9c66d24feac4538ef5e4",
@@ -380,7 +384,7 @@
       {
         "source": "skills/lida-avatar-workflow/SKILL.md",
         "translation": "skills/lida-avatar-workflow/SKILL.en.md",
-        "source_sha256": "4c976969412d258a773b7f87524595652fc176bd9a4bd890e5e333571e5c11e5"
+        "source_sha256": "d4667ed8d89dccc69d59edcc0786b49996d2f32b4e73ff6e4cb86fe2428f028f"
       },
       {
         "source": "skills/lida-avatar-workflow/assets/README.md",
@@ -430,7 +434,7 @@
       {
         "source": "skills/lida-avatar-workflow/references/eye-modeling.md",
         "translation": "skills/lida-avatar-workflow/references/en/eye-modeling.md",
-        "source_sha256": "4593f9bbdb93d8441dd9f5432137ed1b0efd7cbee44bbe4f34924b9099d034e0"
+        "source_sha256": "2e7fcc345a14e0c4ca31d9fa4d15a8be24fbcf8844676f6530b59aaf13f9e84d"
       },
       {
         "source": "skills/lida-avatar-workflow/references/generation-feedback.md",
@@ -445,7 +449,7 @@
       {
         "source": "skills/lida-avatar-workflow/references/hand-shape.md",
         "translation": "skills/lida-avatar-workflow/references/en/hand-shape.md",
-        "source_sha256": "1ece66a0b304ac91037ef56b7b5384b0364d61a804f5ffe6d22867b3fbbcc220"
+        "source_sha256": "af77506224d0f59e1f67f2b02365f7389506f4c3626edd0fad6a8d7db1e86b6f"
       },
       {
         "source": "skills/lida-avatar-workflow/references/input-materials.md",
@@ -470,7 +474,7 @@
       {
         "source": "skills/lida-avatar-workflow/references/mesh-repair-completion.md",
         "translation": "skills/lida-avatar-workflow/references/en/mesh-repair-completion.md",
-        "source_sha256": "2e53cd338eb48bf6b3356760d344e5ce5071827b41ca01712cefb8bbb45f18cd"
+        "source_sha256": "9243355c5eb8bd939c40874c5a1a0807fe06535488dc540de25e38f52771a32e"
       },
       {
         "source": "skills/lida-avatar-workflow/references/mesh-weight.md",
@@ -495,7 +499,7 @@
       {
         "source": "skills/lida-avatar-workflow/references/process-index.md",
         "translation": "skills/lida-avatar-workflow/references/en/process-index.md",
-        "source_sha256": "24eb1c2ea8cddb94a995cda7891a04cf0d3b238f74311ceb8994909b12eab964"
+        "source_sha256": "d4c664cdae1e50eb63111b96bf87f1ac8611fbed3bf1963a740cd10a5ab33cd2"
       },
       {
         "source": "skills/lida-avatar-workflow/references/production-plan.md",
@@ -610,12 +614,22 @@
       {
         "source": "skills/lida-avatar-workflow/references/part-generation.md",
         "translation": "skills/lida-avatar-workflow/references/en/part-generation.md",
-        "source_sha256": "fa7988d908e81c42d6fa9fdbaefc16682cac4df1ecc836afb0569674fef8c20f"
+        "source_sha256": "b01dd24a4593e402893c112818c1964c295d22a155263bd7cfd666b357166a8a"
       },
       {
         "source": "skills/lida-avatar-workflow/references/tripo-retexture.md",
         "translation": "skills/lida-avatar-workflow/references/en/tripo-retexture.md",
         "source_sha256": "7c0595bed0649d9bc5dfbb83243d6507b45c4925b11be6616c0f4061bc533c3f"
+      },
+      {
+        "source": "skills/lida-avatar-workflow/references/head-neck-join.md",
+        "translation": "skills/lida-avatar-workflow/references/en/head-neck-join.md",
+        "source_sha256": "a77e5e6c02e49f9ee6417adb054b46dd1e62a3a049132166b6eca24ee452924a"
+      },
+      {
+        "source": "skills/lida-avatar-workflow/references/texture-touchup.md",
+        "translation": "skills/lida-avatar-workflow/references/en/texture-touchup.md",
+        "source_sha256": "18337189ff9a52234dad11a55113689370de83ac02fc840d4ccac55788a6eebd"
       }
     ]
   },

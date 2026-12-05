@@ -127,6 +127,31 @@ Even coordinate-only changes do not automatically preserve correct relative keys
 
 A whole-mesh snapshot hash normally changes when vertices/faces change. Keep correspondence from original healthy points/faces to repaired geometry and compare allowed-change and preserved regions separately. Equal old indices do not prove correspondence. Report evidence for excluded-region preservation and validation of new faces.
 
+## Check normals and face orientation
+
+Generated meshes mix faces with reversed winding, vertices whose custom normals point inward, and single-sided thin membranes. What looks like a hole, dirt, or a dark square can be orientation rather than shape. Check before adding faces or moving vertices.
+
+**How to tell**
+
+1. **Render the same camera with and without backface culling and count differing pixels.** What disappears only with culling is a reversed face or a single-sided membrane.
+2. **Cast a ray from the visible pixel and report the order of faces hit, their orientation, and corner normals.** One pass tells whether a gap, dark square, or fragment is a flip, alternating overlap, or a poke-through. Build the ray from the pixel using the camera matrix (converting to world positions by hand confuses left and right).
+3. **Place an unlit render next to a plain shaded render.** Flat lighting does not show normal errors; a dark square only in the shaded render points to corner normals.
+
+**Three kinds and fixes**
+
+| Kind | Appearance | Fix |
+| --- | --- | --- |
+| Reversed winding | Disappears with backface culling | Orient the face toward the side visible from outside, decided by casting rays in many directions from the face center and summing the open directions |
+| Custom normal pointing inward | Dark squares or blotches in shaded renders | Fix only corners that are visible from outside and point inward. Do not apply globally |
+| Single-sided thin membrane (fins, cloth edges) | Vanishes from behind | Add a flipped copy very slightly behind. Not needed if the destination renders back faces |
+
+- **Do not fix every normal that disagrees with the face normal.** Generated hair has many faces with reversed winding where the custom normal is the correct one; applying it globally changed shading along strand edges.
+- **Exclude faces visible from both sides (single-sheet strands, single-layer hems) from automatic tests.** The "visible from outside but facing backward" test is only for closed thin plates; on a single sheet of cloth it flipped correct faces into a checkerboard of holes.
+- **When front and back faces share vertices, those vertex normals face one side and darken the other.** Mark the edges between front and back sharp to split the normals.
+- **After moving vertices, rebuild the corner normals there.** Generated models can carry imported custom normals; moving vertices alone leaves old normals and shifts shading.
+- **For a band whose rings share ordering, decide orientation once and apply it to all.**
+- After fixing, compare before and after not only in the fixed direction but also from the opposite side, to confirm nothing else changed.
+
 ## 5. Acceptance, stopping a method, and open items
 
 - **Shape/preservation:** retain required openings and accepted silhouette, thickness, and joining curvature. Compare excluded geometry/UVs/weights/keys with tolerances established beforehand.

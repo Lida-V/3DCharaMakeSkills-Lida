@@ -52,6 +52,9 @@ Lida制作の試行錯誤から、再利用できる判断と具体的な指示�
 | 原画・素体・服・部品の準備 | [入力素材](references/input-materials.md)、[複数角度から三面図](references/multiangle-threeview.md) |
 | 体・頭・髪・服・飾りを部位ごとに3D生成し、受領したパーツを検品して組み立てる | [パーツの生成と組み立て](references/part-generation.md) |
 | 形を直した部品のテクスチャをTripoで貼り直す（送るFBX・参照画像・戻し方） | [Tripoでの再テクスチャ](references/tripo-retexture.md) |
+| 頭の大きさのバランス、首筋の結合・形・傾き、首肩の線、頭の面の補完と補った所の色 | [頭と体をつなぐ](references/head-neck-join.md) |
+| 画像の一部の汚れ・線・色の違いを、形を変えずに直す | [部分のテクスチャ補正](references/texture-touchup.md) |
+| 穴・暗い四角・後ろから消える面（法線と面の裏表） | [法線と面の裏表を確かめる](references/mesh-repair-completion.md#法線と面の裏表を確かめる) |
 | FBXから初期骨格を導入、150MBの容量対策 | [TripoオートリグとVRM 1.0骨格](references/tripo-autorig.md) |
 | 網目・関節・スキンウェイト | [メッシュと重み](references/mesh-weight.md)、膝の具体例なら[線の配置](references/knee-edge-placement.md) |
 | 形・陰影・追従の原因診断 | [具体的な調整方法](references/adjustment-methods.md) |
