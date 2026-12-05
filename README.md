@@ -2,7 +2,7 @@
 
 日本語 · [English](README.en.md)
 
-画像から3Dキャラクターを作るための、AIエージェント用スキルです（日本語・英語、配布用1.13.0）。素材の用意、3D生成、形・顔・手・髪・衣装・翼の修正、骨とウェイト、表情、材質、VRMの出力までを、AIへ頼む文と図つきでまとめています。
+画像から3Dキャラクターを作るための、AIエージェント用スキルです（日本語・英語、配布用1.14.0）。素材の用意、3D生成、形・顔・手・髪・衣装・翼の修正、骨とウェイト、表情、材質、VRMの出力までを、AIへ頼む文と図つきでまとめています。
 
 **Tripoなどの3Dモデル生成サービスでベースを作り、Blenderなどで仕上げる制作手順です。商用利用も可能です。**
 
@@ -11,9 +11,9 @@
 | 収録物 | 数 | 内容 |
 | --- | --- | --- |
 | スキル | 1 | `lida-avatar-workflow`。入口の [SKILL.md](skills/lida-avatar-workflow/SKILL.md) から、今の工程に要る章だけを読む |
-| 工程の章 | 39 | 下の表のとおり。全章が日本語と英語 |
+| 工程の章 | 45 | 下の表のとおり。全章が日本語と英語 |
 | 図解 | 37組 | 自作の模式図（PNG・SVG）。[図解索引](skills/lida-avatar-workflow/references/diagram-index.md) |
-| ツール | 12本 | Blenderの背景実行で使う、測定・検査・合わせ込みのスクリプト |
+| ツール | 17本 | Blenderの背景実行で使う、測定・検査・合わせ込みのスクリプト |
 | 参照モデル | 1体 | 完成したVRM 1.0。公式ZIPに同梱（専用条件） |
 
 ### 工程ごとの章
@@ -22,14 +22,14 @@
 | --- | --- | --- |
 | 計画と進め方 | 品質の提案、工程の順番、各工程の終了条件 | [制作計画](skills/lida-avatar-workflow/references/production-plan.md)・[品質とゴール](skills/lida-avatar-workflow/references/quality-goals.md)・[工程索引](skills/lida-avatar-workflow/references/process-index.md) |
 | 素材を用意する | 基準画像、三面図、表情シート | [入力素材](skills/lida-avatar-workflow/references/input-materials.md)・[三面図](skills/lida-avatar-workflow/references/multiangle-threeview.md)・[表情シート](skills/lida-avatar-workflow/references/expression-sheets.md) |
-| 生成と最初の骨 | 生成結果の受け取り、150MB以内のFBX、Tripoのオートリグ | [オートリグ](skills/lida-avatar-workflow/references/tripo-autorig.md)・[生成からの実践フィードバック](skills/lida-avatar-workflow/references/generation-feedback.md) |
-| 形を直す | 何をどれだけ動かすか、破れ・欠けの修復、見えない部分の補完 | [調整方法](skills/lida-avatar-workflow/references/adjustment-methods.md)・[修復と補完](skills/lida-avatar-workflow/references/mesh-repair-completion.md)・[スカートと隠れる部分](skills/lida-avatar-workflow/references/skirt-hidden-modeling.md) |
+| 生成と最初の骨 | 部位ごとの生成と組み立て、生成結果の受け取り、150MB以内のFBX、Tripoのオートリグ、形を直した後の再テクスチャ | [パーツの生成と組み立て](skills/lida-avatar-workflow/references/part-generation.md)・[オートリグ](skills/lida-avatar-workflow/references/tripo-autorig.md)・[生成からの実践フィードバック](skills/lida-avatar-workflow/references/generation-feedback.md)・[Tripoでの再テクスチャ](skills/lida-avatar-workflow/references/tripo-retexture.md) |
+| 形を直す | 何をどれだけ動かすか、破れ・欠けの修復、見えない部分の補完、頭と体のつなぎ、画像の一部の補正 | [調整方法](skills/lida-avatar-workflow/references/adjustment-methods.md)・[修復と補完](skills/lida-avatar-workflow/references/mesh-repair-completion.md)・[スカートと隠れる部分](skills/lida-avatar-workflow/references/skirt-hidden-modeling.md)・[頭と体をつなぐ](skills/lida-avatar-workflow/references/head-neck-join.md)・[部分のテクスチャ補正](skills/lida-avatar-workflow/references/texture-touchup.md) |
 | 顔・目・表情 | 眼球と視線、平らな目の作り直し、口型、表情キー、ウインク | [眼球](skills/lida-avatar-workflow/references/eye-modeling.md)・[口型](skills/lida-avatar-workflow/references/mouth-shapes.md)・[表情の調整](skills/lida-avatar-workflow/references/expression-adjustment.md)・[ウインク](skills/lida-avatar-workflow/references/wink-closure.md) |
 | 手 | 掌と指の形、関節・ロール・ウェイトの置き直し、握りの検査 | [手を作る](skills/lida-avatar-workflow/references/hand-shape.md)・[手の関節を形から置く](skills/lida-avatar-workflow/references/hand-rig.md) |
 | 髪 | 毛束の形、根元と毛先、質感と艶、揺れ | [髪を作る](skills/lida-avatar-workflow/references/hair-workflow.md)・[二次揺れ](skills/lida-avatar-workflow/references/secondary-motion.md) |
-| 衣装・飾り | 冠や腕輪を体へ合わせる、銀や宝石の材質、髪や布の貫通 | [飾りを合わせる](skills/lida-avatar-workflow/references/accessory-fit.md)・[装飾の材質](skills/lida-avatar-workflow/references/accessory-materials.md)・[貫通の検査](skills/lida-avatar-workflow/references/penetration-check.md) |
+| 衣装・飾り | 冠や腕輪を体へ合わせる、銀や宝石の材質、髪や布の貫通、布の計算 | [飾りを合わせる](skills/lida-avatar-workflow/references/accessory-fit.md)・[装飾の材質](skills/lida-avatar-workflow/references/accessory-materials.md)・[貫通の検査](skills/lida-avatar-workflow/references/penetration-check.md)・[布の計算](skills/lida-avatar-workflow/references/cloth-simulation.md) |
 | 翼 | 支持体、羽の列、根元、開閉としなり、羽の名称 | [翼を作る](skills/lida-avatar-workflow/references/wing-workflow.md)・[羽の配置と用語](skills/lida-avatar-workflow/references/wing-feather-terms.md) |
-| 関節とウェイト | 曲がる所の網目とウェイト、膝の線 | [メッシュとウェイト](skills/lida-avatar-workflow/references/mesh-weight.md)・[膝の線](skills/lida-avatar-workflow/references/knee-edge-placement.md) |
+| 関節とウェイト | 曲がる所の網目とウェイト、膝の線、IK/FKの切り替え | [メッシュとウェイト](skills/lida-avatar-workflow/references/mesh-weight.md)・[膝の線](skills/lida-avatar-workflow/references/knee-edge-placement.md)・[IK/FKの切り替え](skills/lida-avatar-workflow/references/ik-fk-switch.md) |
 | 見た目と出力 | 使用先で変わる色・影・輪郭、2つのシェーダーの使い分け | [使用先の見た目](skills/lida-avatar-workflow/references/cross-engine-look.md)・[シェーダー](skills/lida-avatar-workflow/references/shader-setup.md) |
 | 検査と確認 | スクリプトでの検査、数値と見た目の分け方 | [見落としやすい所の検査](skills/lida-avatar-workflow/references/automated-checks.md)・[機械検査と見た目](skills/lida-avatar-workflow/references/mechanical-visual-review.md)・[同梱ツール](skills/lida-avatar-workflow/references/model-tools.md) |
 | AIへの頼み方 | 初回の指示、画像つきの依頼、試行錯誤の残し方 | [AIへの指示](skills/lida-avatar-workflow/references/ai-instructions.md)・[画像つきの依頼](skills/lida-avatar-workflow/references/visual-handoff.md)・[試行錯誤](skills/lida-avatar-workflow/references/trial-and-error.md) |
@@ -42,6 +42,7 @@
 
 | ツール | 働き | 説明 |
 | --- | --- | --- |
+| `lida_face_ratio.py` | 原画とモデルで読み取った寸法から、顔の比を合わせるのに要る移動量をmmで出す（通常のPython） | [調整方法](skills/lida-avatar-workflow/references/adjustment-methods.md) |
 | `lida_model_tools.py` | 網目・UV・ウェイト・キーの検査、修正前後の比較、写しへのウェイト正規化、骨と人型の対応の検査 | [同梱ツール](skills/lida-avatar-workflow/references/model-tools.md) |
 | `lida_file_check.py` | 送るFBXの形式と容量の確認 | [同梱ツール](skills/lida-avatar-workflow/references/model-tools.md) |
 | `lida_hand_rig.py` | 手の比の測定、指の関節・ロール・ウェイトの置き直し、握りの検査、前後の比較、骨の対応表の作成、一括実行 | [手の関節を形から置く](skills/lida-avatar-workflow/references/hand-rig.md) |
@@ -94,7 +95,7 @@
 
 ## 入手して使う
 
-1. **[公式のSkills一式ZIP](https://github.com/Lida-V/3DCharaMakeSkills-Lida/releases/download/v1.13.0/3DCharaMakeSkills-Lida-1.13.0.zip)**を取得して展開します。参照モデル・専用条件も含まれています。GitHubのCode → Download ZIPと自動生成のSource code ZIPは保守用ソースで、モデル本体を含みません。通常の導入には上記の完成ZIPを使ってください。
+1. **[公式のSkills一式ZIP](https://github.com/Lida-V/3DCharaMakeSkills-Lida/releases/download/v1.14.0/3DCharaMakeSkills-Lida-1.14.0.zip)**を取得して展開します。参照モデル・専用条件も含まれています。GitHubのCode → Download ZIPと自動生成のSource code ZIPは保守用ソースで、モデル本体を含みません。通常の導入には上記の完成ZIPを使ってください。
 2. `skills/lida-avatar-workflow` を、参照文書・画像・LICENSE・NOTICE・補助スクリプトを含め、エージェントのスキル保存先へ丸ごとコピーします。`SKILL.md`だけにしないでください。
 3. スキルを読み込ませ、次の導入確認を依頼します。読むだけの利用者にPythonやシェーダーの導入は必要ありません。
 
@@ -118,7 +119,7 @@
 
 ## Skillsに含まれる完成参照モデル
 
-**[参照モデルを含むSkills一式をダウンロード](https://github.com/Lida-V/3DCharaMakeSkills-Lida/releases/download/v1.13.0/3DCharaMakeSkills-Lida-1.13.0.zip)** — 公式の完成ZIPに、制作例「チャイナ和服新キャラ r35」のVRM 1.0を収録しています。展開後のスキルフォルダを丸ごと導入すると、参照モデルも一緒に配置されます。別ダウンロードは不要です。
+**[参照モデルを含むSkills一式をダウンロード](https://github.com/Lida-V/3DCharaMakeSkills-Lida/releases/download/v1.14.0/3DCharaMakeSkills-Lida-1.14.0.zip)** — 公式の完成ZIPに、制作例「チャイナ和服新キャラ r35」のVRM 1.0を収録しています。展開後のスキルフォルダを丸ごと導入すると、参照モデルも一緒に配置されます。別ダウンロードは不要です。
 
 このモデルはSkillsの制作参照資料です。顔・手指・関節・袖・材質・表情・揺れの関係を実物で学べます。[何を見るか・AIへの依頼例](skills/lida-avatar-workflow/references/model-reference.md)から必要な部位だけを参照してください。
 

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "version": "1.13.0",
+  "version": "1.14.0",
   "status": "distribution-ready",
   "scope": "Production skill, methods, diagrams, helpers, and a reference-model component included in the official complete distribution ZIP. Source checkout stores pinned acquisition metadata; reference dance and other models are excluded.",
   "visual_review_required": true,
@@ -398,12 +398,12 @@
       {
         "source": "README.md",
         "translation": "README.en.md",
-        "source_sha256": "9f486ef04c35817f0d947394abbbb805f91173873682ed2b8a2bb940308332c6"
+        "source_sha256": "503e5eb6a0a96ad821347f4d03ee4e8a555c71718dcca33d851b20ac21cc36c7"
       },
       {
         "source": "UPDATING.md",
         "translation": "UPDATING.en.md",
-        "source_sha256": "91ad85a3baad34c9be34537b687fc59d63d2b5f88e95fdd6e72f6a5ea7f359bf"
+        "source_sha256": "02651fc629f40469e544729dbab5a9c5a9cf795ab73b955bd82acb2683208c45"
       },
       {
         "source": "media/README.md",
@@ -433,7 +433,7 @@
       {
         "source": "skills/lida-avatar-workflow/assets/README.md",
         "translation": "skills/lida-avatar-workflow/assets/README.en.md",
-        "source_sha256": "c78ee7eea16aee6863e457e9dfdad2ce6e869f6d9128d06d15a133ada54742e5"
+        "source_sha256": "d1fb007701ae7b4a238a4bddb29fc5ed244ee022e3bf72f1e3ce4e36acdaac98"
       },
       {
         "source": "skills/lida-avatar-workflow/references/README.md",
@@ -613,7 +613,7 @@
       {
         "source": "model-reference/china-wafuku/README.md",
         "translation": "model-reference/china-wafuku/README.en.md",
-        "source_sha256": "9fcbbb724fd0894060f3412d60e8c8c889e3f6c79f5f3de62a728ee105c2c2a3"
+        "source_sha256": "854fb2d8b7912c3f5f6285f9e09494715243a89673ccc0e032160979baa53e08"
       },
       {
         "source": "model-reference/china-wafuku/MODEL-TERMS.md",
@@ -623,7 +623,7 @@
       {
         "source": "skills/lida-avatar-workflow/references/model-reference.md",
         "translation": "skills/lida-avatar-workflow/references/en/model-reference.md",
-        "source_sha256": "657e64447c51a05d06c3963ec58bb89e31be51715ff6b294e511887b9c6869fb"
+        "source_sha256": "0e2da9869c94d89e4fc39a5889626c2b498b106ad59bdd32b5bef2806f84730e"
       },
       {
         "source": "skills/lida-avatar-workflow/assets/model-reference/china-wafuku/MODEL-TERMS.md",
