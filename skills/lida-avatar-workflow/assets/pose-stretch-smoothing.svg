@@ -1,0 +1,312 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1097" viewBox="0 0 1500 1097">
+<defs><marker id="ar182d45" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#182d45"/></marker><marker id="ar82909f" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#82909f"/></marker><marker id="arc44957" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#c44957"/></marker><marker id="ar247bb8" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#247bb8"/></marker><marker id="ar258c71" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#258c71"/></marker><marker id="arbd8532" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#bd8532"/></marker><marker id="ar8954a5" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#8954a5"/></marker><marker id="ar6f8192" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#6f8192"/></marker></defs>
+<rect width="1500" height="975" fill="#f3f6fa"/>
+<text x="38" y="62" font-family="Meiryo, sans-serif" font-size="34" font-weight="700" fill="#182d45">ポーズで伸びた辺の周りだけ、重みをならす</text>
+<text x="38" y="105" font-family="Meiryo, sans-serif" font-size="21" font-weight="400" fill="#82909f">lida_pose_stretch.py の check と smooth。自作模式図。輪の数・回数・しきいは既定値</text>
+<rect x="40" y="130" width="460" height="470" rx="12" fill="#ffffff" stroke="#d9e3ed" stroke-width="2"/>
+<text x="62" y="176" font-family="Meiryo, sans-serif" font-size="25" font-weight="700" fill="#182d45" text-anchor="start">① ポーズを付けて数える</text>
+<line x1="62" y1="230" x2="112" y2="230" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="62" y1="230" x2="62" y2="280" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="112" y1="230" x2="162" y2="230" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="112" y1="230" x2="112" y2="280" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="162" y1="230" x2="242.0" y2="270.0" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="162" y1="230" x2="162" y2="280" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="242.0" y1="270.0" x2="286.14737964294636" y2="293.47357813929455" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="242.0" y1="270.0" x2="237.3052843721411" y2="320.0" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="286.14737964294636" y1="293.47357813929455" x2="330.2947592858927" y2="316.9471562785891" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="286.14737964294636" y1="293.47357813929455" x2="281.45266401508746" y2="343.47357813929455" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="330.2947592858927" y1="316.9471562785891" x2="374.4421389288391" y2="340.42073441788364" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="330.2947592858927" y1="316.9471562785891" x2="325.6000436580338" y2="366.9471562785891" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="374.4421389288391" y1="340.42073441788364" x2="418.5895185717854" y2="363.8943125571782" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="374.4421389288391" y1="340.42073441788364" x2="369.7474233009802" y2="390.42073441788364" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="418.5895185717854" y1="363.8943125571782" x2="413.8948029439265" y2="413.8943125571782" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="62" y1="280" x2="112" y2="280" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="62" y1="280" x2="62" y2="330" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="112" y1="280" x2="162" y2="280" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="112" y1="280" x2="112" y2="330" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="162" y1="280" x2="237.3052843721411" y2="320.0" stroke="#c44957" stroke-width="5"/>
+<line x1="162" y1="280" x2="162" y2="330" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="237.3052843721411" y1="320.0" x2="281.45266401508746" y2="343.47357813929455" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="237.3052843721411" y1="320.0" x2="232.61056874428218" y2="370.0" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="281.45266401508746" y1="343.47357813929455" x2="325.6000436580338" y2="366.9471562785891" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="281.45266401508746" y1="343.47357813929455" x2="276.75794838722857" y2="393.47357813929455" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="325.6000436580338" y1="366.9471562785891" x2="369.7474233009802" y2="390.42073441788364" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="325.6000436580338" y1="366.9471562785891" x2="320.9053280301749" y2="416.9471562785891" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="369.7474233009802" y1="390.42073441788364" x2="413.8948029439265" y2="413.8943125571782" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="369.7474233009802" y1="390.42073441788364" x2="365.0527076731213" y2="440.42073441788364" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="413.8948029439265" y1="413.8943125571782" x2="409.2000873160676" y2="463.8943125571782" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="62" y1="330" x2="112" y2="330" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="62" y1="330" x2="62" y2="380" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="112" y1="330" x2="162" y2="330" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="112" y1="330" x2="112" y2="380" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="162" y1="330" x2="232.61056874428218" y2="370.0" stroke="#c44957" stroke-width="5"/>
+<line x1="162" y1="330" x2="162" y2="380" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="232.61056874428218" y1="370.0" x2="276.75794838722857" y2="393.47357813929455" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="232.61056874428218" y1="370.0" x2="227.91585311642328" y2="420.0" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="276.75794838722857" y1="393.47357813929455" x2="320.9053280301749" y2="416.9471562785891" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="276.75794838722857" y1="393.47357813929455" x2="272.0632327593696" y2="443.47357813929455" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="320.9053280301749" y1="416.9471562785891" x2="365.0527076731213" y2="440.42073441788364" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="320.9053280301749" y1="416.9471562785891" x2="316.210612402316" y2="466.9471562785891" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="365.0527076731213" y1="440.42073441788364" x2="409.2000873160676" y2="463.8943125571782" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="365.0527076731213" y1="440.42073441788364" x2="360.35799204526234" y2="490.42073441788364" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="409.2000873160676" y1="463.8943125571782" x2="404.50537168820864" y2="513.8943125571782" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="62" y1="380" x2="112" y2="380" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="112" y1="380" x2="162" y2="380" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="162" y1="380" x2="227.91585311642328" y2="420.0" stroke="#c44957" stroke-width="5"/>
+<line x1="227.91585311642328" y1="420.0" x2="272.0632327593696" y2="443.47357813929455" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="272.0632327593696" y1="443.47357813929455" x2="316.210612402316" y2="466.9471562785891" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="316.210612402316" y1="466.9471562785891" x2="360.35799204526234" y2="490.42073441788364" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="360.35799204526234" y1="490.42073441788364" x2="404.50537168820864" y2="513.8943125571782" stroke="#9fb2c5" stroke-width="2.5"/>
+<circle cx="62" cy="230" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<circle cx="112" cy="230" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<circle cx="162" cy="230" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<circle cx="242.0" cy="270.0" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<circle cx="286.14737964294636" cy="293.47357813929455" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<circle cx="330.2947592858927" cy="316.9471562785891" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<circle cx="374.4421389288391" cy="340.42073441788364" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<circle cx="418.5895185717854" cy="363.8943125571782" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<circle cx="62" cy="280" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<circle cx="112" cy="280" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<circle cx="162" cy="280" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<circle cx="237.3052843721411" cy="320.0" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<circle cx="281.45266401508746" cy="343.47357813929455" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<circle cx="325.6000436580338" cy="366.9471562785891" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<circle cx="369.7474233009802" cy="390.42073441788364" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<circle cx="413.8948029439265" cy="413.8943125571782" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<circle cx="62" cy="330" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<circle cx="112" cy="330" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<circle cx="162" cy="330" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<circle cx="232.61056874428218" cy="370.0" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<circle cx="276.75794838722857" cy="393.47357813929455" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<circle cx="320.9053280301749" cy="416.9471562785891" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<circle cx="365.0527076731213" cy="440.42073441788364" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<circle cx="409.2000873160676" cy="463.8943125571782" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<circle cx="62" cy="380" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<circle cx="112" cy="380" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<circle cx="162" cy="380" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<circle cx="227.91585311642328" cy="420.0" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<circle cx="272.0632327593696" cy="443.47357813929455" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<circle cx="316.210612402316" cy="466.9471562785891" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<circle cx="360.35799204526234" cy="490.42073441788364" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<circle cx="404.50537168820864" cy="513.8943125571782" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<text x="62" y="500" font-family="Meiryo, sans-serif" font-size="19" font-weight="400" fill="#182d45" text-anchor="start">休止との長さの比で数える</text>
+<text x="62" y="532" font-family="Meiryo, sans-serif" font-size="18" font-weight="400" fill="#82909f" text-anchor="start">1.6倍超・0.5倍未満 → edges_out</text>
+<text x="62" y="562" font-family="Meiryo, sans-serif" font-size="18" font-weight="400" fill="#c44957" text-anchor="start">1cm以上変わり1.5倍超・0.6倍未満 → long</text>
+<rect x="520" y="130" width="460" height="470" rx="12" fill="#ffffff" stroke="#d9e3ed" stroke-width="2"/>
+<text x="542" y="176" font-family="Meiryo, sans-serif" font-size="25" font-weight="700" fill="#182d45" text-anchor="start">② 長い辺の両端を種にする</text>
+<line x1="560" y1="250" x2="610" y2="250" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="560" y1="250" x2="560" y2="300" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="610" y1="250" x2="660" y2="250" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="610" y1="250" x2="610" y2="300" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="660" y1="250" x2="710" y2="250" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="660" y1="250" x2="660" y2="300" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="710" y1="250" x2="760" y2="250" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="710" y1="250" x2="710" y2="300" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="760" y1="250" x2="810" y2="250" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="760" y1="250" x2="760" y2="300" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="810" y1="250" x2="860" y2="250" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="810" y1="250" x2="810" y2="300" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="860" y1="250" x2="910" y2="250" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="860" y1="250" x2="860" y2="300" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="910" y1="250" x2="910" y2="300" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="560" y1="300" x2="610" y2="300" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="560" y1="300" x2="560" y2="350" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="610" y1="300" x2="660" y2="300" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="610" y1="300" x2="610" y2="350" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="660" y1="300" x2="710" y2="300" stroke="#c44957" stroke-width="5"/>
+<line x1="660" y1="300" x2="660" y2="350" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="710" y1="300" x2="760" y2="300" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="710" y1="300" x2="710" y2="350" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="760" y1="300" x2="810" y2="300" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="760" y1="300" x2="760" y2="350" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="810" y1="300" x2="860" y2="300" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="810" y1="300" x2="810" y2="350" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="860" y1="300" x2="910" y2="300" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="860" y1="300" x2="860" y2="350" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="910" y1="300" x2="910" y2="350" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="560" y1="350" x2="610" y2="350" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="560" y1="350" x2="560" y2="400" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="610" y1="350" x2="660" y2="350" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="610" y1="350" x2="610" y2="400" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="660" y1="350" x2="710" y2="350" stroke="#c44957" stroke-width="5"/>
+<line x1="660" y1="350" x2="660" y2="400" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="710" y1="350" x2="760" y2="350" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="710" y1="350" x2="710" y2="400" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="760" y1="350" x2="810" y2="350" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="760" y1="350" x2="760" y2="400" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="810" y1="350" x2="860" y2="350" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="810" y1="350" x2="810" y2="400" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="860" y1="350" x2="910" y2="350" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="860" y1="350" x2="860" y2="400" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="910" y1="350" x2="910" y2="400" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="560" y1="400" x2="610" y2="400" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="610" y1="400" x2="660" y2="400" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="660" y1="400" x2="710" y2="400" stroke="#c44957" stroke-width="5"/>
+<line x1="710" y1="400" x2="760" y2="400" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="760" y1="400" x2="810" y2="400" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="810" y1="400" x2="860" y2="400" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="860" y1="400" x2="910" y2="400" stroke="#9fb2c5" stroke-width="2.5"/>
+<circle cx="560" cy="250" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<circle cx="610" cy="250" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<circle cx="660" cy="250" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<circle cx="710" cy="250" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<circle cx="760" cy="250" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<circle cx="810" cy="250" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<circle cx="860" cy="250" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<circle cx="910" cy="250" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<circle cx="560" cy="300" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<circle cx="610" cy="300" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<circle cx="660" cy="300" r="9" fill="#c44957" stroke="none" stroke-width="2"/>
+<circle cx="710" cy="300" r="9" fill="#c44957" stroke="none" stroke-width="2"/>
+<circle cx="760" cy="300" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<circle cx="810" cy="300" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<circle cx="860" cy="300" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<circle cx="910" cy="300" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<circle cx="560" cy="350" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<circle cx="610" cy="350" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<circle cx="660" cy="350" r="9" fill="#c44957" stroke="none" stroke-width="2"/>
+<circle cx="710" cy="350" r="9" fill="#c44957" stroke="none" stroke-width="2"/>
+<circle cx="760" cy="350" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<circle cx="810" cy="350" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<circle cx="860" cy="350" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<circle cx="910" cy="350" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<circle cx="560" cy="400" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<circle cx="610" cy="400" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<circle cx="660" cy="400" r="9" fill="#c44957" stroke="none" stroke-width="2"/>
+<circle cx="710" cy="400" r="9" fill="#c44957" stroke="none" stroke-width="2"/>
+<circle cx="760" cy="400" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<circle cx="810" cy="400" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<circle cx="860" cy="400" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<circle cx="910" cy="400" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<text x="542" y="500" font-family="Meiryo, sans-serif" font-size="19" font-weight="400" fill="#182d45" text-anchor="start">休止の網目に戻して、赤い辺の</text>
+<text x="542" y="532" font-family="Meiryo, sans-serif" font-size="19" font-weight="400" fill="#182d45" text-anchor="start">両端の点（long_verts）が種</text>
+<text x="542" y="562" font-family="Meiryo, sans-serif" font-size="18" font-weight="400" fill="#82909f" text-anchor="start">辺の両端の骨を見て原因を決める</text>
+<rect x="1000" y="130" width="460" height="470" rx="12" fill="#ffffff" stroke="#d9e3ed" stroke-width="2"/>
+<text x="1022" y="176" font-family="Meiryo, sans-serif" font-size="25" font-weight="700" fill="#182d45" text-anchor="start">③ 3輪広げる</text>
+<line x1="1040" y1="250" x2="1090" y2="250" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="1040" y1="250" x2="1040" y2="300" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="1090" y1="250" x2="1140" y2="250" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="1090" y1="250" x2="1090" y2="300" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="1140" y1="250" x2="1190" y2="250" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="1140" y1="250" x2="1140" y2="300" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="1190" y1="250" x2="1240" y2="250" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="1190" y1="250" x2="1190" y2="300" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="1240" y1="250" x2="1290" y2="250" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="1240" y1="250" x2="1240" y2="300" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="1290" y1="250" x2="1340" y2="250" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="1290" y1="250" x2="1290" y2="300" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="1340" y1="250" x2="1390" y2="250" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="1340" y1="250" x2="1340" y2="300" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="1390" y1="250" x2="1390" y2="300" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="1040" y1="300" x2="1090" y2="300" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="1040" y1="300" x2="1040" y2="350" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="1090" y1="300" x2="1140" y2="300" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="1090" y1="300" x2="1090" y2="350" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="1140" y1="300" x2="1190" y2="300" stroke="#c44957" stroke-width="5"/>
+<line x1="1140" y1="300" x2="1140" y2="350" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="1190" y1="300" x2="1240" y2="300" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="1190" y1="300" x2="1190" y2="350" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="1240" y1="300" x2="1290" y2="300" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="1240" y1="300" x2="1240" y2="350" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="1290" y1="300" x2="1340" y2="300" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="1290" y1="300" x2="1290" y2="350" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="1340" y1="300" x2="1390" y2="300" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="1340" y1="300" x2="1340" y2="350" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="1390" y1="300" x2="1390" y2="350" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="1040" y1="350" x2="1090" y2="350" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="1040" y1="350" x2="1040" y2="400" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="1090" y1="350" x2="1140" y2="350" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="1090" y1="350" x2="1090" y2="400" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="1140" y1="350" x2="1190" y2="350" stroke="#c44957" stroke-width="5"/>
+<line x1="1140" y1="350" x2="1140" y2="400" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="1190" y1="350" x2="1240" y2="350" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="1190" y1="350" x2="1190" y2="400" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="1240" y1="350" x2="1290" y2="350" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="1240" y1="350" x2="1240" y2="400" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="1290" y1="350" x2="1340" y2="350" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="1290" y1="350" x2="1290" y2="400" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="1340" y1="350" x2="1390" y2="350" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="1340" y1="350" x2="1340" y2="400" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="1390" y1="350" x2="1390" y2="400" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="1040" y1="400" x2="1090" y2="400" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="1090" y1="400" x2="1140" y2="400" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="1140" y1="400" x2="1190" y2="400" stroke="#c44957" stroke-width="5"/>
+<line x1="1190" y1="400" x2="1240" y2="400" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="1240" y1="400" x2="1290" y2="400" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="1290" y1="400" x2="1340" y2="400" stroke="#9fb2c5" stroke-width="2.5"/>
+<line x1="1340" y1="400" x2="1390" y2="400" stroke="#9fb2c5" stroke-width="2.5"/>
+<circle cx="1040" cy="250" r="9" fill="#e3eef8" stroke="#6f8192" stroke-width="1.5"/>
+<circle cx="1090" cy="250" r="9" fill="#f6dcc0" stroke="#6f8192" stroke-width="1.5"/>
+<circle cx="1140" cy="250" r="9" fill="#f2c6cb" stroke="#6f8192" stroke-width="1.5"/>
+<circle cx="1190" cy="250" r="9" fill="#f2c6cb" stroke="#6f8192" stroke-width="1.5"/>
+<circle cx="1240" cy="250" r="9" fill="#f6dcc0" stroke="#6f8192" stroke-width="1.5"/>
+<circle cx="1290" cy="250" r="9" fill="#e3eef8" stroke="#6f8192" stroke-width="1.5"/>
+<circle cx="1340" cy="250" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<circle cx="1390" cy="250" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<circle cx="1040" cy="300" r="9" fill="#f6dcc0" stroke="#6f8192" stroke-width="1.5"/>
+<circle cx="1090" cy="300" r="9" fill="#f2c6cb" stroke="#6f8192" stroke-width="1.5"/>
+<circle cx="1140" cy="300" r="9" fill="#c44957" stroke="none" stroke-width="2"/>
+<circle cx="1190" cy="300" r="9" fill="#c44957" stroke="none" stroke-width="2"/>
+<circle cx="1240" cy="300" r="9" fill="#f2c6cb" stroke="#6f8192" stroke-width="1.5"/>
+<circle cx="1290" cy="300" r="9" fill="#f6dcc0" stroke="#6f8192" stroke-width="1.5"/>
+<circle cx="1340" cy="300" r="9" fill="#e3eef8" stroke="#6f8192" stroke-width="1.5"/>
+<circle cx="1390" cy="300" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<circle cx="1040" cy="350" r="9" fill="#f6dcc0" stroke="#6f8192" stroke-width="1.5"/>
+<circle cx="1090" cy="350" r="9" fill="#f2c6cb" stroke="#6f8192" stroke-width="1.5"/>
+<circle cx="1140" cy="350" r="9" fill="#c44957" stroke="none" stroke-width="2"/>
+<circle cx="1190" cy="350" r="9" fill="#c44957" stroke="none" stroke-width="2"/>
+<circle cx="1240" cy="350" r="9" fill="#f2c6cb" stroke="#6f8192" stroke-width="1.5"/>
+<circle cx="1290" cy="350" r="9" fill="#f6dcc0" stroke="#6f8192" stroke-width="1.5"/>
+<circle cx="1340" cy="350" r="9" fill="#e3eef8" stroke="#6f8192" stroke-width="1.5"/>
+<circle cx="1390" cy="350" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<circle cx="1040" cy="400" r="9" fill="#f6dcc0" stroke="#6f8192" stroke-width="1.5"/>
+<circle cx="1090" cy="400" r="9" fill="#f2c6cb" stroke="#6f8192" stroke-width="1.5"/>
+<circle cx="1140" cy="400" r="9" fill="#c44957" stroke="none" stroke-width="2"/>
+<circle cx="1190" cy="400" r="9" fill="#c44957" stroke="none" stroke-width="2"/>
+<circle cx="1240" cy="400" r="9" fill="#f2c6cb" stroke="#6f8192" stroke-width="1.5"/>
+<circle cx="1290" cy="400" r="9" fill="#f6dcc0" stroke="#6f8192" stroke-width="1.5"/>
+<circle cx="1340" cy="400" r="9" fill="#e3eef8" stroke="#6f8192" stroke-width="1.5"/>
+<circle cx="1390" cy="400" r="5" fill="#ffffff" stroke="#9fb2c5" stroke-width="2"/>
+<circle cx="1090" cy="400" r="14" fill="none" stroke="#8954a5" stroke-width="3"/>
+<circle cx="1040" cy="492" r="9" fill="#f2c6cb" stroke="#6f8192" stroke-width="1.5"/>
+<text x="1056" y="499" font-family="Meiryo, sans-serif" font-size="18" font-weight="400" fill="#182d45" text-anchor="start">1輪</text>
+<circle cx="1120" cy="492" r="9" fill="#f6dcc0" stroke="#6f8192" stroke-width="1.5"/>
+<text x="1136" y="499" font-family="Meiryo, sans-serif" font-size="18" font-weight="400" fill="#182d45" text-anchor="start">2輪</text>
+<circle cx="1200" cy="492" r="9" fill="#e3eef8" stroke="#6f8192" stroke-width="1.5"/>
+<text x="1216" y="499" font-family="Meiryo, sans-serif" font-size="18" font-weight="400" fill="#182d45" text-anchor="start">3輪</text>
+<circle cx="1040" cy="538" r="12" fill="none" stroke="#8954a5" stroke-width="3"/>
+<text x="1060" y="545" font-family="Meiryo, sans-serif" font-size="18" font-weight="400" fill="#8954a5" text-anchor="start">重なった点（継ぎ目）は</text>
+<text x="1060" y="572" font-family="Meiryo, sans-serif" font-size="18" font-weight="400" fill="#8954a5" text-anchor="start">毎回同じ重みにそろえる</text>
+<rect x="40" y="620" width="700" height="320" rx="12" fill="#ffffff" stroke="#d9e3ed" stroke-width="2"/>
+<text x="62" y="666" font-family="Meiryo, sans-serif" font-size="25" font-weight="700" fill="#182d45" text-anchor="start">④ 隣の平均と半々に混ぜる（6回）</text>
+<line x1="110" y1="880" x2="700" y2="880" stroke="#6f8192" stroke-width="2"/>
+<line x1="110" y1="880" x2="110" y2="700" stroke="#6f8192" stroke-width="2"/>
+<text x="100" y="716" font-family="Meiryo, sans-serif" font-size="18" font-weight="400" fill="#82909f" text-anchor="end">1</text>
+<text x="100" y="886" font-family="Meiryo, sans-serif" font-size="18" font-weight="400" fill="#82909f" text-anchor="end">0</text>
+<path d="M 110.0 710.0 L 175.6 710.0 L 241.1 710.0 L 306.7 710.0 L 372.2 710.0 L 437.8 880.0 L 503.3 880.0 L 568.9 880.0 L 634.4 880.0 L 700.0 880.0" fill="none" stroke="#b9c6d3" stroke-width="3" stroke-linejoin="round" opacity="1" stroke-dasharray="8 6"/>
+<path d="M 110.0 710.0 L 175.6 710.0 L 241.1 710.0 L 306.7 721.9 L 372.2 754.2 L 437.8 835.8 L 503.3 868.1 L 568.9 880.0 L 634.4 880.0 L 700.0 880.0" fill="none" stroke="#247bb8" stroke-width="4" stroke-linejoin="round" opacity="1"/>
+<rect x="227.11111111111111" y="704" width="355.7777777777778" height="182" rx="6" fill="none" stroke="#bd8532" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="590.8888888888889" y="740" font-family="Meiryo, sans-serif" font-size="18" font-weight="700" fill="#bd8532" text-anchor="start">選んだ範囲だけ</text>
+<text x="590.8888888888889" y="768" font-family="Meiryo, sans-serif" font-size="18" font-weight="400" fill="#bd8532" text-anchor="start">外は変えない</text>
+<text x="124" y="758" font-family="Meiryo, sans-serif" font-size="18" font-weight="700" fill="#247bb8" text-anchor="start">腕の骨の重み（横一列）</text>
+<text x="120" y="914" font-family="Meiryo, sans-serif" font-size="17" font-weight="400" fill="#82909f" text-anchor="start">点線：前　実線：後。0.01未満は捨てて合計を1に戻す</text>
+<rect x="760" y="620" width="700" height="320" rx="12" fill="#ffffff" stroke="#d9e3ed" stroke-width="2"/>
+<text x="782" y="666" font-family="Meiryo, sans-serif" font-size="25" font-weight="700" fill="#182d45" text-anchor="start">⑤ 全部のポーズで数え直す</text>
+<text x="790" y="720" font-family="Meiryo, sans-serif" font-size="21" font-weight="400" fill="#182d45" text-anchor="start">腕を下げる</text>
+<text x="990" y="720" font-family="Meiryo, sans-serif" font-size="21" font-weight="700" fill="#258c71" text-anchor="start">3488 → 1950</text>
+<text x="1150" y="720" font-family="Meiryo, sans-serif" font-size="19" font-weight="400" fill="#258c71" text-anchor="start">減った</text>
+<text x="790" y="776" font-family="Meiryo, sans-serif" font-size="21" font-weight="400" fill="#182d45" text-anchor="start">頭を回す</text>
+<text x="990" y="776" font-family="Meiryo, sans-serif" font-size="21" font-weight="700" fill="#82909f" text-anchor="start">0 → 0</text>
+<text x="1150" y="776" font-family="Meiryo, sans-serif" font-size="19" font-weight="400" fill="#82909f" text-anchor="start">同じ</text>
+<text x="790" y="832" font-family="Meiryo, sans-serif" font-size="21" font-weight="400" fill="#182d45" text-anchor="start">揺れ物を振る</text>
+<text x="990" y="832" font-family="Meiryo, sans-serif" font-size="21" font-weight="700" fill="#c44957" text-anchor="start">18 → 21</text>
+<text x="1150" y="832" font-family="Meiryo, sans-serif" font-size="19" font-weight="400" fill="#c44957" text-anchor="start">悪くなった → 警告</text>
+<text x="782" y="900" font-family="Meiryo, sans-serif" font-size="18" font-weight="400" fill="#82909f" text-anchor="start">1つのポーズのためのならしが、別のポーズで悪くなることがある。</text>
+<text x="782" y="926" font-family="Meiryo, sans-serif" font-size="18" font-weight="400" fill="#82909f" text-anchor="start">採るかどうかは図と並べて決める（数は作例の値）</text>
+<g id="lida-provenance" aria-label="© 2026 Lida · 3DCharaMakeSkills-Lida; github.com/Lida-V/3DCharaMakeSkills-Lida">
+<rect x="0" y="975" width="1500" height="122" fill="#eef3f8"/>
+<path d="M 32 983 H 1468" fill="none" stroke="#b7c7d7" stroke-width="1"/>
+<text x="32" y="1024" font-family="Meiryo, sans-serif" font-size="31" font-weight="700" fill="#223e57">© 2026 Lida · 3DCharaMakeSkills-Lida</text>
+<text x="32" y="1063" font-family="Meiryo, sans-serif" font-size="31" fill="#355770">github.com/Lida-V/3DCharaMakeSkills-Lida</text>
+</g>
+</svg>

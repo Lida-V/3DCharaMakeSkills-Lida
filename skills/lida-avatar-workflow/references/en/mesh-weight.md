@@ -114,6 +114,27 @@ blender --background --factory-startup --disable-autoexec --python-exit-code 1 -
 - `helpers` adds the bone `<lower bone>_Helper` (change with `--suffix`) with a Copy Rotation, hands the joint ring weights over, and writes the copy to `--output-blend`. `Bone:width_mm` sets the band per joint. It refuses when a bone of that name exists or a mesh has no Armature modifier pointing to the rig. Measure the copy with `check` and compare it with the original.
 - Exit codes: 0 nothing found, 2 warnings or a usage error, 1 an input or execution error. The input is never saved.
 
+## Count stretched edges in whole-body poses and smooth weights only around them: `lida_pose_stretch.py`
+
+![Original schematic: the ends of edges stretched in a pose become seeds, grow by three rings, mix with the neighbour average, and every pose is counted again](../../assets/pose-stretch-smoothing.png)
+
+Unlike `lida_joint_check.py`, which bends one joint, this tool puts several poses on the whole body and counts stretched edges per object. Use the same pose table before and after receiving a rig, adding spring chains, or fixing weights.
+
+```sh
+blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python lida_pose_stretch.py -- check --input model.blend --humanoid human_bones.json --report stretch.json --render-dir stretch-views
+blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python lida_pose_stretch.py -- smooth --input model.blend --humanoid human_bones.json --seeds-report stretch.json --pose arms_down --objects Kimono --out model-smoothed.blend --report smoothed.json
+```
+
+- **Poses:** the `--poses` table (`{"poses": {"name": [{"bone": "bone", "axis": [x, y, z], "deg": angle}, {"chain": "chain-name prefix", ...}]}}`) turns bones about a world axis through each bone's head. `chain` turns every bone of the chains with that prefix by the same angle (to test spring chains). A bone written like `@leftUpperArm` is looked up in the humanoid map (`--humanoid`). With only the map and no table, five built-in poses are used: arms down, head turn, head tilt, legs raised and spine bent (the model is assumed to face −Y with +Z up).
+- **What it counts:** edges above 1.6 or below 0.5 of their rest length (`edges_out`), and edges that changed by 1 cm or more and are above 1.5 or below 0.6 (`long_edges`). Stretched edges are gathered into 6 cm cells, with the strongest bone at each end of an edge. When fixing weights, decide the cause from those end bones (neck or chest weight on hair, leg weight on a sash, for example). `--render-dir` draws each pose from the front, side and back with the long edges in red.
+- **Smoothing:** `smooth` takes the `long_verts` of a `check` report (the vertices at both ends of the long edges) or the vertices in `--seeds`, grows them by three rings, then six times mixes each weight half-and-half with the neighbour average. Vertices at the same position (seams) get the same weights every time, so a seam does not open. Weights below 0.01 are dropped and rows are renormalised; only vertex groups named after bones are touched.
+- **Counting again:** given poses, it counts every pose before and after and warns for any pose in which an object got worse. Smoothing for one pose can make another worse (in the example, the long edges with the arms down roughly halved, while edges out of range grew slightly when the spring chains were swung). Decide whether to adopt it alongside the images.
+- Modifiers after the Armature that change the vertex count, such as an outline, are switched off only while measuring and restored before saving. Exit codes: 0 no stretched edges (`check`) or no pose got worse (`smooth`); 2 found, got worse or other warnings; 1 input or execution errors. The input is never saved.
+
+Smoothing softens places where weights switch too sharply. Stretching caused by the shape itself, such as hair filling the path of a lowered arm, is not fixed by weights. Where the count does not fall, look at the end bones and the images first, then fix the shape, bones or spring chains.
+
+Verified scope: on one other production, `check` matched the production script in edge counts, largest ratio and largest movement for six poses and every object, and `smooth` matched, at every vertex, the production version made from the same seeds.
+
 ## Separate following of nearby skin, clothes, and rigid ornaments
 
 For close-fitting collars, compare weight-transition position/amount on corresponding skin/clothing faces. Both can sum to 1 and meet influence limits yet penetrate when skin moves fully and the clothing only half as much. See [collar diagnosis and adjustment](adjustment-methods.md#for-thin-collar-penetration-compare-motion-relative-to-the-skin).
