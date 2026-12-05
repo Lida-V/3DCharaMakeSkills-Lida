@@ -70,6 +70,7 @@ Lida制作の試行錯誤から、再利用できる判断と具体的な指示�
 | 通常の瞬きと笑った閉じ目、左右ウインク | [ウインクの閉じ方](references/wink-closure.md) |
 | 手の初期形状・指の網目/骨/重み・爪・短縮後の段 | [手の制作と調整](references/hand-shape.md) |
 | 髪の素材・毛束の構造・生え際・質感・揺れ | [髪を作る工程](references/hair-workflow.md) |
+| 生成した1つながりの髪を毛束に分ける・曲げる・毛束ごとのUVを作る（別配布のアドオン Kanzashi） | [Kanzashi で毛束に分ける](references/hair-workflow.md#生成した1つながりの髪は-kanzashi-で毛束に分ける) |
 | 多層衣装・隠れた身体・貫通 | [スカートと補完](references/skirt-hidden-modeling.md) |
 | 翼の設計・支持体・羽列・根元・ウェイト・開閉 | [翼を作る工程](references/wing-workflow.md) |
 | 翼全体の羽の場所・用語・上下面・重なり | [羽の配置と用語](references/wing-feather-terms.md) |

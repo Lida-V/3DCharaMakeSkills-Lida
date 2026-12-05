@@ -51,7 +51,7 @@ Use the [wing workflow from references through support body, feather rows, and m
 
 Use the [hand workflow from references through nails and motion](hand-shape.md). Inspect open-hand proportions/thickness, knuckle arrangement, and thumb/web connections from stage 3; do not postpone them until after shape is supposedly fixed.
 
-Use the [hair workflow for references, strands, roots, materials, and secondary motion](hair-workflow.md). First test total length, width/thickness, roots/tips, and face/arm passages with a few strands, then expand. Do not hide structural deficits with color/gloss; add secondary motion after basic deformation is stable.
+Use the [hair workflow for references, strands, roots, materials, and secondary motion](hair-workflow.md). First test total length, width/thickness, roots/tips, and face/arm passages with a few strands, then expand. Do not hide structural deficits with color/gloss; add secondary motion after basic deformation is stable. When generated hair is one connected mesh, add the step [split it into strands with Kanzashi](hair-workflow.md#split-generated-one-piece-hair-into-strands-with-kanzashi) after splitting head and hair and before retexturing.
 
 If feather names and regions are unclear, map numbers from the [primary/secondary/tertiary and covert layout](wing-feather-terms.md) onto the art. General bird structure does not prescribe mandatory counts or row numbers for a fantasy wing.
 

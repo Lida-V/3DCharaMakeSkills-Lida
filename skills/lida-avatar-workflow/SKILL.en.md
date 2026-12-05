@@ -67,6 +67,7 @@ For directions, change regions, or connections, select only needed figures from 
 | Ordinary blink versus smiling closed eyes, left/right winks | [Wink closure](references/en/wink-closure.md) |
 | Initial hands, finger topology/bones/weights, nails, steps after shortening | [Hand production/adjustment](references/en/hand-shape.md) |
 | Hair references, strand structure, hairline, material, secondary motion | [Hair workflow](references/en/hair-workflow.md) |
+| Splitting generated one-piece hair into strands, bending it, making per-strand UVs (separately distributed add-on Kanzashi) | [Split into strands with Kanzashi](references/en/hair-workflow.md#split-generated-one-piece-hair-into-strands-with-kanzashi) |
 | Layered clothing, hidden body, penetration | [Skirt/hidden-body completion](references/en/skirt-hidden-modeling.md) |
 | Wing design, support body, feather rows/roots, weights, opening/closing | [Wing workflow](references/en/wing-workflow.md) |
 | Whole-wing feather regions, terminology, upper/lower faces, overlap | [Feather layout/terms](references/en/wing-feather-terms.md) |

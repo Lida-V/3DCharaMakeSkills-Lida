@@ -23,7 +23,7 @@ The goal of this stage is that **every part sits at the same scale, position, an
 | --- | --- |
 | Body (including legs or a tail) | A seam at the waist is hard to hide. Draw the upper and lower body (or the tail, for a legless character) as one continuous image |
 | Head | Make both a with-hair and a without-hair head. Use [three-view and head/hair composition](multiangle-threeview.md) |
-| Long or tied hair | Separate from the head. Decide first where it joins the head hair |
+| Long or tied hair | Separate from the head. Decide first where it joins the head hair. Finish splitting hair into parts before [splitting it into strands with Kanzashi](hair-workflow.md#split-generated-one-piece-hair-into-strands-with-kanzashi) (do not split or join after per-strand UVs are made) |
 | Large clothing parts (sleeves, hems, outerwear) | Make them with the body first; generate separately only what does not fit. See also [base body, clothing, outerwear stages](input-materials.md#materials-to-prepare) |
 | Accessories | Generate several on one sheet, then split them by cluster after receiving |
 | Weapons and props | Manage in a folder and version separate from the character |

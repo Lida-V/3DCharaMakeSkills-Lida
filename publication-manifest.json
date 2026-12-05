@@ -380,7 +380,7 @@
       {
         "source": "skills/lida-avatar-workflow/SKILL.md",
         "translation": "skills/lida-avatar-workflow/SKILL.en.md",
-        "source_sha256": "9bc7c843c7d579c1f0553369cff869129fa5d0e2a604f405b044656c651d30a1"
+        "source_sha256": "4c976969412d258a773b7f87524595652fc176bd9a4bd890e5e333571e5c11e5"
       },
       {
         "source": "skills/lida-avatar-workflow/assets/README.md",
@@ -440,7 +440,7 @@
       {
         "source": "skills/lida-avatar-workflow/references/hair-workflow.md",
         "translation": "skills/lida-avatar-workflow/references/en/hair-workflow.md",
-        "source_sha256": "8a5138e38047bb6139e4c418e1b18a33882f382759097b150e1f5b8eb0ce2309"
+        "source_sha256": "2ddaf0b8c5f0db9aa12a7a189a41c54a01fad880280086f79244cacdd2e86de9"
       },
       {
         "source": "skills/lida-avatar-workflow/references/hand-shape.md",
@@ -495,7 +495,7 @@
       {
         "source": "skills/lida-avatar-workflow/references/process-index.md",
         "translation": "skills/lida-avatar-workflow/references/en/process-index.md",
-        "source_sha256": "9800baa31d7f389f8bb036d4bdf27862c93f1bc9144fcd96e43fd2a4ff3e425b"
+        "source_sha256": "24eb1c2ea8cddb94a995cda7891a04cf0d3b238f74311ceb8994909b12eab964"
       },
       {
         "source": "skills/lida-avatar-workflow/references/production-plan.md",
@@ -610,12 +610,12 @@
       {
         "source": "skills/lida-avatar-workflow/references/part-generation.md",
         "translation": "skills/lida-avatar-workflow/references/en/part-generation.md",
-        "source_sha256": "53aa6045a7b2e8222212d95e47933c8142a57760954ada38ec67d621a6d082b5"
+        "source_sha256": "fa7988d908e81c42d6fa9fdbaefc16682cac4df1ecc836afb0569674fef8c20f"
       },
       {
         "source": "skills/lida-avatar-workflow/references/tripo-retexture.md",
         "translation": "skills/lida-avatar-workflow/references/en/tripo-retexture.md",
-        "source_sha256": "9454b6c23426667096d26448c034cbb9465b2631fe6af76d4f6adc342cee9762"
+        "source_sha256": "7c0595bed0649d9bc5dfbb83243d6507b45c4925b11be6616c0f4061bc533c3f"
       }
     ]
   },

@@ -18,7 +18,7 @@ The goal of this stage is that **the new base color and UVs for each group come 
 
 - **Make each group one object with one material.** With several materials, Tripo either refuses, treating each material as a separate part, or uses only the first image. After exporting, read it back and check the object, material, and vertex counts.
 - **Do not put objects with different numbers of UV layers into the same group.** When the group is merged into one mesh, the layer of the object with only one layer becomes primary and the other layer breaks.
-- **For hair that uses per-strand UVs, send only that layer.** Tell the user not to apply Smart UV on the Tripo side.
+- **For hair that uses per-strand UVs, send only that layer.** Tell the user not to apply Smart UV on the Tripo side. Hair made with [Kanzashi](hair-workflow.md#split-generated-one-piece-hair-into-strands-with-kanzashi) can be exported with only the `LW_StrandUV` layer. Before sending and after bringing it back, check with Kanzashi's mark check that it was not split and its UVs did not change.
 - **Some tools limit the face count per group.** In the example, Smart UV preprocessing stopped above about 80,000 triangles. For groups over the limit, ask the user whether to split, reduce faces, or keep the current texture.
 - Write parts with shape-deforming modifiers in their evaluated shape, and check that the vertex count and order match the original (same as in the [auto-rigging chapter](tripo-autorig.md#exporting-from-a-version-with-a-toon-shader-or-deforming-modifiers)).
 

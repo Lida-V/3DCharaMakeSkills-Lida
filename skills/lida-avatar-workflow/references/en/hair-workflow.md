@@ -69,6 +69,32 @@ The volumetric strands used in this production differ from hair cards made of th
 
 If using Blender curves, consult the [official Geometry documentation](https://docs.blender.org/manual/en/latest/modeling/curves/properties/geometry.html) for cross-section, taper, and tilt settings. Cross-sections can be open or closed; choose for the software version and intended use.
 
+### Split generated one-piece hair into strands with Kanzashi
+
+Hair from a 3D generation service often comes back as one connected mesh, so a single strand cannot be selected or bent, and UVs cannot follow the strands. In Lida's productions, this hair was split into strands with the Blender add-on [Kanzashi](https://github.com/Lida-V/Kanzashi) (author: Lida, GPL-3.0-or-later, distributed free on BOOTH). Kanzashi is a separate distribution from these Skills and is not required to use them. Install it only after the user approves.
+
+**Where it fits**: after splitting the head and hair into parts ([generating and assembling parts](part-generation.md)) and before repainting the hair texture ([retexturing with Tripo](tripo-retexture.md)). Detection cuts the mesh at strand borders, so finish it before rigging and shape keys when possible.
+
+| Step | What to do | What to check |
+| --- | --- | --- |
+| ① Register the hair | Register the hair meshes. Do not mix in hair ornaments, face, or scalp faces | Whether head and hair are separate objects; mixed-in faces also become strands |
+| ② Detect strands | Split into strands by tracing distance from the crown; each strand gets a color and a wire | Render strand-color images from the front, back, left, right, and top and look at them |
+| ③ Repaint colors | Reassign faces by painting where one lock split into two colors or separate locks merged into one | Whether each strand is one color from tip to crown; look at images from the same directions before and after painting |
+| ④ Bend with wires | Move the handles to bend strands; they can be re-bent until applied | Count stretched edges after bending, and render from the side and back |
+| ⑤ Per-strand UVs | Make UVs with one island per strand (`LW_StrandUV`) and check them | Not only the check result: look at islands per strand and at images |
+| ⑥ Finish | Restore the display; apply the bent shape and remove the setup (irreversible) | Confirm with the user before applying or redoing detection |
+
+- **Work on a copy.** Detection cuts the mesh. Do not open and overwrite the source file.
+- **Repaint strand colors while looking.** Which face belongs to which strand is a visual judgment. Do not call it painted from the number of reassigned faces or border lengths. The user paints on screen as a rule; the AI makes color images and names the places to fix.
+- **Repaint before bending.** Repainting after bending shifts the reassignment. Do not redo detection when continuing (repainting and bends are lost).
+- **Do not move wires widely by calculation.** A wide surface attached to one wire tears from neighboring strands when its direction changes. Wires are for bending strands one at a time where locks are separated in shape. To push a wide area out of the body, smooth the displacement over the neighborhood, add it to the hair directly, and count stretched edges each pass. Hair that sinks deep enough to pass through a shoulder cannot be pulled out without stretching; ask the user whether to bend the lock by hand or remove hidden faces.
+- **Strand roots do not move.** A few centimeters at the root are fixed. Roots of strands that start midway are fixed too, so moving only the long neighbor can tear the faces between. Count strands that start midway before bending widely.
+- **Do not split, join, or rebuild UVs of hair that has per-strand UVs with other tools.** Kanzashi marks such hair (`kanzashi_uv_lock`). Before and after any other step touches the hair, check with Kanzashi's `scripts/kanzashi_guard.py` that it was not split and that shape and UVs did not change.
+- **Do not use Smart UV when making a hair texture with Tripo.** It rebuilds the UVs and loses the per-strand UVs. Before using a returned model, check that the island count and layout match what was sent.
+- List strands entering the body or arms with the [penetration check](penetration-check.md) or the penetration check included in Kanzashi's agent skill.
+
+The script that detects and makes UVs without the panel, and the steps for AI agents (when to use it and where to confirm with the user), are in the Kanzashi repository's README and `skills/kanzashi/SKILL.en.md`. Check step details and button names in the README for the version you use.
+
 ### Check gaps at the hairline, behind the ears, and at the nape
 
 Use [mesh repair and completion](mesh-repair-completion.md) for adding faces, reconnecting surfaces, and checking new-face attributes. Do not weld all intentionally overlapping strands.
@@ -149,6 +175,7 @@ Distinguish working settings, saved settings, settings rebuilt by script, baked 
 | Painted lines repeated mesh divisions and highlights looked like drips | Compare strand volume, fine lines, gradients, and highlights separately; separate the white core from the fading upper and lower edges. |
 | Skin-color changes were used to hide a real gap | Separate intended skin, scalp color, and missing hair volume in side and oblique views; add volume and hairline coverage only where needed. |
 | Hair from another head was moved at a skin-surface fit, and the drawn eyes stayed misaligned | Match the outer eye corners in front view and the nose tip in side view, confirm the match in renders, then measure the remaining fit. |
+| Generated hair was one connected mesh: strands could not be selected and UVs did not follow them | After splitting head and hair, split the hair into strands with Kanzashi, fix colors while looking, then bend and make per-strand UVs. Do not split or join hair that has those UVs |
 | Avoiding contact damaged the hairstyle or another motion | Identify strand, chain, collision partner, and time. Adjust locally and compare the neutral shape and other required movements again. |
 
 These are observed production failures and improvements. Do not turn a passing intermediate-candidate check into a claim of first-attempt adoption. Consolidate later conditions into the next request. If two consecutive candidates addressing the same cause do not improve practical appearance, return to the structure of connections, cross-sections, fixed regions, and collision setup.
