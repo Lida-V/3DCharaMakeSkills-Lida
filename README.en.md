@@ -12,7 +12,7 @@ An AI-agent skill for creating 3D characters from reference illustrations (Japan
 | --- | --- | --- |
 | Skill | 1 | `lida-avatar-workflow`. Start from [SKILL.en.md](skills/lida-avatar-workflow/SKILL.en.md) and read only the chapters the current stage needs |
 | Stage chapters | 45 | See the table below. Every chapter is in Japanese and English |
-| Diagrams | 37 pairs | Original schematics (PNG and SVG). [Diagram index](skills/lida-avatar-workflow/references/en/diagram-index.md) |
+| Diagrams | 38 pairs | Original schematics (PNG and SVG). [Diagram index](skills/lida-avatar-workflow/references/en/diagram-index.md) |
 | Tools | 17 | Scripts for measuring, checking, and fitting, run in background Blender |
 | Reference model | 1 | A finished VRM 1.0, bundled in the official ZIP under its own terms |
 

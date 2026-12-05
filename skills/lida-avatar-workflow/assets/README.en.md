@@ -2,7 +2,7 @@
 
 [Japanese source](README.md)
 
-The [English diagram index](../references/en/diagram-index.md) links all 37 PNG/SVG pairs to their chapters. PNG is for display; SVG is for enlargement. Shared figures retain Japanese labels; English chapter captions and legends explain their numbers, colors, directions, fixed areas, and line meanings.
+The [English diagram index](../references/en/diagram-index.md) links all 38 PNG/SVG pairs to their chapters. PNG is for display; SVG is for enlargement. Shared figures retain Japanese labels; English chapter captions and legends explain their numbers, colors, directions, fixed areas, and line meanings.
 
 ## Production reference model
 
@@ -26,6 +26,7 @@ All figures are original instructional schematics except the two historical knee
 | `local-mask-transition` | Displacement versus return width; an edit mask is separate from skin weights |
 | `part-generation-flow` | Segment the full body, generate the with-hair head and small items separately, then assemble; only parts segmentation cannot separate get their own images. The Elyse example's flow; piece counts and group names are illustrative |
 | `neck-collar-swap` | Lengthen the neck to the art's ratio, swap which neck is inside at the collar height, and match the seam ring; the 2 mm and ratio values are illustrative |
+| `neck-tilt-nape` | Seen from the side: measure the forward-tilted neck axis, cut the neck even and pull it back more toward the top, remove the top flare, bridge the open nape edge from the head edge, and round the back of the head in a limited area; shapes and amounts are illustrative |
 | `retexture-flow` | Import with current UVs, repaint from the original three views, transfer UVs back per loop and fix breaks, with the numbers to check and the exceptions; not a guarantee of service behavior |
 | `root-spring-center` | Without a center, a spring chain tilts back just from moving forward; with Root as the spring center the travel is excluded. Travel goes on Root, body sway on the hips |
 | `spring-chain-weights` | A spring chain split into columns and segments: weight 1 at a bone's middle and half at a joint, blended with the next column by position, fading from the current weights at the top; the four kinds of `lida_spring_build.py` |
@@ -62,6 +63,6 @@ Shapes, dimensions, row counts, and version symbols are not common settings. Mat
 
 ## Attribution visible on standalone figures
 
-All 37 SVG/PNG pairs have a margin below the explanation displaying “© 2026 Lida · 3DCharaMakeSkills-Lida” and `github.com/Lida-V/3DCharaMakeSkills-Lida`. This identifies the origin when an image is shared alone without covering text, lines, or arrows.
+All 38 SVG/PNG pairs have a margin below the explanation displaying “© 2026 Lida · 3DCharaMakeSkills-Lida” and `github.com/Lida-V/3DCharaMakeSkills-Lida`. This identifies the origin when an image is shared alone without covering text, lines, or arrows.
 
 The original SVG shapes and text are preserved; PNG is rendered from SVG. Check that the attribution band is readable in both. Adding the band did not change the usage terms.

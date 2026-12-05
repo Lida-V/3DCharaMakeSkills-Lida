@@ -12,7 +12,7 @@
 | --- | --- | --- |
 | スキル | 1 | `lida-avatar-workflow`。入口の [SKILL.md](skills/lida-avatar-workflow/SKILL.md) から、今の工程に要る章だけを読む |
 | 工程の章 | 45 | 下の表のとおり。全章が日本語と英語 |
-| 図解 | 37組 | 自作の模式図（PNG・SVG）。[図解索引](skills/lida-avatar-workflow/references/diagram-index.md) |
+| 図解 | 38組 | 自作の模式図（PNG・SVG）。[図解索引](skills/lida-avatar-workflow/references/diagram-index.md) |
 | ツール | 17本 | Blenderの背景実行で使う、測定・検査・合わせ込みのスクリプト |
 | 参照モデル | 1体 | 完成したVRM 1.0。公式ZIPに同梱（専用条件） |
 

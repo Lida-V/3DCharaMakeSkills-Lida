@@ -2,7 +2,7 @@
 
 [日本語](README.md) · [English](README.en.md)
 
-[図解索引](../references/diagram-index.md)から、説明章とPNG/SVGへ進みます。全37枚に表示用PNGと拡大用SVGを同梱しています。
+[図解索引](../references/diagram-index.md)から、説明章とPNG/SVGへ進みます。全38枚に表示用PNGと拡大用SVGを同梱しています。
 
 - `material-repair-selection`：割当/画像設定/UV・材質値/共有先・形/法線、共有材質と元画像保持を分ける自作模式図。
 - `mesh-repair-selection`：意図した開口を残し、向き・局所パッチ・境界接続・局所再構築を選ぶ自作模式図。
@@ -23,6 +23,7 @@ GitHubのCode / Source code ZIPは保守用ソースです。モデルも一緒�
 - `local-mask-transition`（自作模式図）：移動量と戻す幅の違い。修正マスクとスキンウェイトは別。
 - `part-generation-flow`（自作模式図）：全身はパーツ分解し、頭（髪あり）と小物は別に生成して組み立てる流れ。分けきれない部品だけ部品画像で別に生成する。エリースの作例の流れで、片の数・グループ名は説明例。
 - `neck-collar-swap`（自作模式図）：首を原画の比まで伸ばし、襟の高さで頭の首と体の首の内外を入れ替え、つなぎ目の輪をそろえる。2mm・比の値は説明例。
+- `neck-tilt-nape`（自作模式図）：横から見て、斜め前へ傾いた首の軸を測り、首を切りそろえて上ほど後ろへ引き、上端の広がりを取り、うなじの開いた縁に頭の縁から帯を張り、後頭部を範囲を絞って丸める。形と量は説明用。
 - `retexture-flow`（自作模式図）：今のUVのまま取り込み、原画3面を参照に貼り直し、UVをループごとに写し戻して崩れを直す流れと、確かめる数・例外。サービスの仕様の保証ではない。
 - `root-spring-center`（自作模式図）：中心なしでは進むだけで揺れ物の鎖が後ろへ傾き、Root を揺れの中心にすると進む分が計算から外れる。進む道筋は Root、体の傾きは腰の骨。
 - `spring-chain-weights`（自作模式図）：揺れ物の鎖を列と節に分け、骨の中ほどで1・関節で隣と半々、隣の列と位置の割合で混ぜ、上端で今の重みからなめらかに移す。`lida_spring_build.py` の4つの種類。
@@ -59,6 +60,6 @@ GitHubのCode / Source code ZIPは保守用ソースです。モデルも一緒�
 
 ## 資料単体で分かる出典表示
 
-全37組のSVGとPNGは、説明の下へ余白を足し、「© 2026 Lida · 3DCharaMakeSkills-Lida」と `github.com/Lida-V/3DCharaMakeSkills-Lida` を表示しています。本文・線・矢印を覆う透かしではなく、画像だけで共有された時の来歴表示です。
+全38組のSVGとPNGは、説明の下へ余白を足し、「© 2026 Lida · 3DCharaMakeSkills-Lida」と `github.com/Lida-V/3DCharaMakeSkills-Lida` を表示しています。本文・線・矢印を覆う透かしではなく、画像だけで共有された時の来歴表示です。
 
 SVGの元の図形・文字は保持し、PNGはそのSVGから描画しています。PNGとSVGの両方で出典帯が読めることを確認して更新してください。表示の追加で利用条件を変更してはいません。

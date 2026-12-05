@@ -58,6 +58,21 @@ Before building joining faces, compare the head-side neck edge and the body-side
 
 **Make the seam ring identical in position, normal, and color on both parts.** In the example, the ring where the head's neck meets the body skin (48 vertices) was given a position difference of 0.0002 mm or less, the same custom normals, and the same skin color. Count the ring's differences in poses with the neck turned and with expressions too (the weights are made identical as well).
 
+### From the side: fix the neck tilt and the nape line
+
+![Original schematic: seen from the side, cut a forward-tilted neck even and pull it back more toward the top, and bridge the nape from the head edge](../../assets/neck-tilt-nape.png)
+
+A generated body's neck usually starts out tilted forward, so the center of its top sits in front of the head's neck edge. On the nape side, a gap opens between the head's neck edge and the body's neck, and a step remains under the back of the head. None of this shows in a front view, so fix it from the side and from behind.
+
+1. **Measure the neck axis from the side.** Cast rays at the front and back of the neck at each height and join the midpoints to get the neck axis. Tabulate its tilt and the front of the neck relative to the chin tip next to the art's side view.
+2. **If the neck juts in front of the chin, place the head first.** When the head's front-back position is off, fixing the neck alone will not match (section 2). Moving the head forward to meet the neck brings the face forward too.
+3. **Cut the body's neck even with a plane.** The top can differ by a few centimeters by direction, so level it before pulling.
+4. **Pull back more toward the top.** Move the neck back by height, with the base (shoulder and collar height) at 0 and the cut at the full amount. The amount is the front-back difference between the center of the head's neck edge and the center of the body's neck cut. Start smoothly at the base and do not move the shoulders, collar, head or face. Clothing right next to the neck moves by the same amount as the neck at the same height.
+5. **Remove the forward flare at the top** (step 3 of the list above).
+6. **Bridge the open nape edge from the head's edge vertices to the neck surface.** Start the band along the continuation of the neck surface and remove the outward-opening component. Do not float it; place it exactly on the cut's vertices and edges, and give the edge vertices the same custom normal on both parts (steps 4 and 5 above).
+7. **Rounding the coarse back of the head, split only where you fix** (item 5 of section 5).
+8. **Check.** Overlay the side outline from before the fix and look at the axis tilt, steps and bumps. Render from behind and below with backfaces hidden, and count whether any background pixels remain at the nape and under the chin.
+
 ## 4. Shape the line from neck to shoulders
 
 - **Build the neck base as a surface that spreads to the chest and shoulders.** A generated body's neck base can be several stacked funnel layers or a cap. Remove those layers and build rings from the head's lower neck ring outward to the chest and shoulders. Set each ring's radius by rays outward from the neck axis, stopping slightly inside the clothing where it meets collars or garments.
