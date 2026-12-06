@@ -2,7 +2,7 @@
 
 日本語 · [English](README.en.md)
 
-画像から3Dキャラクターを作るための、AIエージェント用スキルです（日本語・英語、配布用1.14.0）。素材の用意、3D生成、形・顔・手・髪・衣装・翼の修正、骨とウェイト、表情、材質、VRMの出力までを、AIへ頼む文と図つきでまとめています。
+画像から3Dキャラクターを作るための、AIエージェント用スキルです（日本語・英語、配布用1.15.0）。素材の用意、3D生成、形・顔・手・髪・衣装・翼の修正、骨とウェイト、表情、材質、VRMの出力までを、AIへ頼む文と図つきでまとめています。
 
 **Tripoなどの3Dモデル生成サービスでベースを作り、Blenderなどで仕上げる制作手順です。商用利用も可能です。**
 
@@ -13,7 +13,7 @@
 | スキル | 1 | `lida-avatar-workflow`。入口の [SKILL.md](skills/lida-avatar-workflow/SKILL.md) から、今の工程に要る章だけを読む |
 | 工程の章 | 45 | 下の表のとおり。全章が日本語と英語 |
 | 図解 | 42組 | 自作の模式図（PNG・SVG）。[図解索引](skills/lida-avatar-workflow/references/diagram-index.md) |
-| ツール | 17本 | Blenderの背景実行で使う、測定・検査・合わせ込みのスクリプト |
+| ツール | 18本 | Blenderの背景実行で使う、測定・検査・合わせ込みのスクリプト |
 | 参照モデル | 2体 | 完成したVRM 1.0と、フェイシャルリグ付きのBlend（エリース）。公式ZIPに同梱（専用条件） |
 
 ### 工程ごとの章
@@ -53,6 +53,7 @@
 | `lida_pose_stretch.py` | 全身にいくつかのポーズを付けて物体ごとに伸びた辺を数え、伸びた辺の周りだけ重みをならし、全部のポーズで数え直す | [曲がるメッシュ](skills/lida-avatar-workflow/references/mesh-weight.md) |
 | `lida_retexture_kit.py` | 再テクスチャの組を1物体・1材質で書き出してガイドを描き、参照画像の外枠を合わせ、返却のUVを点と面の向きで照らして角ごとに写す | [Tripoでの再テクスチャ](skills/lida-avatar-workflow/references/tripo-retexture.md) |
 | `lida_accessory_fit.py`・`lida_accessory_fit_panel.py` | 冠・腕輪・首飾りと体のすき間の測定、形を保った合わせ込み（パネルは任意） | [飾りを合わせる](skills/lida-avatar-workflow/references/accessory-fit.md) |
+| `lida_cloth_fit.py` | 服・インナーと体のすき間の点検、必要な所だけの外への押し出し、飾りを下の面へ沿わせる（入力は保存しない） | [パーツの生成と組み立て](skills/lida-avatar-workflow/references/part-generation.md#道具で行うlida_cloth_fitpy) |
 | `lida_penetration_check.py` | 髪・布の貫通を全部挙げる、直し方の提案、前後の比較 | [貫通の検査](skills/lida-avatar-workflow/references/penetration-check.md) |
 | `lida_vrm_check.py` | 書き出したVRMの設定の抜け（材質・揺れ・視線・表情・画像） | [見落としやすい所の検査](skills/lida-avatar-workflow/references/automated-checks.md) |
 | `lida_rigid_group_check.py` | 宝石と台のような固い飾りが、曲げても割れないか | 同上 |
@@ -95,7 +96,7 @@
 
 ## 入手して使う
 
-1. **[公式のSkills一式ZIP](https://github.com/Lida-V/3DCharaMakeSkills-Lida/releases/download/v1.14.0/3DCharaMakeSkills-Lida-1.14.0.zip)**を取得して展開します。参照モデル・専用条件も含まれています。GitHubのCode → Download ZIPと自動生成のSource code ZIPは保守用ソースで、モデル本体を含みません。通常の導入には上記の完成ZIPを使ってください。
+1. **[公式のSkills一式ZIP](https://github.com/Lida-V/3DCharaMakeSkills-Lida/releases/download/v1.15.0/3DCharaMakeSkills-Lida-1.15.0.zip)**を取得して展開します。参照モデル・専用条件も含まれています。GitHubのCode → Download ZIPと自動生成のSource code ZIPは保守用ソースで、モデル本体を含みません。通常の導入には上記の完成ZIPを使ってください。
 2. `skills/lida-avatar-workflow` を、参照文書・画像・LICENSE・NOTICE・補助スクリプトを含め、エージェントのスキル保存先へ丸ごとコピーします。`SKILL.md`だけにしないでください。
 3. スキルを読み込ませ、次の導入確認を依頼します。読むだけの利用者にPythonやシェーダーの導入は必要ありません。
 
@@ -119,7 +120,7 @@
 
 ## Skillsに含まれる完成参照モデル
 
-**[参照モデルを含むSkills一式をダウンロード](https://github.com/Lida-V/3DCharaMakeSkills-Lida/releases/download/v1.14.0/3DCharaMakeSkills-Lida-1.14.0.zip)** — 公式の完成ZIPに、制作例「チャイナ和服新キャラ r35」のVRM 1.0を収録しています。展開後のスキルフォルダを丸ごと導入すると、参照モデルも一緒に配置されます。別ダウンロードは不要です。
+**[参照モデルを含むSkills一式をダウンロード](https://github.com/Lida-V/3DCharaMakeSkills-Lida/releases/download/v1.15.0/3DCharaMakeSkills-Lida-1.15.0.zip)** — 公式の完成ZIPに、制作例「チャイナ和服新キャラ r35」のVRM 1.0を収録しています。展開後のスキルフォルダを丸ごと導入すると、参照モデルも一緒に配置されます。別ダウンロードは不要です。
 
 このモデルはSkillsの制作参照資料です。顔・手指・関節・袖・材質・表情・揺れの関係を実物で学べます。[何を見るか・AIへの依頼例](skills/lida-avatar-workflow/references/model-reference.md)から必要な部位だけを参照してください。
 

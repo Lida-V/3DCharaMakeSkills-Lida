@@ -4,6 +4,8 @@
 
 次の変更は「何が困ったか・どう直したか・確認範囲」を短く追記する。
 
+## 1.15.0 — 2026-12-06
+
 - 本文がエリースの作例を基本の手順にしたのに、実物を見られなかった。エリースの完成モデルを、フェイシャルリグ（操作用の骨・ドライバー・シェイプキー）を読める編集用のBlend `assets/model-reference/elyse/Elyse-Reference-r1.blend` として参照モデルに加え、チャイナ和服と同じ内容のモデル専用条件（日英）、構成のJSON、観察の節（`model-reference.md` 日英）、README・NOTICE・LICENSE-POLICY・利用条件・SKILL（日英）の記載を足した。配布用コピーは、使っていない控えの部品2点・埋め込みの表情パネルのスクリプト・制作環境のパスと制作名を取り除いた物。`validate.py`・`build_package.py` は、許可したモデルを固定の表（`REFERENCE_SPECS`）で持つ作りにし、manifest の `additional_reference_models` でBlendを宣言する（Blendは固定のSHAとBlenderの先頭の印で確かめる）。回帰テスト3件を足した。モデル単独のZIPは Release `model-reference-elyse-r1` に置く。確認範囲：制作用Blendと比べ、残したメッシュの点・シェイプキー・頂点グループ名、骨、ドライバー数が一致し、ドライバーは全部有効。表情（まばたき・笑顔・叫び）と骨のポーズを描いて確かめた。ファイル内に制作環境のパス・制作名が残っていないことを、展開した保存で検索した。`validate.py`・`unittest`・`build_package.py`。VRMへの書き出し、Unity/UEでの表示、Blender 5.3より前の版で開けるかは確かめていない。
 - 図解の数の表記（全41枚・40組など）を実数の42組へそろえ、公開しないリポジトリの名前を CHANGELOG から外した。
 
