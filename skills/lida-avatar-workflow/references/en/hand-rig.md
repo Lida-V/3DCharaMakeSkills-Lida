@@ -223,6 +223,7 @@ blender --background --factory-startup --disable-autoexec --python-exit-code 1 -
 - `poses`: per pose, `crossings` (per pair: curve length, number of spots, the step `at` where it was worst, and `kind`), `stretched_edges_max`, `thumb_to_index_mm` or `thumb_to_index_tip_mm`, and `thumb` (the solved thumb angles, the goal, the distance left `gap_mm`, and crossing `crossing_mm`).
 - `kind` is `fingers` (between fingers), `fold` (inside a finger), or `palm` (a fingertip entering the palm; not warned about).
 - `blender_vs_numpy_fist_mm`: the difference from Blender's own deformation in the fist pose. Over 0.5 mm it warns; other modifiers, shape keys, or volume preservation change how to read the numbers.
+- `bend_direction`: per-bone audit of whether positive local `+X` rotation on the wrist, thumb, and all finger bones curls toward `--z-toward` (`palm` by default, or `back`), reporting `checked`, `reversed_count`, `mixed`, and `bones`. Any bone whose roll bends backward or mixes signs raises a warning naming that bone and stops with exit code `2`.
 - `weights_in_hand.vertices_without_hand_weights`: vertices in the hand with no bone weight.
 - `followers.<name>`: pieces on this hand, pieces spanning more than one bone, and `drift_mm` per pose (movement against the skin underneath). Over 1 mm it warns.
 
@@ -270,6 +271,7 @@ blender --background --factory-startup --disable-autoexec --python-exit-code 1 -
 | `--poses` (check) | all 7 | Poses to check |
 | `--keep-weights` (place) | off | Fix only bone positions and rolls; leave the weights |
 | `--thumb-roll` (place) | auto | The thumb's curl direction; a number is added toward the little finger from the midpoint (45°) between palm and little finger |
+| `--z-toward` (place, check, run) | palm | Local `+Z` direction (`palm` so positive local `+X` curls toward the palm, or `back`). `check` and `run` audit every wrist/thumb/finger bone against it |
 | `--rigid-followers` (place) | none | Meshes of hard pieces such as nails; each piece is re-attached to the one bone under it |
 | `--followers` (check) | none | Meshes such as nails; drawn in the images, and their slide against the skin is measured |
 | `--follower-drift-mm` | 1 | A slide above this is warned about |

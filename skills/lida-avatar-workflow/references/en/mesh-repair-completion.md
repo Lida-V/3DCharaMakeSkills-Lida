@@ -2,7 +2,7 @@
 
 [日本語 / Japanese](../mesh-repair-completion.md)
 
-**Identify the cause and openings to retain, then repair only the necessary region from a healthy boundary.** Closing every hole, welding everything, or subdividing cannot distinguish missing faces, wrong connections, and motion-induced collapse.
+**Identify the cause and openings to retain, then repair only the necessary region from a healthy boundary.** Closing every hole, welding everything, or subdividing cannot distinguish missing faces, wrong connections, and motion-induced collapse. When source topology is already healthy, do not run full retopology; use the [three-stage audit gate in deforming topology and weights](mesh-weight.md#retopology-is-off-by-default-three-stage-audit-gate-reject-regressions) to judge need and reject regressions.
 
 [Process index](process-index.md) · [Displacement and fixed regions](adjustment-methods.md) · [Skirts and hidden body](skirt-hidden-modeling.md) · [Deforming topology and weights](mesh-weight.md)
 

@@ -137,6 +137,61 @@ class ModelToolChecks(unittest.TestCase):
             self.assertEqual(proc.returncode, 1)
             self.assertEqual(report.read_bytes(), original)
 
+    def _mat_from_xz(self, x_vec, z_vec):
+        return [
+            [x_vec[0], 0.0, z_vec[0], 0.0],
+            [x_vec[1], 1.0, z_vec[1], 0.0],
+            [x_vec[2], 0.0, z_vec[2], 0.0],
+            [0.0, 0.0, 0.0, 1.0],
+        ]
+
+    def test_bone_axes_audit_passes_clean_symmetric_rig(self):
+        import math
+        rest_bones = {
+            'Hips': {'matrix_local': self._mat_from_xz((1.0, 0.0, 0.0), (0.0, 0.0, 1.0))},
+            'Spine': {'matrix_local': self._mat_from_xz((1.0, 0.0, 0.0), (0.0, 0.0, 1.0))},
+            'Head': {'matrix_local': self._mat_from_xz((1.0, 0.0, 0.0), (0.0, 0.0, 1.0))},
+            'Arm.L': {'matrix_local': self._mat_from_xz((0.0, 0.2, 0.98), (0.0, -0.98, 0.2))},
+            'Arm.R': {'matrix_local': self._mat_from_xz((0.0, 0.2, 0.98), (0.0, -0.98, 0.2))},
+        }
+        hmap = {'hips': 'Hips', 'spine': 'Spine', 'head': 'Head', 'leftUpperArm': 'Arm.L', 'rightUpperArm': 'Arm.R'}
+        rep_x = TOOLS.audit_bone_axes(rest_bones, hmap, symmetry_axis='X')
+        self.assertEqual(rep_x['findings'], [])
+
+        ang = math.radians(5.0)
+        rest_y = {
+            'Hips': {'matrix_local': self._mat_from_xz((1.0, 0.0, 0.0), (0.0, -1.0, 0.0))},
+            'Head': {'matrix_local': self._mat_from_xz((1.0, 0.0, 0.0), (0.0, -1.0, 0.0))},
+            'Shoulder.L': {'matrix_local': self._mat_from_xz((math.cos(ang), 0.0, math.sin(ang)), (0.0, 0.2, 0.98))},
+            'Shoulder.R': {'matrix_local': self._mat_from_xz((math.cos(ang), 0.0, math.sin(ang)), (0.0, 0.18, -0.98))},
+        }
+        hmap_y = {'hips': 'Hips', 'head': 'Head', 'leftShoulder': 'Shoulder.L', 'rightShoulder': 'Shoulder.R'}
+        rep_y = TOOLS.audit_bone_axes(rest_y, hmap_y, symmetry_axis='Y')
+        self.assertEqual(rep_y['findings'], [])
+
+    def test_bone_axes_audit_flags_center_skew_and_lr_asymmetry(self):
+        rest_bones = {
+            'UpperChest': {'matrix_local': self._mat_from_xz((0.93, 0.26, 0.25), (0.25, -0.97, 0.07))},
+            'Head': {'matrix_local': self._mat_from_xz((0.82, -0.45, -0.36), (-0.36, -0.89, 0.27))},
+            'LowerArm.L': {'matrix_local': self._mat_from_xz((1.0, -0.02, 0.0), (0.0, 0.06, 1.0))},
+            'LowerArm.R': {'matrix_local': self._mat_from_xz((0.79, -0.02, 0.61), (0.61, 0.06, -0.79))},
+        }
+        hmap = {
+            'upperChest': 'UpperChest',
+            'head': 'Head',
+            'leftLowerArm': 'LowerArm.L',
+            'rightLowerArm': 'LowerArm.R',
+        }
+        rep = TOOLS.audit_bone_axes(rest_bones, hmap, symmetry_axis='Y')
+        codes = {f['code'] for f in rep['findings']}
+        self.assertEqual(codes, {'center_bone_roll_skew', 'lr_bone_roll_asymmetry'})
+        self.assertGreater(rep['center_bones']['head']['skew_deg'], 25.0)
+        self.assertGreater(rep['lr_pairs']['leftLowerArm/rightLowerArm']['asymmetry_deg'], 35.0)
+
+    def test_bone_axes_audit_rejects_invalid_symmetry_axis(self):
+        with self.assertRaises(ValueError):
+            TOOLS.audit_bone_axes({}, {}, symmetry_axis='Z')
+
 
 if __name__ == '__main__':
     unittest.main()

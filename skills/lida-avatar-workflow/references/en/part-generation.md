@@ -128,6 +128,26 @@ Decide placement in this order.
 - **Do not keep deforming to fit.** When a few deformations have broken an accessory's shape, switch to building the same shape by hand along measurements. Build it in one color; color can be added with [retexturing](tripo-retexture.md).
 - **Keep a list of parts added only to hide something**, and remove them in the version that fixes the cause.
 
+### Modeling specific garments and conforming them to the skin (the Elyse example)
+
+![Original schematic comparing skin-surface cutout, axis-and-raycast band/cylinder construction, and BVH outward push plus grid-raycast surface conforming](../../assets/cloth-skin-modeling.png)
+
+When deforming a generated garment stops converging or a part needs a clean fit against the body, choose from the three methods below on a reversible duplicate, and always sync shape keys/weights and re-inspect from all angles.
+
+1. **Cut a tight garment directly from the skin mesh (halter tops, inner wear, arm covers, etc.)**: Duplicate the body skin mesh, cut cleanly along planar boundaries (slanted sides, top, bottom), and keep only the target island/front-facing faces. Offset vertices outward along their normals by a small clearance (about 1 mm in the example), assign a dedicated material, and trim any upper edge hidden under a collar so it cannot dig into the neck base.
+2. **Construct collars, chokers, cuffs, or bands via axis and 360° raycasting**: Sample the neck/limb center axis `CX(z)` across heights, cast radial rays in 360° against the body/collars to measure the outer radius `R(z, θ)` and downward rays for the bottom height `ZB(θ)`, and smooth both profiles. Build a clean loop-UV ring mesh with clearance offset, rolled inner lip thickness, and bottom flare, transfer existing skin weights from nearest faces, and remove underlying body/garment faces strictly enclosed inside the band so motion never pokes them through.
+3. **Conform cloth and ornaments with protected BVH outward push and grid-raycast conforming**: For cloth sinking into the skin, evaluate signed distance `s` against the skin BVH, displace vertices where `s < gap` outward along the surface normal, run neighbor smoothing while clamping so each vertex never drops below its required `need[i]`, and apply the identical delta to `Basis` and all shape keys. For inner parts inside sleeves (such as arm guards), pull protruding vertices radially inward toward the limb axis with clearance. For flat accessories (brooches, chest gems), sample a front grid raycast depth map of the underlying garment, fill/smooth gaps, and bend vertices via bilinear interpolation to maintain a uniform clearance gap.
+
+#### With the tool: `lida_cloth_fit.py`
+
+Clearance inspection, protected BVH outward push, and grid-raycast surface conforming in method 3 can be run with the non-destructive CLI tool `skills/lida-avatar-workflow/scripts/lida_cloth_fit.py`. It never modifies or saves over the input `.blend`, writing only a new `--out` file and JSON `--report` (exit codes: `0` = clear, `2` = penetration/warning/usage error, `1` = input/runtime error).
+
+```bash
+blender --background --factory-startup --disable-autoexec --python lida_cloth_fit.py -- inspect --input MODEL.blend --target GARMENT --under BODY --report NEW.json --gap-mm 1.2
+blender --background --factory-startup --disable-autoexec --python lida_cloth_fit.py -- push-out --input MODEL.blend --out NEW.blend --target GARMENT --under BODY --report NEW.json --gap-mm 1.2
+blender --background --factory-startup --disable-autoexec --python lida_cloth_fit.py -- conform --input MODEL.blend --out NEW.blend --target ACCESSORY --under CLOTH --report NEW.json --gap-mm 0.8 --front 0,-1,0
+```
+
 ## 7. Check before handing over
 
 - Tabulate not only penetration but also **floating** (distance to the partner) for each part. Zero penetration does not mean the part is attached.

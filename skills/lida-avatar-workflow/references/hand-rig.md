@@ -223,6 +223,7 @@ blender --background --factory-startup --disable-autoexec --python-exit-code 1 -
 - `poses`：姿勢ごとの `crossings`（組ごとの交わる線の長さ・箇所の数・いちばん長かった段階 `at`・種類 `kind`）、`stretched_edges_max`、`thumb_to_index_mm` または `thumb_to_index_tip_mm`、`thumb`（解いた親指の角度・目標・届かなかった距離 `gap_mm`・突き抜け `crossing_mm`）。
 - `kind` は `fingers`（指どうし）、`fold`（指の中の折れ）、`palm`（指先が手のひらに入る。警告にしない）。
 - `blender_vs_numpy_fist_mm`：握る姿勢での Blender の変形との差。0.5mm を超えると警告。ほかのモディファイア・シェイプキー・体積保持があると数値の読み方に注意。
+- `bend_direction`：手首・親指・4指の全ボーンについて、ローカル `+X` 正回転が `--z-toward` 既定（`palm`＝手のひら側、`back`＝甲側）へ曲がるかを 1 本ずつ自動監査した記録（`checked`・`reversed_count`・`mixed`・`bones`）。1 本でも逆反りや向き混在があればボーン名つきで `warnings` に出力し、終了コード `2` で止める。
 - `weights_in_hand.vertices_without_hand_weights`：手の範囲で骨のウェイトがない頂点の数。
 - `followers.<名前>`：この手にあるかたまりの数、2 本以上の骨にまたがるかたまりの数、姿勢ごとの `drift_mm`（真下の肌に対して動いた量）。1mm を超えると警告。
 
@@ -270,6 +271,7 @@ blender --background --factory-startup --disable-autoexec --python-exit-code 1 -
 | `--poses`（check） | 7 姿勢 | 調べる姿勢を選ぶ |
 | `--keep-weights`（place） | なし | 骨の位置とロールだけを直し、ウェイトは変えない |
 | `--thumb-roll`（place） | auto | 親指の曲がる向き。数値は、手のひら側と小指側の真ん中（45°）から小指側へ足す角度 |
+| `--z-toward`（place・check・run） | palm | ローカル `+Z` の向き（`palm`＝手のひら側で `+X` 正回転が屈曲、`back`＝甲側）。`check` と `run` では全ボーンが指定側へ曲がるか監査する |
 | `--rigid-followers`（place） | なし | 爪などの固い部品のメッシュ。かたまりごとに真下の骨 1 本へ付け直す |
 | `--followers`（check） | なし | 爪などのメッシュ。画像に描き、肌に対するずれを測る |
 | `--follower-drift-mm` | 1 | ずれがこれを超えると警告 |

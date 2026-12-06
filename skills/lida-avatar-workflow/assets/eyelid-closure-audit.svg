@@ -1,0 +1,191 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1602" viewBox="0 0 1500 1602">
+<defs>
+  <marker id="ar182d45" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#182d45"/></marker>
+  <marker id="ar82909f" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#82909f"/></marker>
+  <marker id="arc44957" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#c44957"/></marker>
+  <marker id="ar247bb8" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#247bb8"/></marker>
+  <marker id="ar258c71" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#258c71"/></marker>
+  <marker id="arbd8532" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#bd8532"/></marker>
+</defs>
+
+<!-- Main Background -->
+<rect width="1500" height="1480" fill="#f3f6fa"/>
+<text x="38" y="62" font-family="Meiryo, sans-serif" font-size="34" font-weight="700" fill="#182d45">目の閉じ方・二重・口縁と歯の5本柱監査</text>
+<text x="38" y="105" font-family="Meiryo, sans-serif" font-size="21" font-weight="400" fill="#82909f">自作模式図：無歪み眼球＋外眼角密着・閉口3D影溝・口縁細分割と歯・5本柱監査</text>
+
+<!-- Left Card: Before -->
+<rect x="40" y="130" width="690" height="790" rx="12" fill="#ffffff" stroke="#d9e3ed" stroke-width="2"/>
+<text x="64" y="175" font-family="Meiryo, sans-serif" font-size="27" font-weight="700" fill="#c44957">直す前（よくある崩れ）</text>
+
+<!-- Section A Left: Eye closure failure -->
+<rect x="64" y="195" width="642" height="335" rx="8" fill="#fcfdfe" stroke="#e4ebf2" stroke-width="1.5"/>
+<text x="82" y="226" font-family="Meiryo, sans-serif" font-size="20" font-weight="700" fill="#182d45">① 目尻の跳ね上がり・二重残存・眼窩の滲み</text>
+
+<!-- Basis reference horizontal dash -->
+<line x1="120" y1="362" x2="430" y2="354" stroke="#82909f" stroke-width="2" stroke-dasharray="6 6"/>
+<text x="115" y="346" font-family="Meiryo, sans-serif" font-size="15" fill="#82909f">Basis 傾き基準</text>
+
+<!-- Baked smudge cloud + leftover crease -->
+<ellipse cx="265" cy="318" rx="108" ry="26" fill="#d9c6c2" opacity="0.55"/>
+<path d="M 162 292 Q 260 274 365 298" fill="none" stroke="#c44957" stroke-width="3" stroke-dasharray="7 5"/>
+<text x="200" y="266" font-family="Meiryo, sans-serif" font-size="16" font-weight="700" fill="#c44957">二重残存＋焼き付き滲み</text>
+<line x1="265" y1="272" x2="265" y2="305" stroke="#c44957" stroke-width="2" marker-end="url(#arc44957)"/>
+
+<!-- Slanted eye closure (outer corner stalls upward!) & leftover socket spot -->
+<path d="M 138 378 L 158 362 Q 260 368 395 316" fill="none" stroke="#c44957" stroke-width="5.5" stroke-linecap="round"/>
+<!-- Yellow/white sclera peek from inner/lower socket -->
+<path d="M 155 370 Q 175 395 202 378 Z" fill="#f3c552" stroke="#c44957" stroke-width="2"/>
+<circle cx="152" cy="364" r="7" fill="none" stroke="#c44957" stroke-width="2.5"/>
+
+<!-- Callouts Left Eye -->
+<text x="415" y="294" font-family="Meiryo, sans-serif" font-size="17" font-weight="700" fill="#c44957">X軸回転で目尻が</text>
+<text x="415" y="316" font-family="Meiryo, sans-serif" font-size="17" font-weight="700" fill="#c44957">外向きへ跳ね上がる</text>
+<line x1="410" y1="312" x2="386" y2="320" stroke="#c44957" stroke-width="2" marker-end="url(#arc44957)"/>
+
+<text x="90" y="424" font-family="Meiryo, sans-serif" font-size="16" font-weight="700" fill="#c44957">目頭カギ折れ</text>
+<line x1="138" y1="404" x2="152" y2="376" stroke="#c44957" stroke-width="2" marker-end="url(#arc44957)"/>
+
+<text x="235" y="424" font-family="Meiryo, sans-serif" font-size="16" font-weight="700" fill="#bd8532">顔メッシュ側へ残った白目・虹彩汚れ</text>
+<line x1="242" y1="410" x2="190" y2="385" stroke="#bd8532" stroke-width="2" marker-end="url(#arbd8532)"/>
+
+<text x="86" y="468" font-family="Meiryo, sans-serif" font-size="16" fill="#4f6478">・X軸単純回転：後ろ (+Y) へ回り込む目尻の距離が短く降下不足</text>
+<text x="86" y="494" font-family="Meiryo, sans-serif" font-size="16" fill="#4f6478">・皮膚rim基準をまつ毛と共有すると目頭先端が上へ跳ねてノッチ化</text>
+
+<!-- Section B Left: Angular mouth + no teeth -->
+<rect x="64" y="548" width="642" height="352" rx="8" fill="#fcfdfe" stroke="#e4ebf2" stroke-width="1.5"/>
+<text x="82" y="580" font-family="Meiryo, sans-serif" font-size="20" font-weight="700" fill="#182d45">② 粗い口縁の角張り・歯なし・シーム線</text>
+
+<!-- Angular polygon mouth -->
+<polygon points="150,695 215,642 325,642 390,695 335,768 205,768" fill="#6b232a" stroke="#c44957" stroke-width="4.5" stroke-linejoin="miter"/>
+<!-- Tongue with blue center seam -->
+<path d="M 218 756 Q 270 715 322 756 Z" fill="#d96b75"/>
+<line x1="270" y1="644" x2="270" y2="758" stroke="#4f8cc9" stroke-width="2.5" stroke-dasharray="5 3"/>
+
+<text x="420" y="655" font-family="Meiryo, sans-serif" font-size="17" font-weight="700" fill="#c44957">エッジが粗く角張る</text>
+<line x1="414" y1="650" x2="352" y2="650" stroke="#c44957" stroke-width="2" marker-end="url(#arc44957)"/>
+
+<text x="420" y="704" font-family="Meiryo, sans-serif" font-size="17" font-weight="700" fill="#c44957">歯メッシュがない</text>
+<line x1="414" y1="698" x2="295" y2="668" stroke="#c44957" stroke-width="2" marker-end="url(#arc44957)"/>
+
+<text x="420" y="752" font-family="Meiryo, sans-serif" font-size="16" font-weight="700" fill="#247bb8">口腔・舌中央の青筋残り</text>
+<line x1="414" y1="746" x2="278" y2="722" stroke="#247bb8" stroke-width="2" marker-end="url(#ar247bb8)"/>
+
+<text x="86" y="832" font-family="Meiryo, sans-serif" font-size="16" fill="#4f6478">・粗ポリゴンを二値変位すると直線辺が折れて台形・多角形になる</text>
+<text x="86" y="858" font-family="Meiryo, sans-serif" font-size="16" fill="#4f6478">・口腔袋＋舌だけで上下歯が無いと、開口時に平板で中が空洞に見える</text>
+
+<!-- Right Card: After -->
+<rect x="770" y="130" width="690" height="790" rx="12" fill="#ffffff" stroke="#d9e3ed" stroke-width="2"/>
+<text x="794" y="175" font-family="Meiryo, sans-serif" font-size="27" font-weight="700" fill="#258c71">直した後（形状適応＋クリーン）</text>
+
+<!-- Section A Right: Clean adaptive eye closure -->
+<rect x="794" y="195" width="642" height="335" rx="8" fill="#fcfdfe" stroke="#e4ebf2" stroke-width="1.5"/>
+<text x="812" y="226" font-family="Meiryo, sans-serif" font-size="20" font-weight="700" fill="#182d45">① 無歪み眼球・外眼角密着＋閉鎖写像・皮膚浄化</text>
+
+<!-- Clean hidden double crease behind lid -->
+<path d="M 885 332 Q 990 356 1110 326" fill="none" stroke="#82909f" stroke-width="2.5" stroke-dasharray="5 5"/>
+<text x="890" y="272" font-family="Meiryo, sans-serif" font-size="16" font-weight="700" fill="#258c71">3D二重ラインは皮膚裏 (+Y) へ格納</text>
+<line x1="990" y1="280" x2="990" y2="324" stroke="#258c71" stroke-width="2" marker-end="url(#ar258c71)"/>
+
+<!-- Smooth horizontal-matched eyelid closure curve -->
+<path d="M 868 358 Q 990 382 1130 352" fill="none" stroke="#258c71" stroke-width="6.5" stroke-linecap="round"/>
+<line x1="860" y1="358" x2="1142" y2="352" stroke="#247bb8" stroke-width="1.8" stroke-dasharray="6 5"/>
+<circle cx="868" cy="358" r="5.5" fill="#247bb8"/>
+<circle cx="990" cy="370" r="5.5" fill="#247bb8"/>
+<circle cx="1130" cy="352" r="5.5" fill="#247bb8"/>
+
+<text x="1152" y="330" font-family="Meiryo, sans-serif" font-size="17" font-weight="700" fill="#258c71">目頭・目尻傾きを</text>
+<text x="1152" y="352" font-family="Meiryo, sans-serif" font-size="17" font-weight="700" fill="#258c71">Basis に一致させ密閉</text>
+
+<text x="875" y="424" font-family="Meiryo, sans-serif" font-size="16" font-weight="700" fill="#247bb8">u=0 (目頭)〜u=1 (目尻) で実開口縁 + 球面シェル下限保証</text>
+<text x="816" y="468" font-family="Meiryo, sans-serif" font-size="15.5" fill="#4f6478">・眼球は真球無歪みを保ち外眼角の顔皮膚を密着、睫毛は全幅平滑で笑顔歪み 0</text>
+<text x="816" y="494" font-family="Meiryo, sans-serif" font-size="15.5" fill="#4f6478">・3D二重を奥 (+Y) へ格納し、眼窩内の白目・黄色残滓を周囲クリーン肌色で除去</text>
+
+<!-- Section B Right: Smooth mouth + upper/lower teeth -->
+<rect x="794" y="548" width="642" height="352" rx="8" fill="#fcfdfe" stroke="#e4ebf2" stroke-width="1.5"/>
+<text x="812" y="580" font-family="Meiryo, sans-serif" font-size="20" font-weight="700" fill="#182d45">② 口縁細分割＋閉口3D影・滲み除去＋歯アーチ</text>
+
+<!-- Rounded smooth open mouth -->
+<path d="M 885 686 Q 995 628 1105 686 Q 1068 784 995 784 Q 922 784 885 686 Z" fill="#6b232a" stroke="#258c71" stroke-width="4.5"/>
+<!-- Upper & Lower curved teeth inside -->
+<path d="M 918 670 Q 995 648 1072 670 L 1066 688 Q 995 682 924 688 Z" fill="#f2eeec" stroke="#d0c8c4" stroke-width="1.5"/>
+<path d="M 946 765 Q 995 776 1044 765 L 1038 754 Q 995 758 952 754 Z" fill="#ece8e6" stroke="#d0c8c4" stroke-width="1"/>
+<!-- Clean pink tongue -->
+<path d="M 938 754 Q 995 712 1052 754 Q 995 772 938 754 Z" fill="#de6f7a"/>
+
+<text x="1132" y="654" font-family="Meiryo, sans-serif" font-size="16.5" font-weight="700" fill="#258c71">2段細分割＋釣り鐘口角</text>
+<line x1="1126" y1="650" x2="1080" y2="660" stroke="#258c71" stroke-width="2" marker-end="url(#ar258c71)"/>
+
+<text x="1132" y="704" font-family="Meiryo, sans-serif" font-size="16.5" font-weight="700" fill="#247bb8">緩楕円テーパー歯＋顎格納</text>
+<line x1="1126" y1="698" x2="1062" y2="682" stroke="#247bb8" stroke-width="2" marker-end="url(#ar247bb8)"/>
+
+<text x="1132" y="752" font-family="Meiryo, sans-serif" font-size="16" font-weight="700" fill="#258c71">外唇隔離＋シーム青筋ゼロ</text>
+<line x1="1126" y1="746" x2="1044" y2="736" stroke="#258c71" stroke-width="2" marker-end="url(#ar258c71)"/>
+
+<text x="816" y="832" font-family="Meiryo, sans-serif" font-size="15.5" fill="#4f6478">・閉口時は唇合わせ目3D影溝＋上唇被さりで陰影ラインを出し描き込み滲み 0</text>
+<text x="816" y="858" font-family="Meiryo, sans-serif" font-size="15.5" fill="#4f6478">・下歯は顎くぼみ裏へ安全配置、AVERAGE連動で「あ・い・え・笑」のみ上歯露出</text>
+
+<!-- Bottom Card: 5-Pillar Audit Framework -->
+<rect x="40" y="942" width="1420" height="482" rx="12" fill="#ffffff" stroke="#d9e3ed" stroke-width="2"/>
+<text x="64" y="988" font-family="Meiryo, sans-serif" font-size="25" font-weight="700" fill="#182d45">キャラごとの目の形状差を吸収する「表情の5本柱監査」</text>
+<text x="64" y="1020" font-family="Meiryo, sans-serif" font-size="18" fill="#82909f">固定座標や固定角度で判定せず、各キャラクター自身の Basis 開口・目頭/目尻高さ・下まぶた形状から相対検査する</text>
+
+<!-- 5 Pillar boxes -->
+<rect x="64" y="1044" width="262" height="270" rx="8" fill="#f7fafd" stroke="#cddbeb" stroke-width="1.8"/>
+<text x="80" y="1078" font-family="Meiryo, sans-serif" font-size="17.5" font-weight="700" fill="#247bb8">柱1: 閉眼・無歪み密着</text>
+<text x="80" y="1112" font-family="Meiryo, sans-serif" font-size="14.5" fill="#182d45">・ΔZ_basis と ΔZ_blink の差</text>
+<text x="80" y="1136" font-family="Meiryo, sans-serif" font-size="14.5" fill="#182d45">  で外角跳ね上がりを即検知</text>
+<text x="80" y="1166" font-family="Meiryo, sans-serif" font-size="14.5" fill="#182d45">・blinkLeft + blinkRight = blink</text>
+<text x="80" y="1190" font-family="Meiryo, sans-serif" font-size="14.5" fill="#182d45">  （共有頂点=0・法線 &gt; 0）</text>
+<text x="80" y="1220" font-family="Meiryo, sans-serif" font-size="14.5" fill="#182d45">・無歪み眼球＋外眼角皮膚密着</text>
+<text x="80" y="1244" font-family="Meiryo, sans-serif" font-size="14.5" fill="#182d45">・全幅平滑睫毛で笑顔歪みなし</text>
+
+<rect x="342" y="1044" width="262" height="270" rx="8" fill="#f7fafd" stroke="#cddbeb" stroke-width="1.8"/>
+<text x="358" y="1078" font-family="Meiryo, sans-serif" font-size="18" font-weight="700" fill="#258c71">柱2: 二重・皮膚浄化</text>
+<text x="358" y="1112" font-family="Meiryo, sans-serif" font-size="15.5" fill="#182d45">・閉眼時 3D 二重が皮膚より奥</text>
+<text x="358" y="1136" font-family="Meiryo, sans-serif" font-size="15.5" fill="#182d45">  (+Y 退避) へ格納済みか検査</text>
+<text x="358" y="1166" font-family="Meiryo, sans-serif" font-size="15.5" fill="#182d45">・顔メッシュ眼窩周囲の白目・</text>
+<text x="358" y="1190" font-family="Meiryo, sans-serif" font-size="15.5" fill="#182d45">  黄色虹彩残滓面数 = 0 を検証</text>
+<text x="358" y="1220" font-family="Meiryo, sans-serif" font-size="15.5" fill="#182d45">・上まぶた皮膚の輝度差を</text>
+<text x="358" y="1244" font-family="Meiryo, sans-serif" font-size="15.5" fill="#182d45">  近傍頬肌と比較（滲み 0）</text>
+
+<rect x="620" y="1044" width="262" height="270" rx="8" fill="#f7fafd" stroke="#cddbeb" stroke-width="1.8"/>
+<text x="636" y="1078" font-family="Meiryo, sans-serif" font-size="17.5" font-weight="700" fill="#8954a5">柱3: 口縁・閉口影・歯</text>
+<text x="636" y="1112" font-family="Meiryo, sans-serif" font-size="14.5" fill="#182d45">・口縁p90・口角釣り鐘・非多様0</text>
+<text x="636" y="1142" font-family="Meiryo, sans-serif" font-size="14.5" fill="#182d45">・外唇滲み0・口腔青0・閉口影</text>
+<text x="636" y="1166" font-family="Meiryo, sans-serif" font-size="14.5" fill="#182d45">  コントラスト(seam)を監査</text>
+<text x="636" y="1196" font-family="Meiryo, sans-serif" font-size="14.5" fill="#182d45">・緩楕円テーパー歯＋顎奥配置</text>
+<text x="636" y="1220" font-family="Meiryo, sans-serif" font-size="14.5" fill="#182d45">  ＋Basis/各母音の貫通 = 0 本</text>
+<text x="636" y="1250" font-family="Meiryo, sans-serif" font-size="14.5" fill="#182d45">・AVERAGE連動＋横顔上唇リード</text>
+
+<rect x="898" y="1044" width="262" height="270" rx="8" fill="#f7fafd" stroke="#cddbeb" stroke-width="1.8"/>
+<text x="914" y="1078" font-family="Meiryo, sans-serif" font-size="18" font-weight="700" fill="#bd8532">柱4: 途中値・リーク 0</text>
+<text x="914" y="1112" font-family="Meiryo, sans-serif" font-size="15.5" fill="#182d45">・0 / 25 / 50 / 75 / 100% 及び</text>
+<text x="914" y="1136" font-family="Meiryo, sans-serif" font-size="15.5" fill="#182d45">  happy での眼球クリアランス &gt; 0</text>
+<text x="914" y="1166" font-family="Meiryo, sans-serif" font-size="15.5" fill="#182d45">・閉眼時の識別色レンダー</text>
+<text x="914" y="1190" font-family="Meiryo, sans-serif" font-size="15.5" fill="#182d45">  (Strength=1.0 発光) 漏れ 0px</text>
+<text x="914" y="1220" font-family="Meiryo, sans-serif" font-size="15.5" fill="#182d45">・実シーンレイキャスト全面検査</text>
+<text x="914" y="1244" font-family="Meiryo, sans-serif" font-size="15.5" fill="#182d45">  (scene.ray_cast) で漏れ 0 本</text>
+
+<rect x="1176" y="1044" width="260" height="270" rx="8" fill="#f7fafd" stroke="#cddbeb" stroke-width="1.8"/>
+<text x="1192" y="1078" font-family="Meiryo, sans-serif" font-size="17.5" font-weight="700" fill="#182d45">柱5: 多視点＋クレイ</text>
+<text x="1192" y="1112" font-family="Meiryo, sans-serif" font-size="14.5" fill="#182d45">・全体引きだけで検収しない</text>
+<text x="1192" y="1142" font-family="Meiryo, sans-serif" font-size="14.5" fill="#182d45">・目元/口元の前後・斜め・横</text>
+<text x="1192" y="1166" font-family="Meiryo, sans-serif" font-size="14.5" fill="#182d45">  ・煽りアップを必ず撮影する</text>
+<text x="1192" y="1196" font-family="Meiryo, sans-serif" font-size="14.5" fill="#182d45">・通常＋基本色＋クレイで折れ</text>
+<text x="1192" y="1220" font-family="Meiryo, sans-serif" font-size="14.5" fill="#182d45">  ・滲み・閉口影・歯貫通を確認</text>
+<text x="1192" y="1250" font-family="Meiryo, sans-serif" font-size="14.5" fill="#182d45">・出力後も読戻し・実機で照合</text>
+
+<text x="64" y="1364" font-family="Meiryo, sans-serif" font-size="18" font-weight="700" fill="#247bb8">注意：色つき通常レンダーだけでは「眼窩皮膚側の焼き付き残滓」と「眼球パーツ自体の透過漏れ」を見誤りやすい。</text>
+<text x="64" y="1394" font-family="Meiryo, sans-serif" font-size="17" fill="#4f6478">必ず「識別色／レイキャスト監査（眼球オブジェクトの漏れ確認）」と「眼窩UV残滓・クレイ確認」をセットで実行する。</text>
+
+<!-- Legend -->
+<text x="42" y="1458" font-family="Meiryo, sans-serif" font-size="21" font-weight="400" fill="#82909f">赤 = 崩れ・直す所  ／  緑 = 適応閉眼・平滑・クリーン化  ／  青 = 基準計測軸 (u, Basis 傾き) ・歯構成  ／  黄 = 眼窩残滓汚れ</text>
+
+<!-- Provenance band -->
+<g id="lida-provenance" aria-label="© 2026 Lida · 3DCharaMakeSkills-Lida; github.com/Lida-V/3DCharaMakeSkills-Lida">
+  <rect x="0" y="1480" width="1500" height="122" fill="#eef3f8"/>
+  <path d="M 32 1488 H 1468" fill="none" stroke="#b7c7d7" stroke-width="1"/>
+  <text x="32" y="1529" font-family="Meiryo, sans-serif" font-size="31" font-weight="700" fill="#223e57">© 2026 Lida · 3DCharaMakeSkills-Lida</text>
+  <text x="32" y="1568" font-family="Meiryo, sans-serif" font-size="31" fill="#355770">github.com/Lida-V/3DCharaMakeSkills-Lida</text>
+</g>
+</svg>

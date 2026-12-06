@@ -12,9 +12,9 @@ An AI-agent skill for creating 3D characters from reference illustrations (Japan
 | --- | --- | --- |
 | Skill | 1 | `lida-avatar-workflow`. Start from [SKILL.en.md](skills/lida-avatar-workflow/SKILL.en.md) and read only the chapters the current stage needs |
 | Stage chapters | 45 | See the table below. Every chapter is in Japanese and English |
-| Diagrams | 38 pairs | Original schematics (PNG and SVG). [Diagram index](skills/lida-avatar-workflow/references/en/diagram-index.md) |
+| Diagrams | 42 pairs | Original schematics (PNG and SVG). [Diagram index](skills/lida-avatar-workflow/references/en/diagram-index.md) |
 | Tools | 17 | Scripts for measuring, checking, and fitting, run in background Blender |
-| Reference model | 1 | A finished VRM 1.0, bundled in the official ZIP under its own terms |
+| Reference models | 2 | A finished VRM 1.0 and a Blend with facial rig (Elyse), bundled in the official ZIP under their own terms |
 
 ### Chapters by stage
 
@@ -119,13 +119,15 @@ The model is a production-reference component of the Skills. Inspect relationshi
 
 **Redistribution of the model and sale of modified versions are prohibited. Users must not redistribute the complete ZIP containing the model.** The [model-specific terms](model-reference/china-wafuku/MODEL-TERMS.en.md) apply. Individual documentation, diagram, and code licenses are unchanged; those materials can still be redistributed under their applicable licenses after excluding the model. Selling a different, independently created model after studying the reference is not prohibited. Exported VRM triangles are not original editing topology; Unity/UE appearance and motion are not guaranteed.
 
+**Elyse (Blend with facial rig)**: the finished model behind "the Elyse example" in the documentation is bundled in the complete ZIP from 1.15.0 as an editable Blend, so its control bones, drivers, and shape keys can be read. Its [model-specific terms](model-reference/elyse/MODEL-TERMS.en.md) are the same as for China Wafuku. The model alone is also available from the [standalone official release](https://github.com/Lida-V/3DCharaMakeSkills-Lida/releases/tag/model-reference-elyse-r1).
+
 ## Production assumptions
 
 **The image-to-model workflow assumes a 3D generation service such as Tripo. Commercial use is permitted.** Prepare reference illustrations, generate a base model and any needed part or expression references, then refine them in Blender or another suitable modeling application.
 
 For a new animated humanoid, first check the neutral form and joint topology, then use **an FBX within 150 MB → Tripo auto-rig with the VRM 1.0 skeleton → preservation checks → rig and weight adjustment**. A skeleton convention is one step toward a finished VRM; expressions, materials, look direction, secondary motion, metadata, and target behavior still need their own checks. Reuse a good existing rig where appropriate.
 
-Applications, generation services, API credentials, input illustrations, and source editing models are not bundled. The completed r35 reference model is included in the official ready-to-use ZIP. Another generation service can be used when its inputs and outputs meet the project requirements. Repairing an existing model does not require regenerating it.
+Applications, generation services, API credentials, input illustrations, and source editing models are not bundled. The completed reference models (the r35 VRM and the Elyse Blend) are included in the official ready-to-use ZIP. Another generation service can be used when its inputs and outputs meet the project requirements. Repairing an existing model does not require regenerating it.
 
 ## Use the CLI and visual review together
 
@@ -168,7 +170,7 @@ LidaAuroraToon was checked in Blender 5.3 / EEVEE. It does not support Cycles, V
 
 ## Distribution and maintenance
 
-The official ready-to-use Skills ZIP contains documentation, diagrams, previews, the skill, helper code, and the r35 production-reference model with its own terms. It excludes source editing files, other models, credentials, reference dance FBX files, renamed copies, and converted reference motions. Use test motion for which you have the necessary rights.
+The official ready-to-use Skills ZIP contains documentation, diagrams, previews, the skill, helper code, and the production-reference models (the r35 VRM and the Elyse Blend) with their own terms. It excludes source editing files, other models, credentials, reference dance FBX files, renamed copies, and converted reference motions. Use test motion for which you have the necessary rights.
 
 Reading users need not run the validation tools. Maintainers can follow [updating](UPDATING.en.md), [contributing](CONTRIBUTING.en.md), and the [change history (Japanese)](CHANGELOG.md):
 

@@ -19,7 +19,8 @@ import zipfile
 PACKAGE_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PACKAGE_ROOT / "scripts"))
 from validate import (validate, EXCLUDED_NAMES, SKILL_DIR, ATTRIBUTION_HELPER,
-                      REFERENCE_PATH, REFERENCE_TERMS, REFERENCE_ARCHIVE_URL, REFERENCE_MEMBER)
+                      REFERENCE_PATH, REFERENCE_TERMS, REFERENCE_ARCHIVE_URL, REFERENCE_MEMBER,
+                      ELYSE_PATH, ELYSE_TERMS, ELYSE_ARCHIVE_URL, ELYSE_MEMBER)
 from build_package import build, audit_archive, fetch_reference_model
 
 DEFAULT_TEST_TEMP = Path(tempfile.gettempdir()) / "lida-distribution-tests"
@@ -112,6 +113,7 @@ class PublicationChecks(unittest.TestCase):
                            archive_url=REFERENCE_ARCHIVE_URL, archive_sha256="0"*64, archive_bytes=1,
                            archive_member=REFERENCE_MEMBER, terms=REFERENCE_TERMS)
         manifest["bundled_reference_model"] = declaration
+        self.reference_declaration = declaration
         path.write_text(json.dumps(manifest),encoding="utf-8")
         if present:
             (self.root/REFERENCE_PATH).write_bytes(data)
@@ -261,6 +263,57 @@ class PublicationChecks(unittest.TestCase):
                 with self.assertRaises(RuntimeError):
                     fetch_reference_model(self.root)
             self.assertFalse((self.root/REFERENCE_PATH).exists())
+
+    def blend_reference(self, data=b"\x28\xb5\x2f\xfd" + b"blend" * 8, present=True):
+        self.reference()
+        for name in ELYSE_TERMS:
+            target = self.root/name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text("# Model-only terms\nNo redistribution or modified-model sales.\n",encoding="utf-8")
+            self.files.append(name)
+        self.manifest()
+        path, manifest = self.english_pack()
+        manifest["bundled_reference_model"] = self.reference_declaration
+        declaration = dict(path=ELYSE_PATH, sha256=hashlib.sha256(data).hexdigest(), bytes=len(data),
+                           archive_url=ELYSE_ARCHIVE_URL, archive_sha256="0"*64, archive_bytes=1,
+                           archive_member=ELYSE_MEMBER, terms=ELYSE_TERMS)
+        manifest["additional_reference_models"] = [declaration]
+        path.write_text(json.dumps(manifest),encoding="utf-8")
+        if present:
+            (self.root/ELYSE_PATH).write_bytes(data)
+        return data, declaration
+
+    def test_additional_blend_reference_is_packaged_and_audited(self):
+        self.blend_reference()
+        self.assertTrue(validate(self.root)['passed'], validate(self.root))
+        result = build(self.root)
+        self.assertTrue(result['audit']['passed'])
+        with zipfile.ZipFile(self.root/'dist'/result['archive']) as pack:
+            self.assertTrue(any(name.endswith(ELYSE_PATH) for name in pack.namelist()))
+
+    def test_additional_blend_reference_must_be_a_blend_with_terms_and_fixed_path(self):
+        self.blend_reference(data=b"PK\x03\x04 renamed archive")
+        self.assertFalse(validate(self.root)['passed'])
+        self.blend_reference()
+        path, manifest = self.english_pack()
+        original = dict(manifest['additional_reference_models'][0])
+        for key, value in (('path', SKILL_DIR + '/assets/model-reference/elyse/other.blend'),
+                           ('archive_url', 'https://example.invalid/model.zip'), ('terms', [])):
+            manifest['additional_reference_models'] = [{**original, key: value}]
+            path.write_text(json.dumps(manifest),encoding='utf-8')
+            self.assertFalse(validate(self.root)['passed'])
+        manifest['additional_reference_models'] = [original, original]
+        path.write_text(json.dumps(manifest),encoding='utf-8')
+        self.assertFalse(validate(self.root)['passed'])
+        manifest['additional_reference_models'] = [original]
+        path.write_text(json.dumps(manifest),encoding='utf-8')
+        (self.root/ELYSE_TERMS[1]).unlink()
+        self.assertFalse(validate(self.root)['passed'])
+
+    def test_missing_blend_reference_blocks_complete_build_only(self):
+        self.blend_reference(present=False)
+        self.assertTrue(validate(self.root)['passed'])
+        self.assertFalse(validate(self.root, require_reference_model=True)['passed'])
 
     def test_complete_zip_rejects_missing_changed_and_additional_reference_models(self):
         self.reference()

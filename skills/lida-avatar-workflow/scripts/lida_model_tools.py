@@ -40,6 +40,17 @@ HUMANOID_PARENTS = {
 }
 HUMANOID_REQUIRED = {"hips", "spine", "head"}
 HUMANOID_NEEDS_PARENT = {"upperChest"}
+HUMANOID_CENTER_BONES = ("hips", "spine", "chest", "upperChest", "neck", "head")
+HUMANOID_LR_PAIRS = (
+    ("leftShoulder", "rightShoulder"),
+    ("leftUpperArm", "rightUpperArm"),
+    ("leftLowerArm", "rightLowerArm"),
+    ("leftHand", "rightHand"),
+    ("leftUpperLeg", "rightUpperLeg"),
+    ("leftLowerLeg", "rightLowerLeg"),
+    ("leftFoot", "rightFoot"),
+    ("leftToes", "rightToes"),
+)
 for _side in ("left", "right"):
     HUMANOID_PARENTS.update({
         _side + "UpperLeg": "hips", _side + "LowerLeg": _side + "UpperLeg",
@@ -289,8 +300,103 @@ def _validate_humanoid_map(mapping):
     return dict(names)
 
 
+def _unit3(vector):
+    length = math.sqrt(sum(component * component for component in vector))
+    if not math.isfinite(length) or length <= 1e-12:
+        return None
+    return tuple(component / length for component in vector)
+
+
+def audit_bone_axes(rest_bones, human_bones, *, symmetry_axis="X",
+                    max_center_roll_skew_deg=10.0, max_pair_roll_asymmetry_deg=10.0):
+    """Check center-chain roll skew against the sagittal plane and L/R bone-roll mirror symmetry."""
+    if symmetry_axis not in ("X", "Y"):
+        raise ValueError("symmetry_axis must be 'X' or 'Y'")
+    _finite_positive(max_center_roll_skew_deg, "max_center_roll_skew_deg", allow_zero=True)
+    _finite_positive(max_pair_roll_asymmetry_deg, "max_pair_roll_asymmetry_deg", allow_zero=True)
+    sym_idx = 0 if symmetry_axis == "X" else 1
+    center_report = {}
+    pair_report = {}
+    axis_findings = []
+
+    def axes_of(bone_name):
+        info = rest_bones.get(bone_name)
+        if not info:
+            return None
+        mat = info.get("matrix_local")
+        if not mat or len(mat) < 3:
+            return None
+        x_ax = _unit3((float(mat[0][0]), float(mat[1][0]), float(mat[2][0])))
+        z_ax = _unit3((float(mat[0][2]), float(mat[1][2]), float(mat[2][2])))
+        if x_ax is None or z_ax is None:
+            return None
+        return x_ax, z_ax
+
+    for canonical in HUMANOID_CENTER_BONES:
+        bone_name = human_bones.get(canonical)
+        if not bone_name:
+            continue
+        axes = axes_of(bone_name)
+        if axes is None:
+            continue
+        x_ax, z_ax = axes
+        in_plane = min(abs(x_ax[sym_idx]), abs(z_ax[sym_idx]))
+        skew_deg = math.degrees(math.asin(min(1.0, max(0.0, in_plane))))
+        center_report[canonical] = {"bone": bone_name, "skew_deg": round(skew_deg, 2)}
+        if skew_deg > max_center_roll_skew_deg:
+            axis_findings.append({
+                "code": "center_bone_roll_skew",
+                "human_bone": canonical,
+                "bone": bone_name,
+                "skew_deg": round(skew_deg, 2),
+                "threshold_deg": max_center_roll_skew_deg,
+            })
+
+    def mirror_vec(vec):
+        return tuple(-val if idx == sym_idx else val for idx, val in enumerate(vec))
+
+    for left_key, right_key in HUMANOID_LR_PAIRS:
+        left_name = human_bones.get(left_key)
+        right_name = human_bones.get(right_key)
+        if not left_name or not right_name:
+            continue
+        left_axes = axes_of(left_name)
+        right_axes = axes_of(right_name)
+        if left_axes is None or right_axes is None:
+            continue
+        lx_m = mirror_vec(left_axes[0])
+        lz_m = mirror_vec(left_axes[1])
+        rx, rz = right_axes
+        x_dot = min(1.0, max(0.0, abs(sum(a * b for a, b in zip(lx_m, rx)))))
+        z_dot = min(1.0, max(0.0, abs(sum(a * b for a, b in zip(lz_m, rz)))))
+        x_asym = math.degrees(math.acos(x_dot))
+        z_asym = math.degrees(math.acos(z_dot))
+        asym_deg = max(x_asym, z_asym)
+        pair_key = f"{left_key}/{right_key}"
+        pair_report[pair_key] = {"bones": [left_name, right_name], "asymmetry_deg": round(asym_deg, 2)}
+        if asym_deg > max_pair_roll_asymmetry_deg:
+            axis_findings.append({
+                "code": "lr_bone_roll_asymmetry",
+                "pair": [left_key, right_key],
+                "bones": [left_name, right_name],
+                "asymmetry_deg": round(asym_deg, 2),
+                "threshold_deg": max_pair_roll_asymmetry_deg,
+            })
+
+    return {
+        "status": "inspected",
+        "symmetry_axis": symmetry_axis,
+        "max_center_roll_skew_deg": max_center_roll_skew_deg,
+        "max_pair_roll_asymmetry_deg": max_pair_roll_asymmetry_deg,
+        "center_bones": center_report,
+        "lr_pairs": pair_report,
+        "findings": axis_findings,
+    }
+
+
 def audit_rig(armature, objects=(), human_bones=None, *, length_epsilon=1e-8,
-              weight_tolerance=1e-4, max_influences=4):
+              weight_tolerance=1e-4, max_influences=4, symmetry_axis="X",
+              max_center_roll_skew_deg=10.0, max_pair_roll_asymmetry_deg=10.0):
     """Read explicit rest/pose data and references; never modify or grade appearance.
 
     An optional versioned mapping is authored/reviewed against the actual model.
@@ -354,6 +460,7 @@ def audit_rig(armature, objects=(), human_bones=None, *, length_epsilon=1e-8,
             parent = parent.parent
         ancestor_names[name] = ancestors
     mapping_report = {"status": "not_verified", "reason": "No explicit humanoid mapping supplied"}
+    bone_axes_report = {"status": "not_verified", "reason": "No explicit humanoid mapping supplied"}
     if human_bones is not None:
         mapped = _validate_humanoid_map(human_bones)
         missing_required = sorted(HUMANOID_REQUIRED - mapped.keys())
@@ -389,6 +496,12 @@ def audit_rig(armature, objects=(), human_bones=None, *, length_epsilon=1e-8,
                           "optional_not_mapped": sorted(set(HUMANOID_PARENTS) - HUMANOID_REQUIRED - mapped.keys()),
                           "hierarchy": hierarchy,
                           "scope": "Blender rest-bone mapping only; not exported VRM/glTF validation"}
+        bone_axes_report = audit_bone_axes(
+            rest_bones, mapped, symmetry_axis=symmetry_axis,
+            max_center_roll_skew_deg=max_center_roll_skew_deg,
+            max_pair_roll_asymmetry_deg=max_pair_roll_asymmetry_deg,
+        )
+        findings.extend(bone_axes_report["findings"])
     pose = {"pose_position": armature.data.pose_position, "nonidentity_basis_bones": [],
             "active_action": bool(armature.animation_data and armature.animation_data.action),
             "constraints_per_bone": {}}
@@ -430,10 +543,13 @@ def audit_rig(armature, objects=(), human_bones=None, *, length_epsilon=1e-8,
                                  "notes": ["Groups without a bone may be intentional masks; unused bones need not have groups on every mesh."]}
     return {"schema": REPORT_SCHEMA, "command": "rig-audit", "status": "findings" if findings else "inspected",
             "rig": armature.name, "mechanical": {"finding_count": len(findings), "findings": findings},
-            "rest_bones": rest_bones, "humanoid_mapping": mapping_report, "object_transforms": transforms,
-            "current_pose": pose, "meshes": mesh_reports,
+            "rest_bones": rest_bones, "bone_axes": bone_axes_report, "humanoid_mapping": mapping_report,
+            "object_transforms": transforms, "current_pose": pose, "meshes": mesh_reports,
             "tolerances": {"bone_length_local_units": length_epsilon, "weight_sum": weight_tolerance,
-                           "requested_influence_limit": max_influences},
+                           "requested_influence_limit": max_influences,
+                           "symmetry_axis": symmetry_axis,
+                           "max_center_roll_skew_deg": max_center_roll_skew_deg,
+                           "max_pair_roll_asymmetry_deg": max_pair_roll_asymmetry_deg},
             "review": {"appearance": {"status": "not_verified", "required": "Reference-matched front/side/oblique images, proportions, silhouette and joint placement"},
                        "motion": {"status": "not_verified", "required": "Neutral/intermediate/maximum/return and combined motions; inspect collapse, stretch and penetration"},
                        "target_application": {"status": "not_verified", "required": "Export/reimport and playback in each intended application"}},
@@ -441,10 +557,15 @@ def audit_rig(armature, objects=(), human_bones=None, *, length_epsilon=1e-8,
                       "Absent optional humanoid bones are not missing-required findings; extra helper bones are allowed.",
                       "A nonidentity current pose is an observation, not proof of a bad rest pose. Nothing is reset or applied.",
                       "Finding-free inspected fields are not completion, appearance, motion or full VRM conformance approval."],
-            "unverified": ["anatomical/visual rest pose, bone roll and model-side left/right assignment",
-                           "constraint/driver/animation correctness, evaluated deformation and mesh contacts",
-                           "mapped humanoid transform scale after export, VRM metadata and target limits",
-                           "mesh deformation when no explicit meshes were supplied" if not objects else "mesh objects outside the explicit scope"]}
+            "unverified": [
+                ("anatomical/visual rest pose and model-side left/right visual sign "
+                 "(center roll skew and L/R axis symmetry checked mechanically against symmetry_axis)")
+                if human_bones is not None
+                else "anatomical/visual rest pose, bone roll and model-side left/right assignment",
+                "constraint/driver/animation correctness, evaluated deformation and mesh contacts",
+                "mapped humanoid transform scale after export, VRM metadata and target limits",
+                "mesh deformation when no explicit meshes were supplied" if not objects else "mesh objects outside the explicit scope",
+            ]}
 
 
 def snapshot_meshes(objects, armature=None, *, source_path=None):
@@ -712,6 +833,9 @@ def _parser():
     sub.add_argument("--length-epsilon", type=float, default=1e-8)
     sub.add_argument("--weight-tolerance", type=float, default=1e-4)
     sub.add_argument("--max-influences", type=int, default=4)
+    sub.add_argument("--symmetry-axis", choices=("X", "Y"), default="X")
+    sub.add_argument("--max-center-roll-skew-deg", type=float, default=10.0)
+    sub.add_argument("--max-pair-roll-asymmetry-deg", type=float, default=10.0)
     sub.add_argument("--report", required=True, type=Path)
     sub = commands.add_parser("compare")
     sub.add_argument("--left", required=True, type=Path)
@@ -781,8 +905,13 @@ def main(argv=None):
                 report = audit_meshes(objects, armature, max_influences=args.max_influences)
                 code = 0
             elif args.command == "rig-audit":
-                report = audit_rig(armature, objects, human_bones, length_epsilon=args.length_epsilon,
-                                   weight_tolerance=args.weight_tolerance, max_influences=args.max_influences)
+                report = audit_rig(
+                    armature, objects, human_bones, length_epsilon=args.length_epsilon,
+                    weight_tolerance=args.weight_tolerance, max_influences=args.max_influences,
+                    symmetry_axis=args.symmetry_axis,
+                    max_center_roll_skew_deg=args.max_center_roll_skew_deg,
+                    max_pair_roll_asymmetry_deg=args.max_pair_roll_asymmetry_deg,
+                )
                 code = 2 if report["mechanical"]["finding_count"] else 0
                 if mapping_source is not None:
                     report["humanoid_mapping"]["source"] = mapping_source

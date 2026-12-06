@@ -29,6 +29,8 @@
 | 開口時の口縁ガタつき・口角ジワ・2段裏袋 | 補助点漏れ・口角の局所圧縮・1階膜補間の折れと、全縁点のガウス畳み込み曲線・薄板スプライン補間・2段裏袋の浅角度退避を比較する自作模式図 | [口型](mouth-shapes.md)、[表情の調整](expression-adjustment.md)、[最新制作の実践知見](recent-production-lessons.md) | [PNG](../assets/mouth-rim-smoothing.png) / [SVG](../assets/mouth-rim-smoothing.svg) |
 | 通常の瞬きとウインクの閉じ方 | W1目だけの差分・W2本人左右の分離・W3途中/隣接列/別層。通常blinkと口・眉・反対眼を保持 | [ウインクの閉じ方](wink-closure.md) | [PNG](../assets/wink-eye-isolation.png) / [SVG](../assets/wink-eye-isolation.svg) |
 | まぶたの白い帯・折れ | 縁と隣接列で同じ局所変換を共有し、外側へ減衰する | [表情の調整](expression-adjustment.md) | [PNG](../assets/eyelid-band-follow.png) / [SVG](../assets/eyelid-band-follow.svg) |
+| 目の閉じ方・二重・口縁と歯の5本柱監査 | キャラ固有の `u ∈ [0, 1]` 閉鎖曲線、3D二重格納と眼窩残滓・滲み除去、口縁細分割と上下歯配置、識別色＋レイキャスト 0 リーク等の5本柱監査 | [表情の調整](expression-adjustment.md)、[口型](mouth-shapes.md) | [PNG](../assets/eyelid-closure-audit.png) / [SVG](../assets/eyelid-closure-audit.svg) |
+| 非破壊フェイシャルリグ・専用ボーンとアニメ演技 | `Body` / `Face_Master` / `Hair_Face` / `Face_Detail` 4層分離（鼻・3節舌・独立歯・髪揺れ）、頬〜顎 C² 平滑化、排他正規化ブレンドのアニメ手順（エリースの作例） | [表情の調整](expression-adjustment.md)、[口型](mouth-shapes.md) | [PNG](../assets/facial-rig-animation.png) / [SVG](../assets/facial-rig-animation.svg) |
 | 手の形・関節・網目 | 甲/掌の向き、目印、指の輪と母指球・指間のつながりを対応させる | [手](hand-shape.md) | [PNG](../assets/hand-structure-map.png) / [SVG](../assets/hand-structure-map.svg) |
 | 手の変形の診断と検収 | 空間距離と表面経路を区別し、形・骨・重み・爪を単指/握り/途中で確認する | [手](hand-shape.md) | [PNG](../assets/hand-deformation-check.png) / [SVG](../assets/hand-deformation-check.svg) |
 | 手を短くしたときの段 | 掌の高さとU字周辺の輪郭を分け、保持端へ滑らかにつなぐ | [手](hand-shape.md) | [PNG](../assets/hand-shortening-flow.png) / [SVG](../assets/hand-shortening-flow.svg) |
@@ -46,6 +48,8 @@
 | 強く変形する帯の接続 | 面と辺の流れ、急な密度変化、接続集中を見る | [網目と重み](mesh-weight.md) | [PNG](../assets/flow-continuity.png) / [SVG](../assets/flow-continuity.svg) |
 | 膝の実メッシュの線 | 当時の実辺と、未実施の配置案を区別する | [膝の図の読み方](knee-edge-placement.md) | [PNG](../assets/actual-knee-layout.png) / [SVG](../assets/actual-knee-layout.svg) |
 | 膝を曲げた診断 | 通常・途中・曲げた形で伸びと潰れを確認する | [膝の図の読み方](knee-edge-placement.md) | [PNG](../assets/actual-knee-bend.png) / [SVG](../assets/actual-knee-bend.svg) |
+| 指定箇所の服モデリングと肌沿わせ | 肌切り出し・軸と360°光線計測で帯生成・BVH押し出し（必要量保護平滑）＆格子光線で曲面沿わせ | [パーツの生成と組み立て](part-generation.md#指定箇所の服をモデリングして肌に沿わせるエリースの作例) | [PNG](../assets/cloth-skin-modeling.png) / [SVG](../assets/cloth-skin-modeling.svg) |
+| 首から肩のラインの監査（正面・背面） | 首幅÷顔幅・肩幅÷頭幅・肩傾斜角・首→僧帽筋→肩先の滑らかな曲線・素体と服ありの2層比較・左右対称 | [頭と体をつなぐ](head-neck-join.md#4-首から肩への線を整える) | [PNG](../assets/neck-shoulder-line.png) / [SVG](../assets/neck-shoulder-line.svg) |
 
 ## 口線と開口の図の読み方
 
@@ -69,6 +73,6 @@
 2. 「図のどの番号・線が、実モデルのどこに対応するか」を指定する。画面の左右とモデルの左右、移動軸と単位もそろえる。
 3. 変える部位、固定する部位、途中姿勢、終了条件を添える。[依頼の型](ai-instructions.md)を使う。
 
-全28組のうち、膝の2枚は以前の実メッシュの診断で、現在の完成や合格を示す図ではありません。他の26枚は自作模式図です。模式図の形・列数・寸法をそのまま実モデルへ移す指示にはせず、実際の形と必要な動作で決め直してください。
+全42組の図版のうち、膝の2枚は以前の実メッシュの診断で、現在の完成や合格を示す図ではありません。他は自作模式図です。模式図の形・列数・寸法をそのまま実モデルへ移す指示にはせず、実際の形と必要な動作で決め直してください。
 
 身体と服を段階別に生成する方法は次回の予防案です。複数角度を先に用意した顔の改善は今回の制作経験です。図の出所と確認範囲は[同梱図版](../assets/README.md)にも記載しています。

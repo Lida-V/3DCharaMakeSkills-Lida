@@ -10,7 +10,7 @@
 
 | 機能 | 使う場面 | 出力 |
 | --- | --- | --- |
-| `rig-audit` | オートリグの受領後、骨の修正前後 | 明示リグの構造、指定した人型割当・対象メッシュの機械検査。画像・動作の未確認も明記 |
+| `rig-audit` | オートリグの受領後、骨の修正前後、モーション作成前 | 明示リグの構造、人型割当、中心骨ロールねじれ・左右ペアロール対称性（`bone_axes`）、対象メッシュの機械検査。画像・動作の未確認も明記 |
 | `audit` | 粗い3Dの受領後、網目・UV・ウェイト・表情キーの調整前後 | 明示したメッシュの構造と値を調べたJSON |
 | `snapshot` | 修正前、保存して開き直した後、部位の合流前後 | 基礎座標・接続・UV・変形ウェイト・キー座標と差分・材質スロットと面の割当の項目別ハッシュ、入力ファイルSHA |
 | `compare` | 修正前後のsnapshotがそろった時 | 対象と項目ごとの一致・差分。通常のPythonでも実行可 |
@@ -25,6 +25,7 @@
 | [二次揺れ](secondary-motion.md#鎖と重みを作りvrmの揺れを設定するlida_spring_buildpy)の`build`／`vrm`（別ファイル `lida_spring_build.py`） | 揺れ物の骨と重みを作る時（髪・すそ・袖・尾・垂れ飾り）と、VRMの揺れの値・当たり判定・末端の骨を足す時（VRM Add-onが要る） | 鎖ごとの骨の数・点の数・警告のJSON。新しいblendへ書き、入力は保存しない |
 | [全身のポーズの伸び](mesh-weight.md#全身のポーズで伸びた辺を数えその周りだけ重みをならすlida_pose_stretchpy)の`check`／`smooth`（別ファイル `lida_pose_stretch.py`） | リグを受け取った時、揺れ物を足した時、重みを直した時に、全身のポーズで伸びた辺を物体ごとに数える。伸びた辺の周りだけ重みをならす | ポーズ・物体ごとの本数、集まる場所と両端の骨、前・横・後ろの図（新しいフォルダ）のJSON。`smooth`は新しいblendへ書き、全部のポーズで数え直す。入力は保存しない |
 | [再テクスチャの道具](tripo-retexture.md#道具で行うlida_retexture_kitpy)の`export`／`fit-refs`／`import`（別ファイル `lida_retexture_kit.py`） | 形を直した部品をサービスで貼り直す時。組ごとの1物体・1材質のファイルとガイド、参照画像の外枠の合わせ、返却のUVと画像の取り込み | 組ごとの数・読み戻し・図、合わせた倍率と重なり、返却の枠・点のずれ・UVが送ったままか・対応した面の割合のJSON。入力は保存しない |
+| [服・飾りの肌沿わせの道具](part-generation.md#道具で行うlida_cloth_fitpy)の`inspect`／`push-out`／`conform`（別ファイル `lida_cloth_fit.py`） | 服やインナーの食い込み・隙間の点検、必要量保護平滑付き BVH 外向き押し出し（シェイプキー同期込み）、飾りパーツの格子光線による下層曲面沿わせ | 前後の隙間統計・押し出し／曲げ頂点数・シェイプキー同期・`unverified` を含む JSON と新しい `.blend`。入力は保存しない |
 
 ウェイト検査は変形に使う骨のグループを対象にし、単なるマスクを総和へ混ぜません。正規化はロックとマスクを保持し、未ロックの変形ウェイトの合計を調整します。未割当・負値・非有限値・ロック条件の矛盾は、勝手に補完骨へ割り当てず未解決として扱います。
 
@@ -78,10 +79,10 @@ JSONの出力先には既存ファイルを指定しません。実際の呼び�
 ### 骨構成と人型への割当を調べる
 
 ```sh
-blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python lida_model_tools.py -- rig-audit --input source.blend --rig Rig --objects Body --human-bones human-bones.json --report rig-before.json
+blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python lida_model_tools.py -- rig-audit --input source.blend --rig Rig --objects Body --human-bones human-bones.json --symmetry-axis X --report rig-before.json
 ```
 
-リグ・メッシュの実名を調べて指定します。`--objects`を省くとメッシュ/重みとの対応、`--human-bones`を省くとVRM人型割当は未検査です。骨名から自動推定して合格にはしません。`rig-audit`の0は指定した機械項目に問題を検出しなかったこと、2は機械的な指摘、1は入力/実行エラーです。指摘の理由と観測値を読み、見た目を確かめず一律に修正しません。
+リグ・メッシュの実名を調べて指定します。`--objects`を省くとメッシュ/重みとの対応、`--human-bones`を省くとVRM人型割当および中心骨ロールねじれ・左右ペア対称性（`bone_axes`）は未検査です。`--symmetry-axis`（`X` または `Y`、モデルの正中面に直交する左右軸）、`--max-center-roll-skew-deg`（既定 `10.0`）、`--max-pair-roll-asymmetry-deg`（既定 `10.0`）を指定すると、体幹・首・頭のロール傾き（`center_bone_roll_skew`）と左右腕脚の鏡映ロール差（`lr_bone_roll_asymmetry`）を機械検出し、しきい値超過時は終了コード `2` を返します。骨名から自動推定して合格にはしません。`rig-audit`の0は指定した機械項目に問題を検出しなかったこと、2は機械的な指摘、1は入力/実行エラーです。指摘の理由と観測値を読み、見た目を確かめず一律に修正しません。
 
 `human-bones.json`は、このツール専用の対応表です。左はVRM 1.0の役割、右は**実際の骨名**。次は必須部分の例で、使用先で必要な眼・顎・指・肩などは実データを調べて加えます。
 

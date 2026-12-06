@@ -77,11 +77,17 @@ A generated body's neck usually starts out as a straight tube tilted forward (ab
 
 ## 4. Shape the line from neck to shoulders
 
+![Original front/back schematic for auditing neck-to-head width ratio, shoulder slope angle, smooth trapezius curve, two-layer bare-body vs clothed checks, and symmetry](../../assets/neck-shoulder-line.png)
+
+The shared Japanese diagram illustrates front/back audit checkpoints; it is a schematic, not an actual mesh or fixed angle/ratio setting.
+
+- **Audit front/back ratios and shoulder slope angles overlaid on the artwork.** At matched scale, compare (1) **`neck width ÷ face width` and `shoulder width ÷ head width`** (overly thick/thin necks), (2) **shoulder slope angles** (square "hanger" shoulders common in T-pose generation, or excessive sloping/raised shoulders), and (3) a **smooth curve from neck → trapezius → shoulder tip** (no L-shaped corners or sunken necks).
+- **Compare two layers: bare body (clothing hidden) and clothed.** Collars, puff sleeves, or shoulder ornaments can hide shelves or steps at the neck-shoulder junction. Inspect front, 45° oblique, and rear views in both bare-body (plain + wireframe) and clothed states, verifying left-right symmetry and continuous flow around the collarbones.
 - **Build the neck base as a surface that spreads to the chest and shoulders.** A generated body's neck base can be several stacked funnel layers or a cap. Remove those layers and build rings from the head's lower neck ring outward to the chest and shoulders. Set each ring's radius by rays outward from the neck axis, stopping slightly inside the clothing where it meets collars or garments.
 - **If the head part's neck already widens toward the shoulders, use it.** Instead of stretching the body side, tuck the head's lower neck edge into the collar and join it to the shoulder line.
 - **Check the skin inside the collar.** Body skin visible in a collar's V can be a different color or a different surface from the neck skin. Color the head and body parts separately in a render to see whose skin it is, and check that the neck cut is not visible inside the collar.
 - **Check that clothing does not float off the neck and shoulders.** When pulling clothes to the body, compute "distance to the innermost cloth" per location on the body surface and move cloth at the same location by the same amount (gaps between overlapped collars are kept). Pressing everything onto the skin copies the body's bumps onto the clothes.
-- **Compare the neck-shoulder line with the art in the front and side outlines**: sloping or square shoulders, neck length, and neck tilt, overlaid at the same scale.
+- **Review alongside the side S-curve**: sloping or square shoulders, neck length, and neck tilt, overlaid at the same scale.
 
 ## 5. Fill missing head surfaces
 
@@ -117,11 +123,12 @@ A generated body's neck usually starts out as a straight tube tilted forward (ab
 | Lines or fragments at the neck joint | Overlap of joining faces with the partner | Do not float them; cut even and place them on the cut |
 | Bump on the throat or top of the neck | Side outline, flare at the top of the neck | Tabulate the front position by rays from the front and remove the flare |
 | Background shows behind the head or under the chin | Back/below renders with backface culling | Span the open ring from the head's edge vertices toward the neck surface |
+| Square "hanger" shoulders, L-bend at neck/shoulder, wrong neck-width ratio, or steps under clothing | Front/back/45° oblique views with clothing hidden vs shown; matched artwork comparison of neck-width ratio and shoulder slope | Remove stacked funnel layers; match neck-width ratio and shoulder slope to create a smooth, symmetric neck → trapezius → shoulder curve and continuous collarbone flow |
 | Only filled areas differ in color | Pixels the added faces' UVs point at; the skin test | Point UVs at one plain area or a gradient region |
 
 ## Short instruction for the AI
 
-> Join the head and body. First compare the head size with the art by both full-body height and shoulder width, decide the basis, then present candidates that scale only the head with the neck fixed. For the neck, compare front-back position, height, thickness, tilt, and open edges by numbers, then cut both even and bring them together; place joining faces on the cut without floating them. Shape the surface spreading from neck to shoulders and chest, and confirm the extent of head surfaces to fill with an image first. Match the color of filled areas using one plain area or a gradient region, and report close-ups of only the head and body from the front, back-oblique, back, and below.
+> Join the head and body. First compare the head size with the art by both full-body height and shoulder width, decide the basis, then present candidates that scale only the head with the neck fixed. For the neck, compare front-back position, height, thickness, tilt, and open edges by numbers, then cut both even and bring them together; place joining faces on the cut without floating them. Compare front/back neck-width ratio, shoulder slope angle, smooth neck → trapezius → shoulder curves, and symmetry against the art, and inspect both bare-body (clothing hidden) and clothed layers so no hanger shoulders or collarbone/under-collar steps remain. Shape the side S-curve (section 3) as well, and confirm the extent of head surfaces to fill with an image first. Match the color of filled areas using one plain area or a gradient region, and report close-ups of only the head and body from the front, oblique, back-oblique, back, side, and below.
 
 ## Scope
 

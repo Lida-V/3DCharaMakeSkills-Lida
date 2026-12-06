@@ -21,6 +21,21 @@ Use the [bundled helper](model-tools.md) for repeated topology/deform-weight num
 
 Use neutral, intermediate, and required maximum poses to show actual compression/stretch sides. Do not infer bones/deformation bands solely from a visible joint crease or narrowest region.
 
+## Retopology is off by default: three-stage audit gate (reject regressions)
+
+Because generators such as Tripo continue to improve source topology, unnecessary retopology risks breaking existing UVs, silhouettes, fine details, Kanzashi strand UVs (`LW_StrandUV`), or shape keys and making the model worse. Make **"do not retopologize by default; preserve the source mesh"** the baseline, and run the three-stage audit gate below to decide local exceptions.
+
+1. **Mechanical audit (broken geometry only)**: inspect only non-manifold edges, inverted normals, duplicate vertices, stray islands, and extreme polygon spikes using `lida_model_audit.py` and wireframe view. Never retopologize solely for neater-looking wireframes.
+2. **Decide need by part and motion failure test**:
+   - **Static parts (rigid accessories, shoes, props)**: if silhouettes and toon shadows show no breakdown, no retopology is needed.
+   - **Joint bands (shoulders, elbows, knees, hips, wrists, fingers)**: pose and bend them first (arm raises, crouches, finger grips); if no spikes, collapse, or twisting occur, keep the mesh. Confine edits to local edge loops or local retopology only on bands that visibly fail.
+   - **Face (mouth, lids)**: full-face retopology is off by default. If open-mouth or blink shapes jag, limit edits to local UV-preserving subdivision ([mouth shapes](mouth-shapes.md)).
+3. **Before/After regression rejection rule**: test any local retopology on a reversible copy; under matched Before/After comparisons, **reject and revert to the source topology if any one of the following worsens**:
+   - **Silhouette**: contour or volume thins or distorts in front, side, oblique, or face close-ups.
+   - **Shadow behavior**: shadow borders develop jaggies or vertical streaks in toon or plain shading.
+   - **UVs and textures**: details around eyes, lips, or outfits blur, stretch, or drift.
+   - **Proven deformation gain**: bending or expression clipping did not visibly improve over the source mesh (cleaner wireframes alone are rejected).
+
 ## Check bones and reference pose before topology
 
 **If the bend occurs at the wrong place, inspect bones before repainting weights.** Choose joint positions/axes/motions from body proportions and destination, not example coordinates/counts.
@@ -32,6 +47,14 @@ Use neutral, intermediate, and required maximum poses to show actual compression
 5. **Update dependencies after bone edits.** Check adjoining endpoints, bone lengths, pose switches, weight rules, and clothing/ornament correspondence. Rebinding to old bones does not establish new centers; verify actual saved coordinates and motion.
 
 Example first request: “Before topology/weight edits, overlay bones and surface landmarks in front/side views and show saved reference/current pose, angle zero, and motion path. If adjusting joints, update related bones/clothes/ornaments and compare matched intermediates and saved-file results.”
+
+### Bone axis and roll symmetry audit (isolating awkward body motion)
+
+When body motion looks stiff or unnatural, separate **bone-axis issues (skewed center rolls or asymmetric limb rolls)** from **motion issues (locked `Hips`/`Spine`/`Chest`, frozen arms, or raw Euler curves driven onto skewed axes)** mechanically first:
+
+1. **Center-chain roll skew check**: inspect `hips`, `spine`, `chest`, `upperChest`, `neck`, and `head` against the sagittal plane (`X=0` or `Y=0` matching character facing) for local X/Z roll skew (`skew_deg`, reference threshold `<= 10°`). Opposing or large head/neck roll skew twists even pure pitch/nod keyframes diagonally.
+2. **Left/right limb roll mirror-symmetry check**: mirror `Shoulder`, `UpperArm`, `LowerArm`, `Hand`, `UpperLeg`, `LowerLeg`, `Foot`, and `Toes` across `--symmetry-axis X|Y` and inspect local X/Z angular difference (`asymmetry_deg`, reference threshold `<= 10°`). When one arm rolls `20–40°` off its twin, symmetric rotation angles bend elbows and swing forearms unevenly.
+3. **Audit before authoring or compensating motions**: run `lida_model_tools.py rig-audit --human-bones ... --symmetry-axis X|Y` (see the [skeleton CLI](model-tools.md#inspect-skeleton-structure-and-humanoid-mapping)) to catch `center_bone_roll_skew` and `lr_bone_roll_asymmetry`. Normalize skewed Edit-mode bone rolls with zero rest-pose vertex delta first, verify symmetric behavior under identical test poses, and then refine torso breathing, weight shifts, and arm follow-through in the motion curves.
 
 ## Place loops in the bending region
 

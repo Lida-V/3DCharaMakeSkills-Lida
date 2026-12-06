@@ -12,9 +12,9 @@
 | --- | --- | --- |
 | スキル | 1 | `lida-avatar-workflow`。入口の [SKILL.md](skills/lida-avatar-workflow/SKILL.md) から、今の工程に要る章だけを読む |
 | 工程の章 | 45 | 下の表のとおり。全章が日本語と英語 |
-| 図解 | 38組 | 自作の模式図（PNG・SVG）。[図解索引](skills/lida-avatar-workflow/references/diagram-index.md) |
+| 図解 | 42組 | 自作の模式図（PNG・SVG）。[図解索引](skills/lida-avatar-workflow/references/diagram-index.md) |
 | ツール | 17本 | Blenderの背景実行で使う、測定・検査・合わせ込みのスクリプト |
-| 参照モデル | 1体 | 完成したVRM 1.0。公式ZIPに同梱（専用条件） |
+| 参照モデル | 2体 | 完成したVRM 1.0と、フェイシャルリグ付きのBlend（エリース）。公式ZIPに同梱（専用条件） |
 
 ### 工程ごとの章
 
@@ -125,6 +125,8 @@
 
 **モデル本体の再配布・改変による販売は禁止です。モデルを含む一式ZIPも利用者が再配布しないでください。** [モデル専用条件](model-reference/china-wafuku/MODEL-TERMS.md)を適用します。文書・図解・コードの個別条件は維持し、モデルを除いた資料・コードは各LICENSEに従って再配布できます。参照して独自に作った別モデルの販売は禁止しません。VRM三角面は元の編集用網目ではなく、Unity/UEの外観・動作は保証しません。
 
+**エリース（Blend・フェイシャルリグ付き）** — 本文の「エリースの作例」の完成モデルを、操作用の骨・ドライバー・シェイプキーを読める編集用のBlendとして1.15.0以降の一式ZIPに同梱します。[モデル専用条件](model-reference/elyse/MODEL-TERMS.md)はチャイナ和服と同じ内容です。モデルだけは[単独の公式配布](https://github.com/Lida-V/3DCharaMakeSkills-Lida/releases/tag/model-reference-elyse-r1)からも取得できます。
+
 ## 参考図解
 
 **素材をそろえて3D生成へ進む流れ**。自作模式図です。身体・服・上着の段階別生成は次回向けの予防案で、制作で確認した成功例とは分けています。[素材準備の説明](skills/lida-avatar-workflow/references/input-materials.md)
@@ -164,7 +166,7 @@ LidaAuroraToon は Blender 5.3／EEVEE で確認しています。Cycles・VRM�
 
 ## 同梱範囲
 
-公式の通常ZIPに、文書・自作図解・スキル・補助コードと、制作参照モデルr35・モデル専用条件を同梱します。Blender本体、生成サービス、接続ツール、APIキー、編集原本や他のモデルは同梱しません。
+公式の通常ZIPに、文書・自作図解・スキル・補助コードと、制作参照モデル2体（r35のVRM、エリースのBlend）・モデル専用条件を同梱します。Blender本体、生成サービス、接続ツール、APIキー、編集原本や他のモデルは同梱しません。
 **参考ダンスFBX、改名コピー、変換した参考モーションも配布しません。** 動作確認には、自分で利用権を持つ動きを用意してください。
 
 ## 保守と検査

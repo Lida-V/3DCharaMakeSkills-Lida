@@ -8,7 +8,7 @@ import stat
 import urllib.request
 from urllib.parse import urlsplit
 import zipfile
-from validate import (ROOT, validate, check_file_bytes, safe_relative, reference_declaration,
+from validate import (ROOT, validate, check_file_bytes, safe_relative, reference_declarations,
                       check_reference_bytes, safe_file_path)
 
 
@@ -23,15 +23,21 @@ class ReferenceHttpsOnly(urllib.request.HTTPRedirectHandler):
 
 
 def fetch_reference_model(root=ROOT):
-    """Explicit acquisition only: verify the pinned archive before creating one file."""
+    """Explicit acquisition only: verify each pinned archive before creating its one file."""
     root = Path(root).resolve()
     source = validate(root)
     if not source["passed"]:
         raise RuntimeError(json.dumps(source, ensure_ascii=False))
     manifest = json.loads((root / "publication-manifest.json").read_text(encoding="utf-8"))
-    reference, errors = reference_declaration(manifest)
-    if errors or reference is None:
+    references, errors = reference_declarations(manifest)
+    if errors or not references:
         raise RuntimeError("No valid bundled reference model declaration")
+    results = [fetch_one_reference(root, reference) for reference in references]
+    return results[0] if len(results) == 1 else dict(
+        acquired=any(item["acquired"] for item in results), present=True, models=results)
+
+
+def fetch_one_reference(root, reference):
     target = root / reference["path"]
     if not safe_file_path(target, root):
         raise RuntimeError("Reference model target is outside the source folder or a symlink")
@@ -72,10 +78,10 @@ def fetch_reference_model(root=ROOT):
 
 
 def package_files(manifest):
-    reference, errors = reference_declaration(manifest)
+    references, errors = reference_declarations(manifest)
     if errors:
         raise RuntimeError(json.dumps(errors))
-    return sorted([*manifest["files"], *([reference["path"]] if reference else [])])
+    return sorted([*manifest["files"], *[reference["path"] for reference in references]])
 
 
 def audit_archive(archive, root=ROOT):
@@ -88,7 +94,7 @@ def audit_archive(archive, root=ROOT):
     version = (root / "VERSION").read_text(encoding="utf-8").strip()
     prefix = f"3DCharaMakeSkills-Lida-{version}/"
     expected = {prefix + name: name for name in package_files(manifest)}
-    reference, _ = reference_declaration(manifest)
+    references = {item["path"]: item for item in reference_declarations(manifest)[0]}
     errors = []
     count = 0
     try:
@@ -108,7 +114,8 @@ def audit_archive(archive, root=ROOT):
                 if info.is_dir() or stat.S_ISLNK(info.external_attr >> 16):
                     errors.append(f"{relative}: ZIP file entry required")
                     continue
-                is_reference = reference and relative == reference["path"]
+                reference = references.get(relative)
+                is_reference = reference is not None
                 limit = reference["bytes"] if is_reference else 5 * 1024 * 1024
                 if info.file_size > limit:
                     errors.append(f"{relative}: ZIP file too large")

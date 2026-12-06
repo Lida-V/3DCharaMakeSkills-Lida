@@ -512,6 +512,52 @@ class HandRigCoreTests(unittest.TestCase):
         self.assertEqual(text.count('save_as_mainfile('), 1)
         self.assertIn('save_as_mainfile(filepath=str(temporary), check_existing=False, copy=True)', text)
 
+    def test_bend_direction_audit_catches_reversed_and_mixed_rolls(self):
+        hand = {'back': np.array([0.0, 0.0, 1.0])}
+        # +Y along +X, +Z toward palm (0, 0, -1) -> +X_local = (0, 1, 0)
+        good_frame = np.column_stack([
+            np.array([0.0, 1.0, 0.0]),
+            np.array([1.0, 0.0, 0.0]),
+            np.array([0.0, 0.0, -1.0]),
+        ])
+        bad_frame = np.column_stack([
+            np.array([0.0, -1.0, 0.0]),
+            np.array([1.0, 0.0, 0.0]),
+            np.array([0.0, 0.0, 1.0]),
+        ])
+        frames_ok = [
+            ('Hand', 'hand.L', good_frame),
+            ('Index proximal', 'f_index.01.L', good_frame),
+            ('Index intermediate', 'f_index.02.L', good_frame),
+        ]
+        rep_ok, warn_ok = HAND.audit_bend_direction(hand, frames_ok, z_toward='palm')
+        self.assertEqual(rep_ok['checked'], 3)
+        self.assertEqual(rep_ok['reversed_count'], 0)
+        self.assertFalse(rep_ok['mixed'])
+        self.assertEqual(warn_ok, [])
+
+        frames_mixed = [
+            ('Hand', 'hand.L', good_frame),
+            ('Index proximal', 'f_index.01.L', bad_frame),
+            ('Index intermediate', 'f_index.02.L', good_frame),
+        ]
+        rep_bad, warn_bad = HAND.audit_bend_direction(hand, frames_mixed, z_toward='palm')
+        self.assertEqual(rep_bad['reversed_count'], 1)
+        self.assertTrue(rep_bad['mixed'])
+        self.assertEqual(len(warn_bad), 1)
+        self.assertIn('f_index.01.L', warn_bad[0])
+        self.assertIn('reversed roll', warn_bad[0])
+
+        rep_back, warn_back = HAND.audit_bend_direction(hand, [('Index proximal', 'f_index.01.L', bad_frame)], z_toward='back')
+        self.assertEqual(rep_back['reversed_count'], 0)
+        self.assertEqual(warn_back, [])
+
+        parsed = HAND._parser().parse_args([
+            'check', '--input', 'm.blend', '--mesh', 'Body', '--rig', 'Armature',
+            '--bones', 'b.json', '--side', 'left', '--report', 'out.json', '--z-toward', 'palm',
+        ])
+        self.assertEqual(parsed.z_toward, 'palm')
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -2,7 +2,7 @@
 
 [日本語](README.md) · [English](README.en.md)
 
-[図解索引](../references/diagram-index.md)から、説明章とPNG/SVGへ進みます。全38枚に表示用PNGと拡大用SVGを同梱しています。
+[図解索引](../references/diagram-index.md)から、説明章とPNG/SVGへ進みます。全42枚に表示用PNGと拡大用SVGを同梱しています。
 
 - `material-repair-selection`：割当/画像設定/UV・材質値/共有先・形/法線、共有材質と元画像保持を分ける自作模式図。
 - `mesh-repair-selection`：意図した開口を残し、向き・局所パッチ・境界接続・局所再構築を選ぶ自作模式図。
@@ -13,6 +13,8 @@
 公式Skills完成配布ZIPには、`model-reference/china-wafuku/ChinaWafuku-Reference-r35.vrm`をSkillsの構成要素として同梱します。スキルフォルダと一緒にコピーし、[観察ガイド](../references/model-reference.md)に従って必要な工程で構造を参照してください。通常の導入にモデルの別ダウンロードは不要です。
 
 モデル本体の再配布・改変による販売は禁止です。[モデル専用条件](model-reference/china-wafuku/MODEL-TERMS.md)を適用し、下記の自作図版やGPLコードの条件とは分けます。モデルを含む一式ZIPを利用者が再配布することはできません。
+
+1.15.0以降は、エリースの参照モデル `model-reference/elyse/Elyse-Reference-r1.blend`（フェイシャルリグ付きのBlend）も同梱します。[観察ガイド](../references/model-reference.md#エリースblendフェイシャルリグ付き)を参照し、[モデル専用条件](model-reference/elyse/MODEL-TERMS.md)を適用します。
 
 GitHubのCode / Source code ZIPは保守用ソースです。モデルも一緒に導入する場合は[公式完成配布ZIP](https://github.com/Lida-V/3DCharaMakeSkills-Lida/releases/download/v1.14.0/3DCharaMakeSkills-Lida-1.14.0.zip)を使ってください。
 
@@ -53,6 +55,10 @@ GitHubのCode / Source code ZIPは保守用ソースです。モデルも一緒�
 - `flow-continuity`（自作模式図）：最大変形帯の面と辺の流れ。
 - `actual-knee-layout`（以前の実メッシュ診断）：当時の実メッシュと、未実施の配置案を区別した図。
 - `actual-knee-bend`（以前の実メッシュ診断）：当時の実メッシュを曲げた診断図。完成済みの成功例ではない。
+- `cloth-skin-modeling`（自作模式図）：素体肌からの平面切断＋法線浮かし切り出し、中心軸と360°光線計測による帯・筒メッシュ生成＋裏面切除、および必要量保護付きBVH外向き押し出し・格子光線による飾り曲面沿わせの3手法を比較。
+- `neck-shoulder-line`（自作模式図）：正面・背面から見た首幅÷顔幅・肩幅÷頭幅・肩傾斜角・首→僧帽筋→肩先の滑らかな曲線・素体と服ありの2層整合・左右対称の監査項目。
+- `eyelid-closure-audit`（自作模式図）：ワールドX軸単純回転による目尻跳ね上がりとキャラ固有 `u ∈ [0, 1]` 閉鎖曲線、3D二重格納と眼窩白目/黄色残滓・滲み除去、口縁局所細分割＋Taubin平滑化と上下歯アーチ、および識別色レンダー＋レイキャスト 0 リーク等を含む「表情の5本柱監査」。
+- `facial-rig-animation`（自作模式図）：エリースの作例における非破壊 4 層ボーン構成（`Body` / `Face_Master` / `Hair_Face` / `Face_Detail`：鼻・3 節舌・独立歯・前髪/横髪揺れ）、頬〜顎 C² ウェイト平滑化＋大開口叫び整合、および閉口感情の二重重ねを防ぐ排他正規化ブレンドのアニメーション構成。
 
 模式図は制作記録の方法を整理したもので、実モデルの修正前後・採用済み成果を新たに示すものではありません。実エッジ、破線の案、模式図を取り違えない。[膝の図の読み方](../references/knee-edge-placement.md)。
 
@@ -60,6 +66,6 @@ GitHubのCode / Source code ZIPは保守用ソースです。モデルも一緒�
 
 ## 資料単体で分かる出典表示
 
-全38組のSVGとPNGは、説明の下へ余白を足し、「© 2026 Lida · 3DCharaMakeSkills-Lida」と `github.com/Lida-V/3DCharaMakeSkills-Lida` を表示しています。本文・線・矢印を覆う透かしではなく、画像だけで共有された時の来歴表示です。
+全42組のSVGとPNGは、説明の下へ余白を足し、「© 2026 Lida · 3DCharaMakeSkills-Lida」と `github.com/Lida-V/3DCharaMakeSkills-Lida` を表示しています。本文・線・矢印を覆う透かしではなく、画像だけで共有された時の来歴表示です。
 
 SVGの元の図形・文字は保持し、PNGはそのSVGから描画しています。PNGとSVGの両方で出典帯が読めることを確認して更新してください。表示の追加で利用条件を変更してはいません。

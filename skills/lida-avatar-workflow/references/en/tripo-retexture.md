@@ -4,14 +4,14 @@
 
 [Process index](process-index.md) · [Generating and assembling parts](part-generation.md) · [Tripo auto-rigging](tripo-autorig.md)
 
-Assembly, shape correction, and rebuilt UVs make the generated texture stop fitting. This chapter covers **repainting the texture with Tripo, group by group, while keeping the corrected shape**. Do it after the shape is settled: changing the shape after retexturing means sending it again.
+Assembly, shape correction, and rebuilt UVs make the generated texture stop fitting. This chapter covers **repainting the texture with Tripo, group by group, while keeping the corrected shape**. It also supports a two-pass workflow: **do the base retexturing of hair, face (head), eyes, upper body, and lower body before rigging (at the end of stage 3)** once base shape, head swap, chin correction, and optional Kanzashi strand splitting settle, then **repaint only parts modified by bones/penetration/expressions or needing extra polish in stage 6 as needed**. Settle the base shape before repainting so you do not have to re-upload after geometry changes.
 
 ## What to decide at the start
 
 The goal of this stage is that **the new base color and UVs for each group come back onto the original model with the shape unchanged, and the color tones match**. Record finishing materials such as toon shading separately.
 
 - **List the targets and confirm them with the user.** For each part, decide "repaint / keep the current texture". Parts with clean textures (base body, tail, accessories, etc.) are often excluded. Putting everything into groups without confirming leads to repeated regrouping and remade reference images.
-- **Decide how to group.** In the example there were five groups: hair, head, upper body, lower body, and others. Show in an image where parts that cross the waist are cut, and confirm it.
+- **Decide how to group.** Start with hair, face (head), eyes, upper body, lower body, and others (in the Elyse example there were five groups: hair, head, upper body, lower body, and others). **When extra resolution is needed, or to prevent skin/cloth bleeding or preserve shoe detail, split into separate groups for arms, clothing, legs/feet, and shoes as needed so each can be repainted individually.** Show in an image where parts that cross the waist are cut, and confirm it.
 - **Cost estimate.** Tell the user the cost of generating reference images and of Tripo retexturing up front.
 
 ## Basic: send each group to Tripo with its current UVs and repaint (the Elyse example)

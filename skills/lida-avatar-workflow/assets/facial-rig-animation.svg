@@ -1,0 +1,168 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1602" viewBox="0 0 1500 1602">
+<defs>
+  <marker id="ar182d45" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#182d45"/></marker>
+  <marker id="ar82909f" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#82909f"/></marker>
+  <marker id="arc44957" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#c44957"/></marker>
+  <marker id="ar247bb8" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#247bb8"/></marker>
+  <marker id="ar258c71" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#258c71"/></marker>
+  <marker id="arbd8532" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#bd8532"/></marker>
+</defs>
+
+<!-- Main Background -->
+<rect width="1500" height="1480" fill="#f3f6fa"/>
+<text x="38" y="62" font-family="Meiryo, sans-serif" font-size="33" font-weight="700" fill="#182d45">非破壊フェイシャルリグ・専用ボーン拡張とフェイシャルアニメ</text>
+<text x="38" y="105" font-family="Meiryo, sans-serif" font-size="20.5" font-weight="400" fill="#82909f">自作模式図（エリースの作例）：4層ボーン分離・頬〜顎C²ウェイト平滑化・排他正規化ブレンドによる破綻防止</text>
+
+<!-- Top Left Card: Non-destructive 4-layer facial & hair rig -->
+<rect x="40" y="130" width="690" height="740" rx="12" fill="#ffffff" stroke="#d9e3ed" stroke-width="2"/>
+<text x="64" y="175" font-family="Meiryo, sans-serif" font-size="24" font-weight="700" fill="#247bb8">① 非破壊 4 層フェイシャル＆髪リグ構成</text>
+
+<!-- Layer 1: Body -->
+<rect x="64" y="198" width="642" height="96" rx="8" fill="#f7fafd" stroke="#cddbeb" stroke-width="1.8"/>
+<text x="82" y="232" font-family="Meiryo, sans-serif" font-size="18.5" font-weight="700" fill="#182d45">Layer 1: Body（常時表示）</text>
+<text x="82" y="262" font-family="Meiryo, sans-serif" font-size="15.5" fill="#4f6478">・全身骨格・手指ロール・衣装揺れ（顔の操作や顔リセットの影響を受けない）</text>
+
+<!-- Layer 2: Face_Master -->
+<rect x="64" y="308" width="642" height="120" rx="8" fill="#f2f8fd" stroke="#247bb8" stroke-width="1.8"/>
+<text x="82" y="342" font-family="Meiryo, sans-serif" font-size="18.5" font-weight="700" fill="#247bb8">Layer 2: Face_Master（常時表示・非デフォーム CTRL_* ＋頬）</text>
+<text x="82" y="372" font-family="Meiryo, sans-serif" font-size="14.5" fill="#182d45">・CTRL_Eye_Target（視線追従 Influence + 自動まぶた Auto_Eyelid_Follow）</text>
+<text x="82" y="400" font-family="Meiryo, sans-serif" font-size="15" fill="#182d45">・眉 / 口 / 顎のマスター制御 ＋ 頬ぷっくり（各詳細ボーンを非破壊で加算駆動）</text>
+
+<!-- Layer 3: Hair_Face -->
+<rect x="64" y="442" width="642" height="106" rx="8" fill="#fdf8ef" stroke="#bd8532" stroke-width="1.8"/>
+<text x="82" y="476" font-family="Meiryo, sans-serif" font-size="18.5" font-weight="700" fill="#bd8532">Layer 3: Hair_Face（表示切替・前髪/横髪/外ハネ専用スウェイ）</text>
+<text x="82" y="506" font-family="Meiryo, sans-serif" font-size="15" fill="#182d45">・頭頂・後髪は頭ボーン 100% 固定で頭皮離れ防止、揺れ帯のみ独立スウェイ</text>
+<text x="82" y="532" font-family="Meiryo, sans-serif" font-size="14.5" fill="#4f6478">・UVシーム近接頂点は同一ウェイトを共有し揺れ中のシーム裂け = 0</text>
+
+<!-- Layer 4: Face_Detail -->
+<rect x="64" y="562" width="642" height="136" rx="8" fill="#f3fbf7" stroke="#258c71" stroke-width="1.8"/>
+<text x="82" y="596" font-family="Meiryo, sans-serif" font-size="18.5" font-weight="700" fill="#258c71">Layer 4: Face_Detail（初期非表示・UI 詳細操作＆専用追加骨）</text>
+<text x="82" y="626" font-family="Meiryo, sans-serif" font-size="15" fill="#182d45">・眉・瞼・目尻・まつ毛先端・上唇 / 下唇・口角・顎の詳細デフォーム骨群</text>
+<text x="82" y="654" font-family="Meiryo, sans-serif" font-size="15" font-weight="700" fill="#258c71">・専用追加：鼻ボーン・3節舌（根/中/先）・顎連動加算の独立上下歯ボーン</text>
+<text x="82" y="680" font-family="Meiryo, sans-serif" font-size="14.5" fill="#4f6478">・矢状面(Y=0)左右ミラー・自動まばたき・体ポーズ保持の顔全リセットをUI提供</text>
+
+<!-- Bottom notes Left Card -->
+<text x="64" y="734" font-family="Meiryo, sans-serif" font-size="15.5" fill="#182d45">・既存メッシュ基礎頂点・既存シェイプキー差分 0（後から安全にレイヤー追加）</text>
+<text x="64" y="764" font-family="Meiryo, sans-serif" font-size="15.5" fill="#182d45">・SCRIPTED ドライバー禁止、組み込みコンストレイント・AVERAGE で安全連動</text>
+<text x="64" y="794" font-family="Meiryo, sans-serif" font-size="15.5" fill="#182d45">・Rest 評価差分極小・多角度 Color-ID 閉眼 0 px 漏れを統合監査で保証</text>
+<text x="64" y="832" font-family="Meiryo, sans-serif" font-size="14.5" fill="#82909f">※ 作例のボーン数・階層名称は固定標準ではなく、各制作の用途・骨格に合わせて構成する</text>
+
+<!-- Top Right Card: Cheek C2 Weight Smoothing + Wide Shout -->
+<rect x="770" y="130" width="690" height="740" rx="12" fill="#ffffff" stroke="#d9e3ed" stroke-width="2"/>
+<text x="794" y="175" font-family="Meiryo, sans-serif" font-size="24" font-weight="700" fill="#258c71">② 頬〜顎 C² ウェイト平滑化 ＆ 大開口叫び整合</text>
+
+<!-- Sub-panel A: Cheek C2 Before/After -->
+<rect x="794" y="198" width="642" height="352" rx="8" fill="#fcfdfe" stroke="#e4ebf2" stroke-width="1.5"/>
+<text x="812" y="230" font-family="Meiryo, sans-serif" font-size="18.5" font-weight="700" fill="#182d45">大開口時の頬えくぼ・水平影筋を消す C² ウェイト再配分</text>
+
+<!-- Before Box -->
+<rect x="814" y="248" width="278" height="218" rx="8" fill="#fff7f7" stroke="#e8b8be" stroke-width="1.5"/>
+<text x="830" y="274" font-family="Meiryo, sans-serif" font-size="16" font-weight="700" fill="#c44957">直す前：急な顎ウェイト減衰</text>
+<!-- Sketch of face with dimple crease -->
+<path d="M 852 294 C 846 355 866 410 912 430 C 958 410 978 355 972 294" fill="#fbe8e2" stroke="#82909f" stroke-width="2"/>
+<ellipse cx="912" cy="390" rx="22" ry="26" fill="#6b232a" stroke="#182d45" stroke-width="2"/>
+<!-- Sharp weight dropoff line + dimple creases -->
+<line x1="848" y1="358" x2="976" y2="358" stroke="#c44957" stroke-width="2" stroke-dasharray="5 4"/>
+<path d="M 862 372 Q 876 382 872 396" fill="none" stroke="#c44957" stroke-width="3"/>
+<path d="M 962 372 Q 948 382 952 396" fill="none" stroke="#c44957" stroke-width="3"/>
+<text x="984" y="346" font-family="Meiryo, sans-serif" font-size="14" font-weight="700" fill="#c44957">急減衰境界</text>
+<text x="984" y="380" font-family="Meiryo, sans-serif" font-size="14" font-weight="700" fill="#c44957">頬えくぼ・</text>
+<text x="984" y="400" font-family="Meiryo, sans-serif" font-size="14" font-weight="700" fill="#c44957">水平影筋</text>
+<text x="830" y="454" font-family="Meiryo, sans-serif" font-size="13.5" fill="#4f6478">大きな段差で斜め〜正面に影</text>
+
+<!-- Arrow Between -->
+<line x1="1098" y1="358" x2="1128" y2="358" stroke="#258c71" stroke-width="3.5" marker-end="url(#ar258c71)"/>
+
+<!-- After Box -->
+<rect x="1136" y="248" width="282" height="218" rx="8" fill="#f3fbf7" stroke="#9fd8c6" stroke-width="1.5"/>
+<text x="1152" y="274" font-family="Meiryo, sans-serif" font-size="16" font-weight="700" fill="#258c71">直した後：C² 連続滑らか遷移</text>
+<path d="M 1172 294 C 1166 355 1186 410 1232 430 C 1278 410 1298 355 1292 294" fill="#fbe8e2" stroke="#82909f" stroke-width="2"/>
+<ellipse cx="1232" cy="390" rx="22" ry="26" fill="#6b232a" stroke="#258c71" stroke-width="2.5"/>
+<!-- Smooth C2 gradient band -->
+<path d="M 1170 342 Q 1232 362 1294 342" fill="none" stroke="#258c71" stroke-width="2" stroke-dasharray="4 4"/>
+<path d="M 1174 374 Q 1232 396 1290 374" fill="none" stroke="#258c71" stroke-width="2" stroke-dasharray="4 4"/>
+<text x="1302" y="348" font-family="Meiryo, sans-serif" font-size="14" font-weight="700" fill="#258c71">滑らか減衰</text>
+<text x="1302" y="382" font-family="Meiryo, sans-serif" font-size="14" font-weight="700" fill="#258c71">シーム同一</text>
+<text x="1302" y="402" font-family="Meiryo, sans-serif" font-size="14" font-weight="700" fill="#258c71">段差解消</text>
+<text x="1152" y="454" font-family="Meiryo, sans-serif" font-size="13.5" fill="#4f6478">首境界・目・耳への漏れ変位 0</text>
+
+<text x="812" y="498" font-family="Meiryo, sans-serif" font-size="15" fill="#4f6478">・UVシーム重複頂点は同じウェイトへ統一し、顎回転時もシーム分裂 = 0 mm</text>
+<text x="812" y="526" font-family="Meiryo, sans-serif" font-size="15" fill="#4f6478">・顎骨過回転での面長化を避け、控えめ回転＋下唇ボーンの顎沿いスライドで開口</text>
+
+<!-- Sub-panel B: Wide Shout & Oral Containment -->
+<rect x="794" y="564" width="642" height="282" rx="8" fill="#fcfdfe" stroke="#e4ebf2" stroke-width="1.5"/>
+<text x="812" y="596" font-family="Meiryo, sans-serif" font-size="18.5" font-weight="700" fill="#8954a5">大開口叫び専用キー（ZZZ_FierceShout 等）＆口腔収容</text>
+
+<!-- Clean Big Shout Mouth Illustration -->
+<path d="M 852 706 Q 944 636 1036 706 Q 1006 814 944 814 Q 882 814 852 706 Z" fill="#6b232a" stroke="#8954a5" stroke-width="4"/>
+<path d="M 880 688 Q 944 662 1008 688 L 1002 708 Q 944 700 886 708 Z" fill="#f5f1ef" stroke="#d0c8c4" stroke-width="1.5"/>
+<path d="M 898 794 Q 944 806 990 794 L 984 780 Q 944 786 904 780 Z" fill="#ece8e6" stroke="#d0c8c4" stroke-width="1"/>
+<path d="M 894 780 Q 944 736 994 780 Q 944 798 894 780 Z" fill="#de6f7a"/>
+
+<text x="1084" y="654" font-family="Meiryo, sans-serif" font-size="15.5" font-weight="700" fill="#8954a5">顔メッシュと口腔内のキー数を同期</text>
+<line x1="1078" y1="649" x2="1024" y2="670" stroke="#8954a5" stroke-width="2" marker-end="url(#ar182d45)"/>
+
+<text x="1084" y="698" font-family="Meiryo, sans-serif" font-size="15.5" font-weight="700" fill="#258c71">大開口でも歯・舌が口腔内に自然収容</text>
+<line x1="1078" y1="693" x2="1008" y2="700" stroke="#258c71" stroke-width="2" marker-end="url(#ar258c71)"/>
+
+<text x="1084" y="742" font-family="Meiryo, sans-serif" font-size="15.5" font-weight="700" fill="#247bb8">90°横顔での上唇リード（+）を維持</text>
+<line x1="1078" y1="737" x2="1032" y2="740" stroke="#247bb8" stroke-width="2" marker-end="url(#ar247bb8)"/>
+
+<text x="1084" y="786" font-family="Meiryo, sans-serif" font-size="15" fill="#4f6478">・閉眼状態／視線と組み合せても</text>
+<text x="1084" y="810" font-family="Meiryo, sans-serif" font-size="15" fill="#4f6478">  瞳白抜けや頬えくぼを出さない</text>
+
+<!-- Bottom Card: Facial Animation Exclusive/Normalized Blending & Inspection -->
+<rect x="40" y="896" width="1420" height="520" rx="12" fill="#ffffff" stroke="#d9e3ed" stroke-width="2"/>
+<text x="64" y="942" font-family="Meiryo, sans-serif" font-size="24" font-weight="700" fill="#182d45">③ フェイシャルアニメーション：排他・正規化ブレンド（二重重ね禁止）と検証</text>
+
+<!-- Left Box: Avoid Double Stacking -->
+<rect x="64" y="966" width="672" height="354" rx="10" fill="#fff7f7" stroke="#e8b8be" stroke-width="2"/>
+<text x="86" y="1002" font-family="Meiryo, sans-serif" font-size="20" font-weight="700" fill="#c44957">避ける組み方：口型・閉口感情の単純二重加算</text>
+
+<rect x="88" y="1024" width="276" height="56" rx="6" fill="#ffffff" stroke="#d9b2b8" stroke-width="1.5"/>
+<text x="104" y="1058" font-family="Meiryo, sans-serif" font-size="15.5" font-weight="700" fill="#182d45">発話リップシンク（aa/ih/oh）</text>
+<text x="378" y="1059" font-family="Meiryo, sans-serif" font-size="24" font-weight="700" fill="#c44957">+</text>
+<rect x="406" y="1024" width="308" height="56" rx="6" fill="#ffffff" stroke="#d9b2b8" stroke-width="1.5"/>
+<text x="422" y="1058" font-family="Meiryo, sans-serif" font-size="15.5" font-weight="700" fill="#c44957">閉口系キー (angry / pout / grin)</text>
+
+<line x1="400" y1="1086" x2="400" y2="1118" stroke="#c44957" stroke-width="3" marker-end="url(#arc44957)"/>
+<rect x="88" y="1124" width="626" height="48" rx="6" fill="#fdeaea" stroke="#c44957" stroke-width="1.5"/>
+<text x="108" y="1154" font-family="Meiryo, sans-serif" font-size="16" font-weight="700" fill="#c44957">破綻：口縁ねじれ・歯や舌が浮く・旧驚きキーの輪郭折れ筋</text>
+
+<text x="86" y="1208" font-family="Meiryo, sans-serif" font-size="15.5" fill="#182d45">・開口リップシンク中に閉口感情キーや笑みをそのまま足すと変位が過大化</text>
+<text x="86" y="1238" font-family="Meiryo, sans-serif" font-size="15.5" fill="#182d45">・すぼめ系の旧驚きキーを多用すると、アウトライン折れ筋や頬筋が出やすい</text>
+<text x="86" y="1268" font-family="Meiryo, sans-serif" font-size="15.5" fill="#182d45">・舌ペロ・むくれ・笑顔のポーズ切替も排他制御しないと途中で口元が暴れる</text>
+
+<!-- Right Box: Recommended Normalized Blend + Layered Acting -->
+<rect x="760" y="966" width="676" height="354" rx="10" fill="#f3fbf7" stroke="#9fd8c6" stroke-width="2"/>
+<text x="782" y="1002" font-family="Meiryo, sans-serif" font-size="20" font-weight="700" fill="#258c71">推奨する組み方：排他正規化ブレンド ＋ 上層レイヤー演技</text>
+
+<rect x="784" y="1024" width="290" height="56" rx="6" fill="#ffffff" stroke="#8fd0b9" stroke-width="1.5"/>
+<text x="802" y="1058" font-family="Meiryo, sans-serif" font-size="15.5" font-weight="700" fill="#258c71">前ポーズ A × (1 - w)</text>
+<text x="1088" y="1059" font-family="Meiryo, sans-serif" font-size="24" font-weight="700" fill="#258c71">+</text>
+<rect x="1118" y="1024" width="294" height="56" rx="6" fill="#ffffff" stroke="#8fd0b9" stroke-width="1.5"/>
+<text x="1142" y="1058" font-family="Meiryo, sans-serif" font-size="15.5" font-weight="700" fill="#258c71">次ポーズ B × w（和 1.0）</text>
+
+<line x1="1098" y1="1086" x2="1098" y2="1118" stroke="#258c71" stroke-width="3" marker-end="url(#ar258c71)"/>
+<rect x="784" y="1124" width="628" height="48" rx="6" fill="#e6f7ef" stroke="#258c71" stroke-width="1.5"/>
+<text x="804" y="1154" font-family="Meiryo, sans-serif" font-size="16" font-weight="700" fill="#258c71">結果：セリフ・感情・特殊ポーズが滑らか遷移、歯/舌位置破綻 = 0</text>
+
+<text x="782" y="1208" font-family="Meiryo, sans-serif" font-size="15.5" fill="#182d45">・怒り発話：閉口 angry は重ねず「眉・目ボーン＋browDown/eyeSquint＋鼻」</text>
+<text x="782" y="1238" font-family="Meiryo, sans-serif" font-size="15.5" fill="#182d45">・驚き表現：母音/ボーン口形＋eyeWide＋browInnerUp に分離し折れ筋を回避</text>
+<text x="782" y="1268" font-family="Meiryo, sans-serif" font-size="15.5" fill="#182d45">・上層加算：CTRL_Eye_Target サッケード・瞬き/ウインク・頭胸先行・Hair_Face揺れ</text>
+
+<!-- Bottom Verification Bar -->
+<text x="64" y="1358" font-family="Meiryo, sans-serif" font-size="17.5" font-weight="700" fill="#247bb8">検証手順：全体通しのコンタクトシート出力に加え、問題が出やすい遷移フレーム（言葉切替・怒り/叫び頂点・ウインク→笑顔直後）の近接静止画を検査する。</text>
+<text x="64" y="1390" font-family="Meiryo, sans-serif" font-size="16" fill="#4f6478">さらに「既存シェイプキー差分 0」「非対象ファイル SHA256 一致」「体ポーズ非干渉リセット」「多角度 Color-ID 閉眼 0 px 漏れ」を併せて記録する。</text>
+
+<!-- Legend -->
+<text x="42" y="1458" font-family="Meiryo, sans-serif" font-size="20.5" font-weight="400" fill="#82909f">青 = Master 制御・視線追従  ／  緑 = Detail 骨・C² 平滑・正規化ブレンド  ／  金 = Hair_Face 揺れ  ／  紫 = 大開口・口腔同期  ／  赤 = 重ね破綻</text>
+
+<!-- Provenance band -->
+<g id="lida-provenance" aria-label="© 2026 Lida · 3DCharaMakeSkills-Lida; github.com/Lida-V/3DCharaMakeSkills-Lida">
+  <rect x="0" y="1480" width="1500" height="122" fill="#eef3f8"/>
+  <path d="M 32 1488 H 1468" fill="none" stroke="#b7c7d7" stroke-width="1"/>
+  <text x="32" y="1529" font-family="Meiryo, sans-serif" font-size="31" font-weight="700" fill="#223e57">© 2026 Lida · 3DCharaMakeSkills-Lida</text>
+  <text x="32" y="1568" font-family="Meiryo, sans-serif" font-size="31" fill="#355770">github.com/Lida-V/3DCharaMakeSkills-Lida</text>
+</g>
+</svg>

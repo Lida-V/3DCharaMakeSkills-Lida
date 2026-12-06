@@ -2,13 +2,15 @@
 
 [Japanese source](README.md)
 
-The [English diagram index](../references/en/diagram-index.md) links all 38 PNG/SVG pairs to their chapters. PNG is for display; SVG is for enlargement. Shared figures retain Japanese labels; English chapter captions and legends explain their numbers, colors, directions, fixed areas, and line meanings.
+The [English diagram index](../references/en/diagram-index.md) links all 42 PNG/SVG pairs to their chapters. PNG is for display; SVG is for enlargement. Shared figures retain Japanese labels; English chapter captions and legends explain their numbers, colors, directions, fixed areas, and line meanings.
 
 ## Production reference model
 
 The official finished Skills ZIP includes `model-reference/china-wafuku/ChinaWafuku-Reference-r35.vrm` as a Skills component. Copy it with the skill folder, then follow the [observation guide](../references/en/model-reference.md) to inspect structure at relevant stages. Normal installation does not require a separate model download.
 
 Redistribution of the model and sale of modified versions are prohibited. Its [model-specific terms](model-reference/china-wafuku/MODEL-TERMS.en.md) are separate from the terms for the original figures below and GPL code. Users must not redistribute the complete ZIP containing the model.
+
+From 1.15.0 the Elyse reference model `model-reference/elyse/Elyse-Reference-r1.blend` (a Blend with facial rig) is also included. See the [observation guide](../references/en/model-reference.md#elyse-blend-with-facial-rig); its [model-specific terms](model-reference/elyse/MODEL-TERMS.en.md) apply.
 
 GitHub Code / Source code ZIP contains maintenance source. Use the [official finished distribution ZIP](https://github.com/Lida-V/3DCharaMakeSkills-Lida/releases/download/v1.14.0/3DCharaMakeSkills-Lida-1.14.0.zip) to install the model together with the skill.
 
@@ -56,6 +58,10 @@ All figures are original instructional schematics except the two historical knee
 | `flow-continuity` | Face and edge flow across the maximum-deformation band |
 | `actual-knee-layout` | Historical actual-mesh diagnosis; distinguish the observed mesh from an unimplemented layout proposal |
 | `actual-knee-bend` | Historical bending diagnosis of an actual mesh; not a finished successful example |
+| `cloth-skin-modeling` | Original schematic comparing skin-surface cutout offset, 360° axis-raycast collar/band mesh creation with hidden-face trimming, and protected BVH outward cloth push plus grid-raycast surface conforming |
+| `neck-shoulder-line` | Original front/back schematic for auditing neck-to-face width ratio, shoulder-to-head width ratio, shoulder slope angle, smooth neck → trapezius → shoulder curves, bare-body vs clothed two-layer checks, and symmetry |
+| `eyelid-closure-audit` | Original schematic showing character-adaptive `u ∈ [0, 1]` eyelid closure curves versus naive X-rotation slant, 3D crease retraction and socket/lid stain removal, mouth-rim subdivision plus teeth, and the five-pillar facial expression audit including Color-ID + raycast zero-leak checks |
+| `facial-rig-animation` | Original schematic (the Elyse example) showing the non-destructive 4-layer rig (`Body` / `Face_Master` / `Hair_Face` / `Face_Detail` with nose, 3-segment tongue, independent teeth, and face-hair sway), C² cheek-to-jaw smoothing plus wide shout alignment, and normalized facial animation blending avoiding double-stacked mouth keys |
 
 Schematics organize production methods. They are not new before/after evidence or proof of adoption. Distinguish real edges, dashed proposals, and schematic geometry. See [reading the knee diagrams](../references/en/knee-edge-placement.md).
 
@@ -63,6 +69,6 @@ Shapes, dimensions, row counts, and version symbols are not common settings. Mat
 
 ## Attribution visible on standalone figures
 
-All 38 SVG/PNG pairs have a margin below the explanation displaying “© 2026 Lida · 3DCharaMakeSkills-Lida” and `github.com/Lida-V/3DCharaMakeSkills-Lida`. This identifies the origin when an image is shared alone without covering text, lines, or arrows.
+All 42 SVG/PNG pairs have a margin below the explanation displaying “© 2026 Lida · 3DCharaMakeSkills-Lida” and `github.com/Lida-V/3DCharaMakeSkills-Lida`. This identifies the origin when an image is shared alone without covering text, lines, or arrows.
 
 The original SVG shapes and text are preserved; PNG is rendered from SVG. Check that the attribution band is readable in both. Adding the band did not change the usage terms.

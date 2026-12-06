@@ -32,6 +32,18 @@ python scripts/lida_face_ratio.py --reference 80 24 --reference 160 56 --model 1
 
 The example target is 0.325 and the chin moves down 7.5 mm. The new render also measures 0.325. Landmark selection and visible deformation still require inspection.
 
+### Non-destructive chin length and protrusion shape correction (the Elyse example)
+
+When jaw length or profile protrusion needs adjustment, apply a local, reversible deformation instead of rebuilding from scratch:
+
+1. **Work on a reversible duplicate**: Keep an untouched backup and edit only a duplicate copy.
+2. **Keep UV seams together via coincident-vertex clustering**: Group vertices within a tiny tolerance (for example around 0.1 mm) and apply identical displacements per cluster so UV seams and split edges never tear open.
+3. **Deform only the chin band with smooth falloff**: Combine a quintic smoothstep (C²-continuous) along height/depth with a lateral bell falloff to shorten/extend the chin vertically and, when needed, retract profile protrusion while fading smoothly to zero toward the lips, cheeks, ears, and neck boundary.
+4. **Prevent creases with local Taubin smoothing**: Run a few alternating positive/negative Taubin smoothing passes inside a chin-local mask so transitions stay smooth without flattening chin projection.
+5. **Mirror-average displacement for symmetry**: Average the displacement vector across the symmetry plane so left and right jawlines remain balanced.
+6. **Sync all expression keys**: If expression shape keys exist, add the exact same basis displacement once to the base mesh vertices, `Basis`, and every expression key so expressions do not snap back to the old chin.
+7. **Re-inspect multi-angle renders, neck seam, and intersections**: Remeasure with `lida_face_ratio.py --after`, visually compare front, three-quarter, and exact 90° profile orthographic renders, and verify zero neck-seam gaps and zero intersections with collars/chokers across neck rotation and all expression keys (never treat numeric checks alone as visual approval).
+
 ## Choose adjustments for the symptom
 
 | Symptom | What to edit | Check together |

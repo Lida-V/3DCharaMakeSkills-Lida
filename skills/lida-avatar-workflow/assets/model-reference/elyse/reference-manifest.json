@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "model": "Elyse",
+  "author": "Lida",
+  "version": "r1-reference-1",
+  "format": "Blender 5.3 .blend (zstd-compressed)",
+  "distribution_blend_sha256": "4e6aa19ac03dd0d72832d57f2babd90711e003ceb8330daaa0dad39fff723a60",
+  "distribution_blend_bytes": 47223540,
+  "official_source": "https://github.com/Lida-V/3DCharaMakeSkills-Lida",
+  "redistribution": false,
+  "sale_of_modified_versions": false,
+  "purpose": "Production-reference component physically included in the official complete Skills ZIP",
+  "removed_from_production_file": [
+    "two unused hidden spare parts",
+    "embedded expression-panel script and an add-on leftover text block",
+    "production-environment paths (image paths, packed-file paths, appended-data source paths, file browser folder)",
+    "production name (renamed to Elyse)"
+  ],
+  "unchanged": [
+    "mesh vertices, shape keys and vertex group names of the 56 kept meshes",
+    "bones (names and rest positions)",
+    "drivers (1334, none scripted)",
+    "materials, images and pose actions"
+  ],
+  "counts": {
+    "meshes_excluding_bone_shapes": 56,
+    "bones": 109,
+    "bone_collections": {"Body": 55, "Face_Master": 9, "Hair_Face": 16, "Face_Detail": 29},
+    "face_shape_keys": 138,
+    "drivers": 1334,
+    "pose_actions": 13,
+    "images": 52,
+    "texts": 0,
+    "libraries": 0
+  },
+  "limitations": [
+    "No expression panel; its buttons are not available",
+    "No VRM, FBX or reference motion",
+    "Materials include LidaAngelToon node groups; the shader is distributed separately under its own license",
+    "No guarantee of appearance or motion after VRM export or in Unity/UE"
+  ]
+}

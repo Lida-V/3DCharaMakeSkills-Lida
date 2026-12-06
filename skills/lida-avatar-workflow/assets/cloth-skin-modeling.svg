@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1520" viewBox="0 0 1500 1520">
+<defs><marker id="ar182d45" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#182d45"/></marker><marker id="ar82909f" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#82909f"/></marker><marker id="arc44957" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#c44957"/></marker><marker id="ar247bb8" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#247bb8"/></marker><marker id="ar258c71" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#258c71"/></marker><marker id="arbd8532" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#bd8532"/></marker><marker id="ar8954a5" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#8954a5"/></marker><marker id="ar6f8192" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#6f8192"/></marker></defs>
+<rect x="0" y="0" width="1500" height="1398" fill="#f3f6fa"/>
+<text x="38" y="60" font-family="Meiryo, sans-serif" font-size="33" font-weight="700" fill="#182d45" text-anchor="start">指定箇所の服モデリングと肌に沿わせる手法（模式図）</text>
+<text x="38" y="102" font-family="Meiryo, sans-serif" font-size="20" font-weight="400" fill="#82909f" text-anchor="start">自作模式図（エリースの作例の3手法）：作業は戻せる複製で行い、数値は作例時の目安で共通固定値ではありません。</text>
+<rect x="40" y="130" width="454" height="810" rx="12" fill="#ffffff" stroke="#d9e3ed" stroke-width="2"/>
+<text x="62" y="174" font-family="Meiryo, sans-serif" font-size="23" font-weight="700" fill="#247bb8" text-anchor="start">① 肌から切り出して密着服を作る</text>
+<rect x="523" y="130" width="454" height="810" rx="12" fill="#ffffff" stroke="#d9e3ed" stroke-width="2"/>
+<text x="545" y="174" font-family="Meiryo, sans-serif" font-size="23" font-weight="700" fill="#258c71" text-anchor="start">② 軸と光線計測で帯・筒を作る</text>
+<rect x="1006" y="130" width="454" height="810" rx="12" fill="#ffffff" stroke="#d9e3ed" stroke-width="2"/>
+<text x="1028" y="174" font-family="Meiryo, sans-serif" font-size="23" font-weight="700" fill="#8954a5" text-anchor="start">③ 肌・下層へ滑らかに沿わせる</text>
+<polygon points="190,235 344,235 374,345 355,515 179,515 160,345" fill="#edf7f3" stroke="#258c71" stroke-width="4" stroke-linejoin="round"/>
+<text x="267" y="224" font-family="Meiryo, sans-serif" font-size="17" font-weight="700" fill="#258c71" text-anchor="middle">素体の肌メッシュ（基準）</text>
+<line x1="212" y1="240" x2="182" y2="465" stroke="#c44957" stroke-width="3" stroke-dasharray="8 6"/>
+<line x1="322" y1="240" x2="352" y2="465" stroke="#c44957" stroke-width="3" stroke-dasharray="8 6"/>
+<line x1="165" y1="255" x2="369" y2="255" stroke="#c44957" stroke-width="3" stroke-dasharray="8 6"/>
+<line x1="165" y1="455" x2="369" y2="455" stroke="#c44957" stroke-width="3" stroke-dasharray="8 6"/>
+<text x="62" y="315" font-family="Meiryo, sans-serif" font-size="16" font-weight="700" fill="#c44957" text-anchor="start">境界平面で</text>
+<text x="62" y="338" font-family="Meiryo, sans-serif" font-size="16" font-weight="700" fill="#c44957" text-anchor="start">真っ直ぐ切断</text>
+<line x1="156" y1="330" x2="195" y2="330" stroke="#c44957" stroke-width="2" marker-end="url(#arc44957)"/>
+<polygon points="216,260 318,260 345,450 189,450" fill="#dbeeff" stroke="#247bb8" stroke-width="4" stroke-linejoin="round"/>
+<text x="267" y="345" font-family="Meiryo, sans-serif" font-size="14" font-weight="700" fill="#247bb8" text-anchor="middle">複製→内側抽出</text>
+<text x="267" y="372" font-family="Meiryo, sans-serif" font-size="14" font-weight="700" fill="#247bb8" text-anchor="middle">法線外へ +1mm</text>
+<line x1="225" y1="285" x2="200" y2="265" stroke="#247bb8" stroke-width="2" marker-end="url(#ar247bb8)"/>
+<line x1="309" y1="285" x2="334" y2="265" stroke="#247bb8" stroke-width="2" marker-end="url(#ar247bb8)"/>
+<rect x="64" y="548" width="406" height="84" rx="8" fill="#fff6f7" stroke="#f0c8cd" stroke-width="1"/>
+<text x="80" y="578" font-family="Meiryo, sans-serif" font-size="16" font-weight="700" fill="#c44957" text-anchor="start">隠れる上端（襟の中など）は切除</text>
+<text x="80" y="608" font-family="Meiryo, sans-serif" font-size="15" font-weight="400" fill="#182d45" text-anchor="start">首元や服同士の食い込み残りを防ぐ</text>
+<text x="64" y="675" font-family="Meiryo, sans-serif" font-size="17" font-weight="400" fill="#182d45" text-anchor="start">・前向き面と連結島（胴体側）のみ抽出</text>
+<text x="64" y="712" font-family="Meiryo, sans-serif" font-size="17" font-weight="400" fill="#182d45" text-anchor="start">・複製して独立材質を割り当てる</text>
+<text x="64" y="749" font-family="Meiryo, sans-serif" font-size="17" font-weight="400" fill="#182d45" text-anchor="start">・境界辺の法線外向きに約 1mm 浮かせる</text>
+<text x="64" y="786" font-family="Meiryo, sans-serif" font-size="17" font-weight="400" fill="#182d45" text-anchor="start">・袖やアームカバー等の密着服にも有効</text>
+<text x="64" y="823" font-family="Meiryo, sans-serif" font-size="17" font-weight="700" fill="#247bb8" text-anchor="start">・確認：密着部の裏抜け・隙間・折れ目</text>
+<line x1="750" y1="215" x2="750" y2="520" stroke="#bd8532" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="750" y="208" font-family="Meiryo, sans-serif" font-size="16" font-weight="700" fill="#bd8532" text-anchor="middle">中心軸 CX(z)</text>
+<polygon points="698,235 802,235 805,425 848,470 652,470 695,425" fill="#edf7f3" stroke="#258c71" stroke-width="4" stroke-linejoin="round"/>
+<line x1="750" y1="310" x2="804" y2="310" stroke="#bd8532" stroke-width="3" marker-end="url(#arbd8532)"/>
+<line x1="750" y1="355" x2="696" y2="355" stroke="#bd8532" stroke-width="3" marker-end="url(#arbd8532)"/>
+<text x="820" y="305" font-family="Meiryo, sans-serif" font-size="16" font-weight="700" fill="#bd8532" text-anchor="start">外周半径 R(z,θ)</text>
+<line x1="822" y1="385" x2="822" y2="444" stroke="#bd8532" stroke-width="3" marker-end="url(#arbd8532)"/>
+<text x="834" y="412" font-family="Meiryo, sans-serif" font-size="16" font-weight="700" fill="#bd8532" text-anchor="start">下端 ZB(θ)</text>
+<polygon points="684,278 693,272 693,444 680,446" fill="#dbeeff" stroke="#247bb8" stroke-width="3" stroke-linejoin="round"/>
+<polygon points="816,278 807,272 807,444 820,446" fill="#dbeeff" stroke="#247bb8" stroke-width="3" stroke-linejoin="round"/>
+<ellipse cx="750" cy="278" rx="66" ry="12" fill="none" stroke="#247bb8" stroke-width="3"/>
+<ellipse cx="750" cy="446" rx="70" ry="14" fill="none" stroke="#247bb8" stroke-width="3" stroke-dasharray="6 4"/>
+<text x="544" y="286" font-family="Meiryo, sans-serif" font-size="16" font-weight="700" fill="#247bb8" text-anchor="start">オフセット＋</text>
+<text x="544" y="309" font-family="Meiryo, sans-serif" font-size="16" font-weight="700" fill="#247bb8" text-anchor="start">折り返し厚み</text>
+<rect x="547" y="548" width="406" height="84" rx="8" fill="#fff6f7" stroke="#f0c8cd" stroke-width="1"/>
+<text x="563" y="578" font-family="Meiryo, sans-serif" font-size="16" font-weight="700" fill="#c44957" text-anchor="start">内部に隠れた下層の面を切除</text>
+<text x="563" y="608" font-family="Meiryo, sans-serif" font-size="15" font-weight="400" fill="#182d45" text-anchor="start">動いても突き抜けない（ウェイトも転写）</text>
+<text x="547" y="675" font-family="Meiryo, sans-serif" font-size="17" font-weight="400" fill="#182d45" text-anchor="start">・360° 光線で R(z,θ) と下端 ZB(θ) を実測</text>
+<text x="547" y="712" font-family="Meiryo, sans-serif" font-size="17" font-weight="400" fill="#182d45" text-anchor="start">・周方向・高さ方向を平滑化し UV を生成</text>
+<text x="547" y="749" font-family="Meiryo, sans-serif" font-size="17" font-weight="400" fill="#182d45" text-anchor="start">・上縁折り返し＋裾フレアで厚みを付ける</text>
+<text x="547" y="786" font-family="Meiryo, sans-serif" font-size="17" font-weight="400" fill="#182d45" text-anchor="start">・襟・チョーカー・ベルト・バンド等に有効</text>
+<text x="547" y="823" font-family="Meiryo, sans-serif" font-size="17" font-weight="700" fill="#247bb8" text-anchor="start">・確認：首回転・表情後の交差 0</text>
+<rect x="1030" y="200" width="406" height="195" rx="10" fill="#f7fafe" stroke="#d9e3ed" stroke-width="1"/>
+<text x="1046" y="230" font-family="Meiryo, sans-serif" font-size="18" font-weight="700" fill="#247bb8" text-anchor="start">A. 布の自動押し出し（push_out）</text>
+<polyline points="1065,345 1150,305 1260,295 1380,325" fill="none" stroke="#258c71" stroke-width="4" stroke-linejoin="round"/>
+<polyline points="1065,336 1155,322 1255,315 1380,305" fill="none" stroke="#c44957" stroke-width="3" stroke-linejoin="round" stroke-dasharray="6 5"/>
+<polyline points="1065,324 1155,282 1258,272 1380,300" fill="none" stroke="#247bb8" stroke-width="4" stroke-linejoin="round"/>
+<line x1="1195" y1="318" x2="1195" y2="280" stroke="#c44957" stroke-width="3" marker-end="url(#arc44957)"/>
+<line x1="1255" y1="314" x2="1255" y2="276" stroke="#c44957" stroke-width="3" marker-end="url(#arc44957)"/>
+<text x="1420" y="256" font-family="Meiryo, sans-serif" font-size="14" font-weight="700" fill="#c44957" text-anchor="end">s &lt; gap のみ法線外押し</text>
+<text x="1046" y="378" font-family="Meiryo, sans-serif" font-size="15" font-weight="400" fill="#182d45" text-anchor="start">隣接平滑化後も必要量 need[i] は下回らない</text>
+<rect x="1030" y="412" width="406" height="218" rx="10" fill="#faf7fd" stroke="#d9e3ed" stroke-width="1"/>
+<text x="1046" y="442" font-family="Meiryo, sans-serif" font-size="18" font-weight="700" fill="#8954a5" text-anchor="start">B. 装飾の曲面沿わせ（conform）</text>
+<polyline points="1065,585 1160,540 1300,535 1395,575" fill="none" stroke="#247bb8" stroke-width="4" stroke-linejoin="round"/>
+<line x1="1120" y1="470" x2="1120" y2="536" stroke="#bd8532" stroke-width="2" marker-end="url(#arbd8532)"/>
+<line x1="1185" y1="470" x2="1185" y2="536" stroke="#bd8532" stroke-width="2" marker-end="url(#arbd8532)"/>
+<line x1="1250" y1="470" x2="1250" y2="536" stroke="#bd8532" stroke-width="2" marker-end="url(#arbd8532)"/>
+<line x1="1315" y1="470" x2="1315" y2="536" stroke="#bd8532" stroke-width="2" marker-end="url(#arbd8532)"/>
+<polygon points="1155,522 1228,513 1305,520 1305,502 1228,495 1155,504" fill="#efe4fa" stroke="#8954a5" stroke-width="3" stroke-linejoin="round"/>
+<text x="1322" y="496" font-family="Meiryo, sans-serif" font-size="15" font-weight="700" fill="#bd8532" text-anchor="start">格子光線で</text>
+<text x="1322" y="517" font-family="Meiryo, sans-serif" font-size="15" font-weight="700" fill="#bd8532" text-anchor="start">奥行マップ</text>
+<text x="1046" y="612" font-family="Meiryo, sans-serif" font-size="15" font-weight="400" fill="#182d45" text-anchor="start">背面と曲面＋gap の差を二重線形補間で曲げる</text>
+<text x="1030" y="675" font-family="Meiryo, sans-serif" font-size="17" font-weight="400" fill="#182d45" text-anchor="start">・Basis と全シェイプキーへ同一変位を同期</text>
+<text x="1030" y="712" font-family="Meiryo, sans-serif" font-size="17" font-weight="400" fill="#182d45" text-anchor="start">・袖内の細部品は腕軸中心で内側引き戻し</text>
+<text x="1030" y="749" font-family="Meiryo, sans-serif" font-size="17" font-weight="400" fill="#182d45" text-anchor="start">・ブローチ・宝石等は背面を潰さず沿わせる</text>
+<text x="1030" y="786" font-family="Meiryo, sans-serif" font-size="17" font-weight="400" fill="#182d45" text-anchor="start">・全部を密着させず部品ごとにすき間を残す</text>
+<text x="1030" y="823" font-family="Meiryo, sans-serif" font-size="17" font-weight="700" fill="#247bb8" text-anchor="start">・確認：すき間表と曲げ後の貫通チェック</text>
+<rect x="40" y="965" width="1420" height="340" rx="12" fill="#ffffff" stroke="#d9e3ed" stroke-width="2"/>
+<text x="62" y="1008" font-family="Meiryo, sans-serif" font-size="24" font-weight="700" fill="#182d45" text-anchor="start">どの手法を選ぶか・手順の順番（任意工程：形状仕上げ・再テクスチャ前）</text>
+<text x="62" y="1052" font-family="Meiryo, sans-serif" font-size="19" font-weight="400" fill="#182d45" text-anchor="start">1. 素体にぴったり沿う密着服（ホルター・インナー・アームカバー）：①の肌メッシュ複製＋境界平面カット＋法線 +1mm が確実。</text>
+<text x="62" y="1094" font-family="Meiryo, sans-serif" font-size="19" font-weight="400" fill="#182d45" text-anchor="start">2. 首回り・手首・腰など全周の帯や筒（ハイカラー・チョーカー・袖口・ベルト）：②の軸と 360° 光線計測で作り直し＋隠れた面を切除。</text>
+<text x="62" y="1136" font-family="Meiryo, sans-serif" font-size="19" font-weight="400" fill="#182d45" text-anchor="start">3. 既存服や飾りの微細な浮き・食い込み補正：③の push_out（s &lt; gap のみ外押し＋必要量保護平滑）や conform（格子光線で曲面沿わせ）。</text>
+<text x="62" y="1178" font-family="Meiryo, sans-serif" font-size="19" font-weight="700" fill="#247bb8" text-anchor="start">4. 新規造形・変形した服は必ずシェイプキー・ウェイト転写と表裏確認を行い、必要なら直後の再テクスチャ工程へそのまま渡せる。</text>
+<text x="62" y="1226" font-family="Meiryo, sans-serif" font-size="18" font-weight="700" fill="#258c71" text-anchor="start">確かめ：素体肌とのすき間（mm）の最小・最大／正面・斜め・真横・背面レンダー／曲げ姿勢での交差 0・隠れた内部面残存のチェック</text>
+<text x="62" y="1272" font-family="Meiryo, sans-serif" font-size="18" font-weight="400" fill="#82909f" text-anchor="start">凡例： 緑 = 素体・肌 ／ 赤 = 切断境界・外押し・削除対象 ／ 青 = 服メッシュ ／ 橙 = 軸・光線計測 ／ 紫 = 飾り・宝石</text>
+<rect x="0" y="1398" width="1500" height="122" fill="#eef3f8"/>
+<g id="lida-provenance" aria-label="© 2026 Lida · 3DCharaMakeSkills-Lida; github.com/Lida-V/3DCharaMakeSkills-Lida">
+<line x1="32" y1="1406" x2="1468" y2="1406" stroke="#b7c7d7" stroke-width="1"/>
+<text x="32" y="1447" font-family="Meiryo, sans-serif" font-size="31" font-weight="700" fill="#223e57" text-anchor="start">© 2026 Lida · 3DCharaMakeSkills-Lida</text>
+<text x="32" y="1486" font-family="Meiryo, sans-serif" font-size="31" font-weight="400" fill="#355770" text-anchor="start">github.com/Lida-V/3DCharaMakeSkills-Lida</text>
+</g>
+</svg>

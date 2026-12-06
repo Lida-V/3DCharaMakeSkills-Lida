@@ -1829,6 +1829,55 @@ def bone_weights(obj, names, count):
     return table
 
 
+def audit_bend_direction(hand, bone_frames, z_toward="palm"):
+    """Verify each hand/finger bone's positive local +X rotation bends toward expected side (palm or back)."""
+    palm = -_unit(hand["back"])
+    expected = "palm" if z_toward == "palm" else "back"
+    rows, warnings = [], []
+    for label, bone_name, frame in bone_frames:
+        frame_arr = np.asarray(frame, float)
+        x_axis = _unit(frame_arr[:, 0])
+        y_axis = _unit(frame_arr[:, 1])
+        moved = rotation(x_axis, 10.0) @ y_axis
+        delta = _unit(moved - y_axis)
+        dot_palm = float(delta @ palm)
+        curls_toward = "palm" if dot_palm >= 0.0 else "back"
+        ok = (curls_toward == expected)
+        rows.append({
+            "role": label,
+            "bone": bone_name,
+            "curls_toward": curls_toward,
+            "dot_palm": round(dot_palm, 4),
+            "ok": ok,
+        })
+        if not ok:
+            warnings.append(
+                "bend_direction: %s (%s): positive local X bends %s (expected %s; reversed roll)"
+                % (label, bone_name, curls_toward, expected)
+            )
+    reversed_count = sum(1 for row in rows if not row["ok"])
+    mixed = len({row["curls_toward"] for row in rows}) > 1
+    return {
+        "expected_z_toward": z_toward,
+        "expected_positive_x_toward": expected,
+        "checked": len(rows),
+        "reversed_count": reversed_count,
+        "mixed": mixed,
+        "bones": rows,
+    }, warnings
+
+
+def rig_bone_frames(rig, names):
+    """Collect (role_label, bone_name, local_3x3) for the wrist and all 15 finger bones."""
+    bones = rig.data.bones
+    frames = [("Hand", names[0], np.array(bones[names[0]].matrix_local)[:3, :3])]
+    for slot, name in enumerate(FINGERS):
+        for k in range(3):
+            bone_name = names[1 + 3 * slot + k]
+            frames.append(("%s %s" % (name, JOINT_NAMES[name][k]), bone_name, np.array(bones[bone_name].matrix_local)[:3, :3]))
+    return frames
+
+
 def rig_axes(rig, names, hand):
     """Bend axes of the existing bones: local X, signed so that a positive angle curls toward the palm."""
     bones = rig.data.bones
@@ -2206,7 +2255,7 @@ def command_place(mesh, rig, mapping, sides, options, keep_weights, thumb_roll, 
     return report, warnings
 
 
-def command_check(mesh, rig, mapping, sides, options, poses, render_dir, followers=()):
+def command_check(mesh, rig, mapping, sides, options, poses, render_dir, followers=(), z_toward="palm"):
     if rig is None:
         raise ValueError("check needs --rig and --bones")
     report = {"schema": REPORT_SCHEMA, "command": "check", "mesh": mesh.name, "rig": rig.name, "unit": "mm",
@@ -2216,6 +2265,9 @@ def command_check(mesh, rig, mapping, sides, options, poses, render_dir, followe
         hand, names, axes, weights, model = _pose_model(mesh, rig, mapping, side, options)
         opt = hand["options"]
         result, found_warnings = check_poses(model, poses, opt)[:2]
+        bend_report, bend_warnings = audit_bend_direction(hand, rig_bone_frames(rig, names), z_toward=z_toward)
+        result["bend_direction"] = bend_report
+        found_warnings = list(found_warnings) + bend_warnings
         moved_blender = blender_skin_difference(rig, mesh, names, hand, axes, model.spec("fist"))
         if moved_blender is not None:
             numpy_fist = model.pose("fist", 1.0)
@@ -2337,9 +2389,10 @@ def _parser():
         if command in ("place", "run"):
             sub.add_argument("--keep-weights", action="store_true")
             sub.add_argument("--thumb-roll", default="auto", help="auto, or degrees")
-            sub.add_argument("--z-toward", choices=("palm", "back"), default="palm")
             sub.add_argument("--rigid-followers", nargs="+", default=[], metavar="MESH",
                              help="nails and other hard pieces: every connected piece follows the one bone under it")
+        if command in ("place", "check", "run"):
+            sub.add_argument("--z-toward", choices=("palm", "back"), default="palm")
         if command in ("check", "run"):
             sub.add_argument("--poses", nargs="+", choices=tuple(POSES), default=list(POSES))
             sub.add_argument("--accept", type=Path,
@@ -2572,7 +2625,7 @@ def _main_run(args):
 
         before = None
         try:
-            before, found = command_check(mesh, rig, mapping, sides, options, args.poses, None, followers)
+            before, found = command_check(mesh, rig, mapping, sides, options, args.poses, None, followers, z_toward=args.z_toward)
             emit("check_before.json", _close_report(before, found, source_info))
             steps["check_before"] = {"report": "check_before.json", "warnings": len(found)}
         except ValueError as error:
@@ -2587,7 +2640,7 @@ def _main_run(args):
         steps["place"] = {"report": "place.json", "output": output.name, "warnings": len(found)}
         warnings += ["place: " + w for w in found]
 
-        after, found = command_check(mesh, rig, mapping, sides, options, args.poses, None, followers)
+        after, found = command_check(mesh, rig, mapping, sides, options, args.poses, None, followers, z_toward=args.z_toward)
         after_info = {"name": output.name, "sha256": placed["output"]["sha256"], "state": "checked in memory right after place; saved as this file"}
         if accepted is not None:
             found, after["accept"] = apply_accepted(after, found, accepted, tolerance)
@@ -2714,7 +2767,7 @@ def main(argv=None):
             _save_candidate(output)
             report["output"] = {"name": output.name, "sha256": _file_hash(output)}
         else:
-            report, warnings = command_check(mesh, rig, mapping, sides, options, args.poses, render_dir, follower_objects)
+            report, warnings = command_check(mesh, rig, mapping, sides, options, args.poses, render_dir, follower_objects, z_toward=args.z_toward)
             if accepted is not None:
                 warnings, report["accept"] = apply_accepted(report, warnings, accepted,
                                                             {"mm": args.accept_tolerance_mm, "count": args.accept_tolerance_count})

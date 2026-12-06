@@ -10,7 +10,7 @@
 
 | Function | When to use | Output |
 | --- | --- | --- |
-| `rig-audit` | After auto-rig receipt; before/after bone correction | Mechanical checks of an explicit rig's structure and specified humanoid mapping/meshes; explicitly identifies image/motion checks still needed |
+| `rig-audit` | After auto-rig receipt; before/after bone correction; before motion authoring | Mechanical checks of an explicit rig's structure, humanoid mapping, center/L/R bone-roll symmetry (`bone_axes`), and meshes; explicitly identifies image/motion checks still needed |
 | `audit` | After receiving rough 3D; before/after topology, UV, weight, or key adjustments | JSON of named meshes' structure and values |
 | `snapshot` | Before correction, after saving/reopening, around part integration | Itemized hashes of base coordinates, connectivity, UVs, deformation weights, key coordinates/deltas, material slots/face assignments, and source-file SHA |
 | `compare` | When before/after snapshots exist | Per-target, per-item equality/differences; also runs in ordinary Python |
@@ -25,6 +25,7 @@
 | `build` / `vrm` of [secondary motion](secondary-motion.md#build-the-chains-and-weights-then-the-vrm-springs-lida_spring_buildpy) (separate file `lida_spring_build.py`) | When making spring bones and weights (hair, hems, sleeves, tails, dangling ornaments) and when adding VRM spring values, colliders and end bones (needs the VRM Add-on) | JSON with bones, vertices and warnings per chain. Writes a new blend; the input is not saved |
 | `check` / `smooth` of [whole-body pose stretching](mesh-weight.md#count-stretched-edges-in-whole-body-poses-and-smooth-weights-only-around-them-lida_pose_stretchpy) (separate file `lida_pose_stretch.py`) | After receiving a rig, adding spring chains or fixing weights: count stretched edges per object in whole-body poses, and smooth weights only around them | JSON with counts per pose and object, where they gather and the bones at both ends, and front/side/back images (new folder). `smooth` writes a new blend and counts every pose again; the input is not saved |
 | `export` / `fit-refs` / `import` of [the retexture tool](tripo-retexture.md#with-the-tool-lida_retexture_kitpy) (separate file `lida_retexture_kit.py`) | When a service repaints parts whose shape was fixed: one-object, one-material files with guides per group, fitting reference images, and bringing the returned UVs and images back | JSON with counts, read-back and images per group, fitted scales and overlaps, and the return frame, point distance, whether UVs were kept and matched-face ratio. The input is not saved |
+| `inspect` / `push-out` / `conform` of [the cloth-fitting tool](part-generation.md#with-the-tool-lida_cloth_fitpy) (separate file `lida_cloth_fit.py`) | Inspecting cloth-to-body clearance, protected-smoothing BVH outward push (synced across shape keys), and grid-raycast depth conforming for flat accessories | JSON with before/after clearance stats, displaced vertex counts, shape-key sync summary, `unverified`, and a new `.blend`. The input is not saved |
 
 Weight checks include groups belonging to deforming bones, not ordinary masks. Normalization preserves locks/masks and adjusts the sum of unlocked deform weights. Unassigned, negative, nonfinite, or contradictory locked weights remain unresolved; the tool does not invent a fallback bone assignment.
 
@@ -78,10 +79,10 @@ Usage errors such as missing/unknown arguments also return 2 and stop before gen
 ### Inspect skeleton structure and humanoid mapping
 
 ```sh
-blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python lida_model_tools.py -- rig-audit --input source.blend --rig Rig --objects Body --human-bones human-bones.json --report rig-before.json
+blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python lida_model_tools.py -- rig-audit --input source.blend --rig Rig --objects Body --human-bones human-bones.json --symmetry-axis X --report rig-before.json
 ```
 
-Inspect and specify actual rig/mesh names. Omitting `--objects` leaves mesh/weight correspondence untested; omitting `--human-bones` leaves VRM humanoid mapping untested. The tool does not infer success from bone names. For `rig-audit`, 0 means no issues detected in the specified mechanical items; 2 means mechanical findings; 1 means input/execution error. Read reasons and observations rather than applying uniform corrections without viewing the model.
+Inspect and specify actual rig/mesh names. Omitting `--objects` leaves mesh/weight correspondence untested; omitting `--human-bones` leaves VRM humanoid mapping and bone-roll symmetry (`bone_axes`) untested. Pass `--symmetry-axis` (`X` or `Y`, the left-right axis perpendicular to the sagittal plane), `--max-center-roll-skew-deg` (default `10.0`), and `--max-pair-roll-asymmetry-deg` (default `10.0`) to mechanically audit torso/neck/head roll skew (`center_bone_roll_skew`) and L/R mirrored limb roll asymmetry (`lr_bone_roll_asymmetry`), returning exit code `2` when exceeded. The tool does not infer success from bone names. For `rig-audit`, 0 means no issues detected in the specified mechanical items; 2 means mechanical findings; 1 means input/execution error. Read reasons and observations rather than applying uniform corrections without viewing the model.
 
 `human-bones.json` is this tool's own mapping format. Left entries are VRM 1.0 roles; right entries are **actual bone names**. This example covers required roles. Inspect actual data and add eyes, jaw, fingers, shoulders, or other roles needed for the destination.
 

@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1602" viewBox="0 0 1500 1602">
+<defs>
+  <marker id="ar182d45" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#182d45"/></marker>
+  <marker id="ar82909f" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#82909f"/></marker>
+  <marker id="arc44957" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#c44957"/></marker>
+  <marker id="arc44957r" markerWidth="10" markerHeight="10" refX="1" refY="5" orient="auto"><path d="M10 0 L0 5 L10 10Z" fill="#c44957"/></marker>
+  <marker id="ar247bb8" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#247bb8"/></marker>
+  <marker id="ar247bb8r" markerWidth="10" markerHeight="10" refX="1" refY="5" orient="auto"><path d="M10 0 L0 5 L10 10Z" fill="#247bb8"/></marker>
+  <marker id="ar258c71" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#258c71"/></marker>
+  <marker id="arbd8532" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#bd8532"/></marker>
+  <marker id="arbd8532r" markerWidth="10" markerHeight="10" refX="1" refY="5" orient="auto"><path d="M10 0 L0 5 L10 10Z" fill="#bd8532"/></marker>
+</defs>
+<rect width="1500" height="1480" fill="#f3f6fa"/>
+<text x="38" y="62" font-family="Meiryo, sans-serif" font-size="34" font-weight="700" fill="#182d45">正面から見て、首から肩のラインを監査する</text>
+<text x="38" y="105" font-family="Meiryo, sans-serif" font-size="21" font-weight="400" fill="#82909f">自作模式図（正面・背面）：首幅比・肩傾斜角・僧帽筋カーブ・素体と服ありの2層・左右対称の監査</text>
+
+<!-- Left Card: Before -->
+<rect x="40" y="130" width="690" height="820" rx="12" fill="#ffffff" stroke="#d9e3ed" stroke-width="2"/>
+<text x="60" y="175" font-family="Meiryo, sans-serif" font-size="27" font-weight="700" fill="#c44957" text-anchor="start">直す前</text>
+<!-- Center axis -->
+<line x1="385" y1="190" x2="385" y2="755" stroke="#82909f" stroke-width="2" stroke-dasharray="6 6"/>
+<!-- Head outline (front) -->
+<path d="M 315 275 Q 315 205 385 205 Q 455 205 455 275 Q 455 335 422 372 Q 398 395 385 397 Q 372 395 348 372 Q 315 335 315 275 Z" fill="none" stroke="#8954a5" stroke-width="4" stroke-linejoin="round"/>
+<ellipse cx="385" cy="398" rx="46" ry="8" fill="none" stroke="#8954a5" stroke-width="2.5" stroke-dasharray="7 5"/>
+<!-- Bad neck + hanger shoulder (left side) and sunken shoulder step + asymmetric slope (right side) -->
+<path d="M 332 400 L 330 492 L 240 495 Q 222 500 218 545 L 208 690" fill="none" stroke="#c44957" stroke-width="4" stroke-linejoin="round"/>
+<path d="M 438 400 L 444 480 L 468 494 L 545 544 Q 560 558 566 690" fill="none" stroke="#c44957" stroke-width="4" stroke-linejoin="round"/>
+<!-- L-corner highlight -->
+<circle cx="330" cy="492" r="10" fill="none" stroke="#c44957" stroke-width="3"/>
+<circle cx="468" cy="494" r="10" fill="none" stroke="#c44957" stroke-width="3"/>
+<!-- Clothing hiding inner issue -->
+<path d="M 326 472 L 385 552 L 446 472" fill="none" stroke="#247bb8" stroke-width="3" stroke-dasharray="8 6"/>
+<path d="M 326 472 Q 260 480 210 506 Q 192 544 206 610" fill="none" stroke="#247bb8" stroke-width="3" stroke-dasharray="8 6"/>
+<path d="M 446 472 Q 505 480 556 510 Q 574 548 562 612" fill="none" stroke="#247bb8" stroke-width="3" stroke-dasharray="8 6"/>
+<!-- Left vs Right height comparison -->
+<line x1="205" y1="496" x2="575" y2="496" stroke="#82909f" stroke-width="1.5" stroke-dasharray="4 5"/>
+<!-- Callouts Left -->
+<line x1="332" y1="435" x2="438" y2="435" stroke="#c44957" stroke-width="2.5" marker-start="url(#arc44957r)" marker-end="url(#arc44957)"/>
+<text x="148" y="425" font-family="Meiryo, sans-serif" font-size="18" font-weight="700" fill="#c44957">首が太い／細い</text>
+<text x="148" y="448" font-family="Meiryo, sans-serif" font-size="16" font-weight="400" fill="#c44957">（顔幅との比ズレ）</text>
+<text x="64" y="544" font-family="Meiryo, sans-serif" font-size="18" font-weight="700" fill="#c44957">ハンガー型の</text>
+<text x="64" y="568" font-family="Meiryo, sans-serif" font-size="18" font-weight="700" fill="#c44957">水平・直角肩</text>
+<line x1="172" y1="538" x2="228" y2="504" stroke="#c44957" stroke-width="2" marker-end="url(#arc44957)"/>
+<text x="234" y="622" font-family="Meiryo, sans-serif" font-size="17" font-weight="700" fill="#c44957">首→肩の L 字折れ</text>
+<line x1="286" y1="598" x2="324" y2="506" stroke="#c44957" stroke-width="2" marker-end="url(#arc44957)"/>
+
+<text x="515" y="420" font-family="Meiryo, sans-serif" font-size="18" font-weight="700" fill="#c44957">左右の高さ・</text>
+<text x="515" y="444" font-family="Meiryo, sans-serif" font-size="18" font-weight="700" fill="#c44957">傾斜が非対称</text>
+<text x="404" y="660" font-family="Meiryo, sans-serif" font-size="17" font-weight="700" fill="#247bb8">服（破線）で</text>
+<text x="404" y="684" font-family="Meiryo, sans-serif" font-size="17" font-weight="700" fill="#247bb8">素体の段差が隠れる</text>
+<line x1="452" y1="638" x2="468" y2="510" stroke="#c44957" stroke-width="2" marker-end="url(#arc44957)"/>
+
+<text x="70" y="800" font-family="Meiryo, sans-serif" font-size="20" font-weight="400" fill="#182d45">首から肩が直角に折れ、Tポーズ生成のハンガー肩が残る。</text>
+<text x="70" y="832" font-family="Meiryo, sans-serif" font-size="20" font-weight="400" fill="#182d45">顔幅に対する首の太さや、左右の肩傾斜角が原画とズレる。</text>
+<text x="70" y="864" font-family="Meiryo, sans-serif" font-size="20" font-weight="400" fill="#182d45">襟やパフ袖の下に、素体の段差や漏斗状の重複面が隠れる。</text>
+<text x="70" y="896" font-family="Meiryo, sans-serif" font-size="20" font-weight="400" fill="#182d45">服ありの正面確認だけでは、肩付け根の破綻を見逃す。</text>
+
+<!-- Right Card: After -->
+<rect x="770" y="130" width="690" height="820" rx="12" fill="#ffffff" stroke="#d9e3ed" stroke-width="2"/>
+<text x="790" y="175" font-family="Meiryo, sans-serif" font-size="27" font-weight="700" fill="#258c71" text-anchor="start">直した後</text>
+<!-- Center axis -->
+<line x1="1115" y1="190" x2="1115" y2="755" stroke="#82909f" stroke-width="2" stroke-dasharray="6 6"/>
+<!-- Head outline (front) -->
+<path d="M 1045 275 Q 1045 205 1115 205 Q 1185 205 1185 275 Q 1185 335 1152 372 Q 1128 395 1115 397 Q 1102 395 1078 372 Q 1045 335 1045 275 Z" fill="none" stroke="#8954a5" stroke-width="4" stroke-linejoin="round"/>
+<ellipse cx="1115" cy="398" rx="34" ry="7" fill="none" stroke="#8954a5" stroke-width="2.5" stroke-dasharray="7 5"/>
+<!-- Trapezius smooth highlight bands -->
+<path d="M 1081 452 Q 1074 484 1030 502 Q 998 516 974 532" fill="none" stroke="#bd8532" stroke-width="11" stroke-linecap="round" opacity="0.32"/>
+<path d="M 1149 452 Q 1156 484 1200 502 Q 1232 516 1256 532" fill="none" stroke="#bd8532" stroke-width="11" stroke-linecap="round" opacity="0.32"/>
+<!-- Clean symmetric neck -> trapezius -> shoulder contour -->
+<path d="M 1080 398 L 1081 452 Q 1074 484 1030 502 Q 992 518 970 535 Q 958 548 954 690" fill="none" stroke="#258c71" stroke-width="4" stroke-linejoin="round"/>
+<path d="M 1150 398 L 1149 452 Q 1156 484 1200 502 Q 1238 518 1260 535 Q 1272 548 1276 690" fill="none" stroke="#258c71" stroke-width="4" stroke-linejoin="round"/>
+<!-- Clavicle smooth lines -->
+<path d="M 1096 510 Q 1052 504 1006 520" fill="none" stroke="#258c71" stroke-width="2.5" stroke-dasharray="5 4"/>
+<path d="M 1134 510 Q 1178 504 1224 520" fill="none" stroke="#258c71" stroke-width="2.5" stroke-dasharray="5 4"/>
+<!-- Balanced clothing layer outside skin -->
+<path d="M 1072 472 L 1115 552 L 1158 472" fill="none" stroke="#247bb8" stroke-width="3" stroke-dasharray="8 6"/>
+<path d="M 1072 472 Q 1012 494 960 529 Q 946 552 950 616" fill="none" stroke="#247bb8" stroke-width="3" stroke-dasharray="8 6"/>
+<path d="M 1158 472 Q 1218 494 1270 529 Q 1284 552 1280 616" fill="none" stroke="#247bb8" stroke-width="3" stroke-dasharray="8 6"/>
+<!-- Horizontal shoulder slope reference -->
+<line x1="948" y1="486" x2="1282" y2="486" stroke="#82909f" stroke-width="1.5" stroke-dasharray="4 5"/>
+<!-- Measurement arrows: Face width & Neck width & Shoulder width -->
+<line x1="1047" y1="308" x2="1183" y2="308" stroke="#247bb8" stroke-width="2.2" marker-start="url(#ar247bb8r)" marker-end="url(#ar247bb8)"/>
+<line x1="1082" y1="432" x2="1148" y2="432" stroke="#bd8532" stroke-width="2.5" marker-start="url(#arbd8532r)" marker-end="url(#arbd8532)"/>
+<line x1="970" y1="718" x2="1260" y2="718" stroke="#247bb8" stroke-width="2.2" marker-start="url(#ar247bb8r)" marker-end="url(#ar247bb8)"/>
+<text x="1194" y="314" font-family="Meiryo, sans-serif" font-size="16" font-weight="700" fill="#247bb8">顔幅</text>
+<text x="1164" y="438" font-family="Meiryo, sans-serif" font-size="17" font-weight="700" fill="#bd8532">首幅 ÷ 顔幅を原画比較</text>
+<text x="1115" y="744" font-family="Meiryo, sans-serif" font-size="16" font-weight="700" fill="#247bb8" text-anchor="middle">肩幅 ÷ 頭幅の比</text>
+<!-- Callouts Right (all outside silhouette) -->
+<text x="790" y="454" font-family="Meiryo, sans-serif" font-size="18" font-weight="700" fill="#bd8532">首→僧帽筋→肩先</text>
+<text x="790" y="476" font-family="Meiryo, sans-serif" font-size="16" font-weight="400" fill="#bd8532">滑らかな S/緩曲線</text>
+<line x1="946" y1="468" x2="1028" y2="496" stroke="#bd8532" stroke-width="2" marker-end="url(#arbd8532)"/>
+<text x="786" y="616" font-family="Meiryo, sans-serif" font-size="17" font-weight="700" fill="#258c71">左右対称の肩傾斜角</text>
+<text x="786" y="638" font-family="Meiryo, sans-serif" font-size="15" font-weight="400" fill="#258c71">（原画角度と一致）</text>
+<line x1="910" y1="594" x2="962" y2="540" stroke="#258c71" stroke-width="2" marker-end="url(#ar258c71)"/>
+<text x="1292" y="544" font-family="Meiryo, sans-serif" font-size="17" font-weight="700" fill="#247bb8">素体＋服の2層とも</text>
+<text x="1292" y="567" font-family="Meiryo, sans-serif" font-size="17" font-weight="700" fill="#247bb8">隙間・段差なく整合</text>
+<line x1="1290" y1="552" x2="1270" y2="542" stroke="#247bb8" stroke-width="2" marker-end="url(#ar247bb8)"/>
+<text x="1115" y="592" font-family="Meiryo, sans-serif" font-size="16" font-weight="700" fill="#258c71" text-anchor="middle">鎖骨まわり段差 0</text>
+
+<text x="800" y="800" font-family="Meiryo, sans-serif" font-size="20" font-weight="400" fill="#182d45">正面・背面で「首幅 ÷ 顔幅」と「肩幅 ÷ 頭幅」が原画と一致。</text>
+<text x="800" y="832" font-family="Meiryo, sans-serif" font-size="20" font-weight="400" fill="#182d45">首→僧帽筋→肩先へ折れなく滑らかにつながり、傾斜角も左右対称。</text>
+<text x="800" y="864" font-family="Meiryo, sans-serif" font-size="20" font-weight="400" fill="#182d45">服を隠した素体のみでも、襟や鎖骨の周囲に段差や棚がない。</text>
+<text x="800" y="896" font-family="Meiryo, sans-serif" font-size="20" font-weight="400" fill="#182d45">服ありでは一番内側の布までの距離を保ち、浮きも埋没もない。</text>
+
+<!-- Bottom Steps Card -->
+<rect x="40" y="970" width="1420" height="440" rx="12" fill="#ffffff" stroke="#d9e3ed" stroke-width="2"/>
+<text x="62" y="1012" font-family="Meiryo, sans-serif" font-size="22" font-weight="700" fill="#182d45">手順（横の S 字ライン監査［3節］と組み合わせて正面・斜め45°・背面を監査する）</text>
+<text x="62" y="1056" font-family="Meiryo, sans-serif" font-size="18.5" font-weight="400" fill="#182d45">① 原画と同縮尺で比率と傾斜角を測る：正面・背面で「首幅 ÷ 顔幅」「肩幅 ÷ 頭幅」と肩の傾斜角（水平すぎ・いかり・なで）を並べる</text>
+<text x="62" y="1096" font-family="Meiryo, sans-serif" font-size="18.5" font-weight="400" fill="#182d45">② 素体と服ありの2層で切り分ける：襟・パフ袖・肩飾りを隠した「素体のみ」と「服あり」の両方で、首→僧帽筋→肩先と鎖骨の段差・L字折れを見る</text>
+<text x="62" y="1136" font-family="Meiryo, sans-serif" font-size="18.5" font-weight="400" fill="#182d45">③ 首付け根の重複面・漏斗面を整理する：体側の重なった漏斗面や蓋面を消し、首下端から胸・鎖骨・肩先へなめらかに広がる面と滑らかな僧帽筋カーブを作る</text>
+<text x="62" y="1176" font-family="Meiryo, sans-serif" font-size="18.5" font-weight="400" fill="#182d45">④ 左右対称性と服との距離を整える：左右の肩高さ・傾斜・鎖骨ラインを対称に揃え、服は一番内側の布までの距離で寄せて重ねの隙間を保つ</text>
+<text x="62" y="1216" font-family="Meiryo, sans-serif" font-size="18.5" font-weight="400" fill="#182d45">⑤ 襟の中の肌色と境界を確かめる：頭側・体側の肌を色分け描画し、襟 V の奥で別色・切り口や未接続面が覗いていないかを確認する</text>
+<text x="62" y="1308" font-family="Meiryo, sans-serif" font-size="19" font-weight="700" fill="#247bb8">確かめ：正面・斜め45°・背面・横を「服あり」と「素体のみ（無地・ワイヤー）」の両方で比較し、</text>
+<text x="62" y="1340" font-family="Meiryo, sans-serif" font-size="19" font-weight="700" fill="#247bb8">横のうなじ S 字ラインおよびリグ後の首回し・腕上げ時の崩れが無いことまで確認する</text>
+
+<!-- Legend -->
+<text x="42" y="1458" font-family="Meiryo, sans-serif" font-size="21" font-weight="400" fill="#82909f">紫 = 頭（点線は首の縁）  ／  緑 = 体の首・鎖骨・肩  ／  赤 = 直す所  ／  青 = 比率計測・服の境界  ／  橙 = 僧帽筋カーブ・首幅</text>
+
+<!-- Provenance band -->
+<g id="lida-provenance" aria-label="© 2026 Lida · 3DCharaMakeSkills-Lida; github.com/Lida-V/3DCharaMakeSkills-Lida">
+  <rect x="0" y="1480" width="1500" height="122" fill="#eef3f8"/>
+  <path d="M 32 1488 H 1468" fill="none" stroke="#b7c7d7" stroke-width="1"/>
+  <text x="32" y="1529" font-family="Meiryo, sans-serif" font-size="31" font-weight="700" fill="#223e57">© 2026 Lida · 3DCharaMakeSkills-Lida</text>
+  <text x="32" y="1568" font-family="Meiryo, sans-serif" font-size="31" fill="#355770">github.com/Lida-V/3DCharaMakeSkills-Lida</text>
+</g>
+</svg>
