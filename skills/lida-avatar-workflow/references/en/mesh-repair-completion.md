@@ -127,6 +127,18 @@ Even coordinate-only changes do not automatically preserve correct relative keys
 
 A whole-mesh snapshot hash normally changes when vertices/faces change. Keep correspondence from original healthy points/faces to repaired geometry and compare allowed-change and preserved regions separately. Equal old indices do not prove correspondence. Report evidence for excluded-region preservation and validation of new faces.
 
+## Welding split-part seams and bend hollow audits (mandatory pre- and post-rig)
+
+![Original schematic showing exposed cavities under bent poses from unwelded split seams, UV-preserving welding vs overlapped layer boundaries, the five-joint bent-pose audit, and continuous chin curve checks](../../assets/part-seam-weld-audit.png)
+
+After Tripo split-part generation, upper/lower or limb retexture splits, or head-to-neck swaps, open cut edges can look closed in the T-pose yet gape open into hollow interiors the moment joints bend. Always insert this step before rigging (stage 4) and re-audit after rigging (stages 5, 7–8, and pre-export):
+
+1. **Detect open boundary edges and disconnected shells**: list single-face `boundary_edges` and closely facing disconnected seams (e.g., `<= 3.5 mm` apart at the waist, shoulder-to-arm-to-wrist, thigh-to-knee-to-ankle/boots, and lower neck). Never run global blind vertex welding across the whole mesh, which fuses separate cloth layers or hair cards into non-manifold branches.
+2. **Weld continuous seams while preserving UVs; overlap intentional layer borders with synced weights**:
+   - **Split cuts that belong to one continuous surface** (waist/torso, upper-arm/forearm, leg/tights cuts): weld or bridge matching boundary vertices while keeping UV loops and material slots intact, and synchronize/average bone weights across the seam.
+   - **Intentional layered boundaries and openings** (collar vs. neck, cuffs, boot tops, hems, mouth/eye openings): preserve the boundary separation, give the outer garment an inward return cuff plus overlap (e.g., `1.5–2.5 cm`), and blend bone weights on the inserted neck/limb end to track neighboring collar/limb bones cleanly.
+3. **Require a five-joint bent-pose hollow audit after rigging**: never pass rigging on T-pose stills alone. Actually bend the armature into **(1) waist forward bend (~35° + twist), (2) raised shoulders + 90° L/R elbows, (3) 90° L/R knees, (4) ~30° ankle flex, and (5) ~25° neck tilt/nod**, inspect front/back/side close-ups for zero exposed cavities or tears, and confirm clean return to Rest `0`.
+
 ## Check normals and face orientation
 
 Generated meshes mix faces with reversed winding, vertices whose custom normals point inward, and single-sided thin membranes. What looks like a hole, dirt, or a dark square can be orientation rather than shape. Check before adding faces or moving vertices.

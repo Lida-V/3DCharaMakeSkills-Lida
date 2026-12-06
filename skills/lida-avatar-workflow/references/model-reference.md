@@ -6,7 +6,7 @@
 
 ## 一緒に取得・配置する
 
-1. [公式Skills 1.15.0の完成配布ZIP](https://github.com/Lida-V/3DCharaMakeSkills-Lida/releases/download/v1.15.0/3DCharaMakeSkills-Lida-1.15.0.zip)を取得し、展開します。参照VRMは約41MBで、このZIPに含まれます。
+1. [公式Skills 1.16.0の完成配布ZIP](https://github.com/Lida-V/3DCharaMakeSkills-Lida/releases/download/v1.16.0/3DCharaMakeSkills-Lida-1.16.0.zip)を取得し、展開します。参照VRMは約41MBで、このZIPに含まれます。
 2. `skills/lida-avatar-workflow`フォルダを、`assets`・`references`・`scripts`・利用条件を含めて丸ごとスキル保存先へコピーします。参照モデルの場所は`assets/model-reference/china-wafuku/ChinaWafuku-Reference-r35.vrm`です。
 3. [モデル専用条件](../assets/model-reference/china-wafuku/MODEL-TERMS.md)を確認し、制作で必要な部位だけをVRM対応ソフトの別セッションで観察します。読むだけでモデル処理や環境変更を始めません。
 
@@ -29,6 +29,12 @@ Blender 5.3で保存しています。作業中のファイルとは別のBlende
 AIへは、例えば次のように渡します。
 
 > スキルに同梱されたエリースのBlendを開き、顔の操作用の骨からシェイプキーと詳細の骨へのドライバーのつながりを一覧にしてください。自分のモデルでは骨の名前・数・値をそのまま写さず、同じ考え方で組む場合の手順と、Blendだけでは分からない点を短く報告してください。ファイルは保存しないでください。
+
+## ファイター（VRM 1.0）
+
+最新のワークフローで制作した完成VRM 1.0を、制作参照モデルとして同梱しています（`assets/model-reference/fighter/Fighter-Reference-r1.vrm`、約36MB）。[モデル専用条件](../assets/model-reference/fighter/MODEL-TERMS.md)はチャイナ和服・エリースと同じ内容で、再配布・改変による販売は禁止です。一式ZIPに同梱され、モデルだけは[単独の公式配布](https://github.com/Lida-V/3DCharaMakeSkills-Lida/releases/tag/model-reference-fighter-r1)からも取得できます。
+
+VRM 1.0 構成はメッシュ16・ノード75・スキン1・内蔵画像7・揺れ鎖1・コライダー2（アニメーション0）です。元VRMのBINおよび公開メタデータ以外のJSONをそのまま保持し、公開作者名と専用条件URLのみ整えています。
 
 ## モデルと資料・コードの条件を分ける
 

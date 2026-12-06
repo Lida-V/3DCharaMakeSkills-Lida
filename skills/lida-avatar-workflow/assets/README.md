@@ -16,7 +16,7 @@
 
 1.15.0以降は、エリースの参照モデル `model-reference/elyse/Elyse-Reference-r1.blend`（フェイシャルリグ付きのBlend）も同梱します。[観察ガイド](../references/model-reference.md#エリースblendフェイシャルリグ付き)を参照し、[モデル専用条件](model-reference/elyse/MODEL-TERMS.md)を適用します。
 
-GitHubのCode / Source code ZIPは保守用ソースです。モデルも一緒に導入する場合は[公式完成配布ZIP](https://github.com/Lida-V/3DCharaMakeSkills-Lida/releases/download/v1.15.0/3DCharaMakeSkills-Lida-1.15.0.zip)を使ってください。
+GitHubのCode / Source code ZIPは保守用ソースです。モデルも一緒に導入する場合は[公式完成配布ZIP](https://github.com/Lida-V/3DCharaMakeSkills-Lida/releases/download/v1.16.0/3DCharaMakeSkills-Lida-1.16.0.zip)を使ってください。
 
 ## 出所と役割
 
@@ -59,6 +59,8 @@ GitHubのCode / Source code ZIPは保守用ソースです。モデルも一緒�
 - `neck-shoulder-line`（自作模式図）：正面・背面から見た首幅÷顔幅・肩幅÷頭幅・肩傾斜角・首→僧帽筋→肩先の滑らかな曲線・素体と服ありの2層整合・左右対称の監査項目。
 - `eyelid-closure-audit`（自作模式図）：ワールドX軸単純回転による目尻跳ね上がりとキャラ固有 `u ∈ [0, 1]` 閉鎖曲線、3D二重格納と眼窩白目/黄色残滓・滲み除去、口縁局所細分割＋Taubin平滑化と上下歯アーチ、および識別色レンダー＋レイキャスト 0 リーク等を含む「表情の5本柱監査」。
 - `facial-rig-animation`（自作模式図）：エリースの作例における非破壊 4 層ボーン構成（`Body` / `Face_Master` / `Hair_Face` / `Face_Detail`：鼻・3 節舌・独立歯・前髪/横髪揺れ）、頬〜顎 C² ウェイト平滑化＋大開口叫び整合、および閉口感情の二重重ねを防ぐ排他正規化ブレンドのアニメーション構成。
+- `part-seam-weld-audit`（自作模式図）：未結合分割パーツ（腰・肩/腕・足首・首）が曲げポーズで空洞露出する原因と、連続面の UV 保持溶接／意図的レイヤー境界の重ね代＋同一ウェイト化、リグ後 5 関節曲げ空洞監査（腰・肘・膝・足首・首）、および開口時の下唇〜顎先連続 C² 減衰＋90°真横段差監査。
+- `vowel-playback`（自作模式図）：5母音の開口幅・高さと、中間形状で確認するVRMの顔・上下歯の割り当て。
 
 模式図は制作記録の方法を整理したもので、実モデルの修正前後・採用済み成果を新たに示すものではありません。実エッジ、破線の案、模式図を取り違えない。[膝の図の読み方](../references/knee-edge-placement.md)。
 
@@ -66,6 +68,6 @@ GitHubのCode / Source code ZIPは保守用ソースです。モデルも一緒�
 
 ## 資料単体で分かる出典表示
 
-全42組のSVGとPNGは、説明の下へ余白を足し、「© 2026 Lida · 3DCharaMakeSkills-Lida」と `github.com/Lida-V/3DCharaMakeSkills-Lida` を表示しています。本文・線・矢印を覆う透かしではなく、画像だけで共有された時の来歴表示です。
+全44組のSVGとPNGは、説明の下へ余白を足し、「© 2026 Lida · 3DCharaMakeSkills-Lida」と `github.com/Lida-V/3DCharaMakeSkills-Lida` を表示しています。本文・線・矢印を覆う透かしではなく、画像だけで共有された時の来歴表示です。
 
 SVGの元の図形・文字は保持し、PNGはそのSVGから描画しています。PNGとSVGの両方で出典帯が読めることを確認して更新してください。表示の追加で利用条件を変更してはいません。

@@ -94,6 +94,11 @@ DEFAULTS = {
     "steps": 4,                 # in-between steps per pose (0.25, 0.5, ...)
     "stretch": 1.5,             # an edge longer than this multiple of its rest length ...
     "stretch_mm": 3.0,          # ... and longer by more than this counts as stretched
+    "compress": 0.45,           # an edge shorter than this multiple of its rest length ...
+    "compress_mm": 1.5,         # ... and shorter by more than this counts as compressed/pinched
+    "area_collapse": 0.30,      # a hand triangle whose posed area falls below this multiple of its rest area counts as collapsed
+    "thumb_gap_radius": 0.75,   # solved thumb gap above this multiple of thumb radius warns (float check)
+    "fixed_thumb_gap_radius": 1.25,  # raw fixed fist thumb gap above this multiple of thumb radius warns
     "cross_tolerance_mm": 1.0,  # crossing curves shorter than this are not warned about
     "spot_mm": 3.0,
     "follower_drift_mm": 1.0,   # a nail or other follower moving more than this against the skin under it is warned about
@@ -150,7 +155,7 @@ LABEL_GLYPHS = {   # 5 x 7 capitals, enough for BEFORE / AFTER
     "T": ("#####", "..#..", "..#..", "..#..", "..#..", "..#..", "..#.."),
 }
 UNVERIFIED = [
-    "whether the grips look right: fist shape, how far the thumb wraps, knuckle shape (render and look)",
+    "whether the grips look right visually: subtle silhouette, knuckle aesthetics and final stylisation (render and look)",
     "the shape of the hand itself (a short thumb or thin fingers are not fixed by joints or weights)",
     "joints marked 'prior' in the report: the mesh showed no crease, knuckle or loop gathering there",
     "gloves, rings and other soft or shared meshes on the finger bones (only --rigid-followers pieces are re-weighted)",
@@ -1090,6 +1095,11 @@ class HandModel:
         edges = hand["edges"]
         self.edges = edges[mask[edges].all(1)]
         self.rest_length = np.linalg.norm(self.points[self.edges[:, 0]] - self.points[self.edges[:, 1]], axis=1)
+        if len(self.triangles):
+            p0 = self.points[self.triangles[:, 0]]
+            self.rest_area = 0.5 * np.linalg.norm(np.cross(self.points[self.triangles[:, 1]] - p0, self.points[self.triangles[:, 2]] - p0), axis=1)
+        else:
+            self.rest_area = np.zeros(0, float)
         self.thumb_pose = {}                       # pose name -> (metacarpal, proximal, distal, oppose) from fit_thumb
         thumb_or_palm = (self.triangle_labels == 1)
         self.thumb_triangles = self.triangles[thumb_or_palm]
@@ -1154,6 +1164,34 @@ class HandModel:
         new_length = np.linalg.norm(moved[self.edges[:, 0]] - moved[self.edges[:, 1]], axis=1)
         stretched = (new_length > options["stretch"] * self.rest_length) & ((new_length - self.rest_length) * unit > options["stretch_mm"])
         return groups, int(stretched.sum()), found
+
+    def surface_collapse(self, moved, options):
+        """Measure severe edge compression and face-area collapse (dents/pinches) in a posed hand."""
+        unit = self.hand["unit_mm"]
+        new_length = np.linalg.norm(moved[self.edges[:, 0]] - moved[self.edges[:, 1]], axis=1)
+        compressed = (
+            (self.rest_length > 1e-9)
+            & (new_length < options["compress"] * self.rest_length)
+            & ((self.rest_length - new_length) * unit > options["compress_mm"])
+        )
+        if len(self.triangles):
+            p0 = moved[self.triangles[:, 0]]
+            new_area = 0.5 * np.linalg.norm(np.cross(moved[self.triangles[:, 1]] - p0, moved[self.triangles[:, 2]] - p0), axis=1)
+            valid = self.rest_area > 1e-10
+            ratios = np.where(valid, new_area / np.maximum(self.rest_area, 1e-12), 1.0)
+            collapsed = valid & (ratios < options["area_collapse"])
+            thumb_palm = collapsed & ((self.triangle_labels == 0) | (self.triangle_labels == 1))
+            min_ratio = float(ratios[valid].min()) if valid.any() else 1.0
+        else:
+            collapsed = np.zeros(0, bool)
+            thumb_palm = np.zeros(0, bool)
+            min_ratio = 1.0
+        return {
+            "compressed_edges": int(compressed.sum()),
+            "collapsed_faces": int(collapsed.sum()),
+            "thumb_palm_collapsed_faces": int(thumb_palm.sum()),
+            "min_area_ratio": round(min_ratio, 3),
+        }
 
 
 THUMB_GOALS = {"grip": ("wrap", "Index"), "fist": ("wrap", "Index"), "point": ("wrap", "Middle"),
@@ -1271,11 +1309,20 @@ def check_poses(model, poses, options):
     for name in poses:
         worst = {}
         stretched_max = 0
+        compressed_max = 0
+        collapsed_max = 0
+        thumb_palm_collapsed_max = 0
+        min_area_ratio = 1.0
         for step in range(1, options["steps"] + 1):
             scale = step / options["steps"]
             moved = model.pose(name, scale)
             groups, stretched, found = model.metrics(moved, options)
+            collapse = model.surface_collapse(moved, options)
             stretched_max = max(stretched_max, stretched)
+            compressed_max = max(compressed_max, collapse["compressed_edges"])
+            collapsed_max = max(collapsed_max, collapse["collapsed_faces"])
+            thumb_palm_collapsed_max = max(thumb_palm_collapsed_max, collapse["thumb_palm_collapsed_faces"])
+            min_area_ratio = min(min_area_ratio, collapse["min_area_ratio"])
             for key, value in groups.items():
                 base = rest_groups.get(key, {"curve_mm": 0.0, "spots": 0})
                 new_curve = max(0.0, value["curve_mm"] - base["curve_mm"])
@@ -1290,18 +1337,42 @@ def check_poses(model, poses, options):
         if name in ("fist", "grip"):
             index_mid = final[np.nonzero(model.hand["labels"] == 2)[0]].mean(0)
             reach["thumb_to_index_mm"] = round(float(np.linalg.norm(_thumb_tip(model, final) - index_mid)) * unit, 2)
-        entry = {"pose": name, "angles": POSES[name], "crossings": worst, "stretched_edges_max": stretched_max, **reach}
+        entry = {
+            "pose": name,
+            "angles": POSES[name],
+            "crossings": worst,
+            "stretched_edges_max": stretched_max,
+            "compressed_edges_max": compressed_max,
+            "collapsed_faces_max": collapsed_max,
+            "thumb_palm_collapsed_faces_max": thumb_palm_collapsed_max,
+            "min_area_ratio": round(min_area_ratio, 3),
+            **reach,
+        }
+        thumb_radius_mm = model.hand["fingers"]["Thumb"]["radius"] * unit
         if name in thumb_table:
             entry["thumb"] = thumb_table[name]
-            if thumb_table[name]["gap_mm"] > 2.0 * model.hand["fingers"]["Thumb"]["radius"] * unit:
-                warnings.append("%s: the thumb stays %.0f mm short of its goal (%s); look at the thumb length and its base"
+            if thumb_table[name]["gap_mm"] > options["thumb_gap_radius"] * thumb_radius_mm:
+                warnings.append("%s: the thumb stays %.1f mm short of its goal (%s); look at the thumb roll, length and base"
                                 % (name, thumb_table[name]["gap_mm"], thumb_table[name]["goal"]))
+        if name == "fist":
+            raw_thumb = tuple(POSES["fist"]["thumb"]) + (POSES["fist"].get("oppose", 0.0),)
+            _raw_cost, raw_gap, raw_cross = thumb_cost(model, "fist", raw_thumb)
+            entry["fixed_thumb"] = {"gap_mm": round(raw_gap, 2), "crossing_mm": round(raw_cross, 2)}
+            if raw_gap > options["fixed_thumb_gap_radius"] * thumb_radius_mm:
+                warnings.append("%s: fixed-preset thumb floats %.1f mm away from the curled fingers (threshold %.1f mm)"
+                                % (name, raw_gap, options["fixed_thumb_gap_radius"] * thumb_radius_mm))
         results.append(entry)
         for key, value in worst.items():
             if value["kind"] in ("fingers", "fold") and value["curve_mm"] > options["cross_tolerance_mm"]:
                 warnings.append("%s: %s crosses %.1f mm (%d spots) at %d%%" % (name, key, value["curve_mm"], value["spots"], round(value["at"] * 100)))
         if stretched_max:
             warnings.append("%s: %d edges stretch past %.1fx and %.0f mm" % (name, stretched_max, options["stretch"], options["stretch_mm"]))
+        if collapsed_max:
+            warnings.append("%s: %d faces collapse below %.2fx area (min ratio %.2f; %d around thumb/palm: check dent/weights)"
+                            % (name, collapsed_max, options["area_collapse"], min_area_ratio, thumb_palm_collapsed_max))
+        if compressed_max:
+            warnings.append("%s: %d edges compress below %.2fx and %.1f mm (pinch/dent risk)"
+                            % (name, compressed_max, options["compress"], options["compress_mm"]))
     return {"rest_crossings": rest_groups, "poses": results}, warnings, marks
 
 
@@ -1353,11 +1424,18 @@ def check_metrics(report):
             for key, value in (entry.get("crossings") or {}).items():
                 rows[(side, pose, "crossing " + key)] = (float(value.get("curve_mm", 0.0)), "mm")
             rows[(side, pose, "stretched edges")] = (float(entry.get("stretched_edges_max", 0)), "count")
+            if "compressed_edges_max" in entry:
+                rows[(side, pose, "compressed edges")] = (float(entry["compressed_edges_max"]), "count")
+            if "collapsed_faces_max" in entry:
+                rows[(side, pose, "collapsed faces")] = (float(entry["collapsed_faces_max"]), "count")
             thumb = entry.get("thumb") or {}
             if "gap_mm" in thumb:
                 rows[(side, pose, "thumb gap")] = (float(thumb["gap_mm"]), "mm")
             if "crossing_mm" in thumb:
                 rows[(side, pose, "thumb crossing")] = (float(thumb["crossing_mm"]), "mm")
+            fixed_thumb = entry.get("fixed_thumb") or {}
+            if "gap_mm" in fixed_thumb:
+                rows[(side, pose, "fixed thumb gap")] = (float(fixed_thumb["gap_mm"]), "mm")
         for name, row in (hand.get("followers") or {}).items():
             for pose, value in (row.get("drift_mm") or {}).items():
                 rows[(side, pose, "drift of " + name)] = (float(value), "mm")

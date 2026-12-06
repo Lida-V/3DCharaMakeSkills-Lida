@@ -43,7 +43,7 @@
 
 - このリポジトリは一般公開。LidaAngelToon は別管理の別配布で、Skillsの利用に必須化しない。公開範囲の変更とライセンスの変更はユーザーの明示の指示に従い、公開準備から公開の許可を推定しない。GitHubへの通常の更新も依頼の範囲で行う。
 - 商用利用を制限しない。手順を読んでモデル等を作る場合、成果物へのクレジットは不要。公開アプリ・派生Skillsへ組み込む時は出典を残す。スキルを読んだだけで他プロジェクトへ書き込まず、公開物を作る依頼の範囲で出典を書く。
-- 参照モデル（チャイナ和服新キャラ r35 のVRMと、エリースのフェイシャルリグ付きBlend）は、公式の完成ZIPとスキル内 `assets/model-reference/china-wafuku/`・`assets/model-reference/elyse/` に同梱する。許可されたモデルは `scripts/validate.py` の `REFERENCE_SPECS` の表だけで、manifest は `bundled_reference_model`（VRM）と `additional_reference_models`（Blend）に宣言する。モデル本体の再配布・改変販売は禁止で、モデルを含む一式ZIPの利用者再配布も不可。モデルを除く文書・コードは各ライセンスのまま。保守用ソースには固定の取得元とSHAを記録し、`build_package.py --fetch-reference-model` で明示して復元する。完成ZIPとCode/Source ZIPを導入案内で混同しない。宣言した参照モデル以外の大容量ファイル・VRM・FBXを入れない。
+- 参照モデル（チャイナ和服新キャラ r35 のVRM、エリースのフェイシャルリグ付きBlend、ファイター r1 のVRM）は、公式の完成ZIPとスキル内 `assets/model-reference/china-wafuku/`・`assets/model-reference/elyse/`・`assets/model-reference/fighter/` に同梱する。許可されたモデルは `scripts/validate.py` の `REFERENCE_SPECS` の表だけで、manifest は `bundled_reference_model`（r35 VRM）と `additional_reference_models`（エリース Blend・ファイター VRM）に宣言する。モデル本体の再配布・改変販売は禁止で、モデルを含む一式ZIPの利用者再配布も不可。モデルを除く文書・コードは各ライセンスのまま。保守用ソースには固定の取得元とSHAを記録し、`build_package.py --fetch-reference-model` で明示して復元する。完成ZIPとCode/Source ZIPを導入案内で混同しない。宣言した参照モデル以外の大容量ファイル・VRM・FBXを入れない。
 - 新しい収録物は manifest へ明示する。`files` と翻訳の対応は並べ替えず末尾へ足す。スキル内の文書からスキルの外（`tests/` など）へリンクしない。
 
 ## 変更の後
@@ -51,3 +51,5 @@
 - `python scripts/validate.py`、`python -m unittest discover -s tests`、`python scripts/build_package.py` を実行する。ビルドには参照モデルが要る。
 - 書き込めない一時領域では、環境変数 `LIDA_DISTRIBUTION_TEST_TEMP`（と `TMP`・`TEMP`）を作業フォルダの外の書ける場所へ向ける。作業フォルダに一時ファイルを残すと、manifest に無いファイルとして検査が止まる。
 - コミットの作者は Lida。Claude などの共同作成者の行を入れない。push・PR・マージ・Release はユーザーの指示があってから行う。
+
+- 母音の確認では、メッシュの同名キーを直接動かした結果と、書き出したVRMプリセットを動かした結果を分ける。顔と歯が別キーなら各部品への割り当てを調べる。すぼめ口は通常顔と同倍率の全顔を先に並べ、左右の頬、鼻から顎までの長さ、斜めから見た口角脇を確認する。

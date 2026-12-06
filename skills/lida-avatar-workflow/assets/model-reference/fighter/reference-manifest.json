@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "model": "Fighter",
+  "author": "Lida",
+  "version": "r1-reference-1",
+  "source_version": "r1 / v1.0",
+  "format": "VRM 1.0",
+  "source_vrm_sha256": "79d1524b9fc26bba742d56af1677d587abb80424175627da124c5283afce419d",
+  "distribution_vrm_sha256": "701977a248625fd93afa12d6c2f975f494891c70f332de69b28969c4b1013ca2",
+  "distribution_vrm_bytes": 35919928,
+  "official_source": "https://github.com/Lida-V/3DCharaMakeSkills-Lida",
+  "terms_url": "https://github.com/Lida-V/3DCharaMakeSkills-Lida/blob/model-reference-fighter-r1/skills/lida-avatar-workflow/assets/model-reference/fighter/MODEL-TERMS.md",
+  "redistribution": false,
+  "sale_of_modified_versions": false,
+  "purpose": "Production-reference component physically included in the official complete Skills ZIP",
+  "metadata_only_changes": [
+    "avatarPermission",
+    "commercialUsage",
+    "copyrightInformation",
+    "creditNotation",
+    "modification",
+    "name",
+    "otherLicenseUrl",
+    "version"
+  ],
+  "bin_unchanged": true,
+  "json_outside_vrm_meta_unchanged": true,
+  "counts": {
+    "meshes": 16,
+    "nodes": 75,
+    "skins": 1,
+    "images": 7,
+    "animations": 0,
+    "springs": 1,
+    "colliders": 2
+  },
+  "limitations": [
+    "Exported triangle topology, not original edit topology",
+    "No native LidaAngelToon node graph or target-engine acceptance guarantee",
+    "No reference dance or motion files"
+  ],
+  "embedded_terms_url": "https://github.com/Lida-V/3DCharaMakeSkills-Lida/blob/model-reference-fighter-r1/model-reference/fighter/MODEL-TERMS.md"
+}

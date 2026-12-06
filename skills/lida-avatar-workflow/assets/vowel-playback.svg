@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="780" viewBox="0 0 1120 780" role="img" aria-labelledby="title desc">
+<title id="title">母音の輪郭と、VRMで動く部品</title>
+<desc id="desc">正面の模式図。通常顔とカメラを固定し、い・えの開口高、う・おの幅と丸みを比較する。後半はあからいへの重みの推移と顔・上下歯への割り当てを示す。</desc>
+<rect width="1120" height="780" fill="#f2f5f5"/>
+<g font-family="Meiryo, sans-serif" fill="#16373e">
+<text x="48" y="62" font-size="38" font-weight="bold">母音の輪郭と、VRMで動く部品</text>
+<text x="48" y="103" font-size="21">模式図　｜　顔全体で頬・鼻・顎を通常顔と比較してから、口元を拡大</text>
+<rect x="38" y="134" width="1044" height="299" rx="18" fill="#ffffff"/>
+<text x="64" y="179" font-size="24" font-weight="bold">1　開口幅と高さを見る</text>
+<g stroke="#b4c5c5" stroke-width="2" stroke-dasharray="5 5"><path d="M76 286H1040"/></g>
+<g fill="#823f4a">
+<path d="M78 278 Q138 238 198 278 Q163 368 108 314 Q88 295 78 278Z"/>
+<path d="M248 279 Q323 287 398 279 Q323 308 248 279Z"/>
+<ellipse cx="532" cy="286" rx="29" ry="16"/>
+<path d="M659 277 Q721 264 787 277 Q727 344 659 277Z"/>
+<ellipse cx="946" cy="285" rx="39" ry="33"/>
+</g>
+<g text-anchor="middle" font-size="23" font-weight="bold">
+<text x="138" y="228">あ　aa</text><text x="323" y="228">い　ih</text><text x="532" y="228">う　ou</text><text x="723" y="228">え　ee</text><text x="946" y="228">お　oh</text>
+</g>
+<g text-anchor="middle" font-size="18">
+<text x="138" y="367">大きく開く</text><text x="323" y="367">横長・浅い</text><text x="532" y="367">小さくすぼめる</text><text x="723" y="367">いより縦に開く</text><text x="946" y="367">丸く開く</text></g>
+<text x="64" y="407" font-size="17" fill="#50676a">点線は高さの比較用。口角・舌・歯の見え方は、そのキャラクターの設定画に合わせる。</text>
+<rect x="38" y="453" width="1044" height="222" rx="18" fill="#ffffff"/>
+<text x="64" y="495" font-size="24" font-weight="bold">2　書き出したVRMで、母音の切り替わりを再生する</text>
+<g font-size="22"><text x="76" y="548">あ 100%</text><text x="207" y="548" fill="#26766e">→</text><text x="252" y="548">あ 50% ＋ い 50%</text><text x="491" y="548" fill="#26766e">→</text><text x="539" y="548">い 100%</text><text x="675" y="548" fill="#26766e">→</text><text x="726" y="548">通常顔（両方 0%）</text></g>
+<path d="M69 576H1048" stroke="#cad8d8"/>
+<text x="74" y="614" font-size="21" fill="#22675f">VRMの母音 → 顔・上歯・下歯の各ターゲット</text>
+<text x="74" y="649" font-size="18">別メッシュの歯をキーで動かす構成例。途中で歯だけ残る場合は、部品ごとの割り当てを調べる。</text>
+</g>
+<g id="lida-provenance" font-family="Meiryo, sans-serif"><rect x="0" y="699" width="1120" height="81" fill="#e2ecea"/><text x="48" y="731" font-size="20" font-weight="bold" fill="#16373e">© 2026 Lida · 3DCharaMakeSkills-Lida</text><text x="48" y="761" font-size="19" fill="#35585c">github.com/Lida-V/3DCharaMakeSkills-Lida</text></g>
+</svg>

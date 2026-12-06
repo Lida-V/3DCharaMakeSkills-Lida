@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1520" viewBox="0 0 1500 1520">
+<defs>
+  <marker id="ar182d45" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#182d45"/></marker>
+  <marker id="arc44957" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#c44957"/></marker>
+  <marker id="ar247bb8" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#247bb8"/></marker>
+  <marker id="ar258c71" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#258c71"/></marker>
+  <marker id="arbd8532" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#bd8532"/></marker>
+</defs>
+
+<!-- Main Canvas -->
+<rect width="1500" height="1398" fill="#f3f6fa"/>
+<text x="38" y="60" font-family="Meiryo, sans-serif" font-size="33" font-weight="700" fill="#182d45">パーツ分割境界の溶接・空洞防止 ＆ 開口時顎プロファイル監査</text>
+<text x="38" y="102" font-family="Meiryo, sans-serif" font-size="20.5" font-weight="400" fill="#82909f">自作模式図：リグ前後に関節切り口の未結合空洞を潰し、開口時の顎先段差を 90° 真横＋クレイで検証する</text>
+
+<!-- Card 1 (Top Left): Unwelded Split Parts Hollow -->
+<rect x="40" y="130" width="690" height="610" rx="12" fill="#ffffff" stroke="#d9e3ed" stroke-width="2"/>
+<text x="64" y="175" font-family="Meiryo, sans-serif" font-size="23.5" font-weight="700" fill="#c44957">① 未結合のまま曲げると空洞が露出する原因（NG）</text>
+
+<!-- Left schematic: T-pose looks closed -->
+<rect x="64" y="200" width="295" height="310" rx="10" fill="#fff7f7" stroke="#ebb8be" stroke-width="1.8"/>
+<text x="211" y="232" text-anchor="middle" font-family="Meiryo, sans-serif" font-size="17.5" font-weight="700" fill="#182d45">Tポーズでは閉じて見える</text>
+<!-- Upper & lower tube touching at Z seam -->
+<path d="M162 260 L260 260 L254 345 L168 345 Z" fill="#dceaf7" stroke="#247bb8" stroke-width="2"/>
+<path d="M168 349 L254 349 L264 445 L158 445 Z" fill="#e6ecf2" stroke="#64788c" stroke-width="2"/>
+<line x1="150" y1="347" x2="272" y2="347" stroke="#c44957" stroke-width="3" stroke-dasharray="6,4"/>
+<text x="211" y="482" text-anchor="middle" font-family="Meiryo, sans-serif" font-size="14.5" fill="#c44957">切り口同士が接しているだけ</text>
+
+<!-- Arrow to Bent Pose -->
+<line x1="366" y1="355" x2="404" y2="355" stroke="#c44957" stroke-width="3.5" marker-end="url(#arc44957)"/>
+
+<!-- Right schematic: Bent pose opens hollow cavity -->
+<rect x="412" y="200" width="295" height="310" rx="10" fill="#fff3f4" stroke="#d86c77" stroke-width="2"/>
+<text x="559" y="232" text-anchor="middle" font-family="Meiryo, sans-serif" font-size="17.5" font-weight="700" fill="#c44957">曲げると境界が裂けて空洞に！</text>
+<!-- Hollow dark interior + parted rim -->
+<ellipse cx="555" cy="346" rx="44" ry="20" fill="#231824" stroke="#c44957" stroke-width="2.2"/>
+<path d="M510 256 L602 266 L594 338 L516 326 Z" fill="#dceaf7" stroke="#247bb8" stroke-width="2"/>
+<path d="M518 362 L596 356 L622 444 L538 456 Z" fill="#e6ecf2" stroke="#64788c" stroke-width="2"/>
+<text x="556" y="351" text-anchor="middle" font-family="Meiryo, sans-serif" font-size="14" font-weight="700" fill="#ffffff">空洞露出</text>
+<text x="559" y="482" text-anchor="middle" font-family="Meiryo, sans-serif" font-size="14.5" fill="#c44957">重み差・開いた切り口から中が見える</text>
+
+<!-- Causes box -->
+<rect x="64" y="530" width="643" height="186" rx="10" fill="#fcf5f6" stroke="#ecd2d6" stroke-width="1.6"/>
+<text x="84" y="564" font-family="Meiryo, sans-serif" font-size="17" font-weight="700" fill="#c44957">よくある見落とし箇所（Tripo 分割・再テクスチャ分割・頭差し替え）</text>
+<text x="84" y="596" font-family="Meiryo, sans-serif" font-size="15.5" fill="#182d45">・腰／胴（上下分割の境界） ・肩〜上腕〜前腕〜手首の分割断面</text>
+<text x="84" y="626" font-family="Meiryo, sans-serif" font-size="15.5" fill="#182d45">・太もも〜膝〜足首／ブーツ接続 ・首下端と襟内側の未追従隙間</text>
+<text x="84" y="660" font-family="Meiryo, sans-serif" font-size="15" font-weight="700" fill="#4f6478">※ 静止ポーズ検査だけでは通過し、実際の関節曲げ（5〜90°）で発覚する。</text>
+<text x="84" y="690" font-family="Meiryo, sans-serif" font-size="15" fill="#4f6478">※ 逆に全頂点の一括溶接は、別層衣装や髪カードまで誤結合するため禁止。</text>
+
+<!-- Card 2 (Top Right): Boundary Classification & Weld + Weight Sync -->
+<rect x="770" y="130" width="690" height="610" rx="12" fill="#ffffff" stroke="#d9e3ed" stroke-width="2"/>
+<text x="794" y="175" font-family="Meiryo, sans-serif" font-size="23.5" font-weight="700" fill="#258c71">② 分割境界の分類施工（UV 保持溶接 ＋ レイヤー境界処理）</text>
+
+<!-- Pattern A: Same continuous surface -->
+<rect x="794" y="200" width="642" height="242" rx="10" fill="#f3fbf7" stroke="#8fd0b9" stroke-width="1.8"/>
+<text x="814" y="234" font-family="Meiryo, sans-serif" font-size="18" font-weight="700" fill="#258c71">A. 連続面・分割切断面（腰／胴・上腕／前腕・脚・首〜肩）</text>
+<!-- Small weld diagram -->
+<rect x="814" y="252" width="230" height="166" rx="8" fill="#ffffff" stroke="#bfe2d2" stroke-width="1.5"/>
+<path d="M846 274 L1012 274 L1006 334 L852 334 Z" fill="#dceaf7" stroke="#247bb8" stroke-width="2"/>
+<path d="M852 336 L1006 336 L1016 398 L842 398 Z" fill="#d9f2e6" stroke="#258c71" stroke-width="2"/>
+<circle cx="876" cy="335" r="5" fill="#258c71"/>
+<circle cx="912" cy="335" r="5" fill="#258c71"/>
+<circle cx="948" cy="335" r="5" fill="#258c71"/>
+<circle cx="984" cy="335" r="5" fill="#258c71"/>
+<text x="929" y="362" text-anchor="middle" font-family="Meiryo, sans-serif" font-size="14" font-weight="700" fill="#258c71">UV 保持のまま結合</text>
+<text x="929" y="384" text-anchor="middle" font-family="Meiryo, sans-serif" font-size="13.5" fill="#4f6478">位置＋ウェイト同一化</text>
+
+<text x="1064" y="280" font-family="Meiryo, sans-serif" font-size="15.5" fill="#182d45">1. 近接境界エッジペアを検出（例 ≦ 3.5 mm）</text>
+<text x="1064" y="314" font-family="Meiryo, sans-serif" font-size="15.5" fill="#182d45">2. <tspan font-weight="700" fill="#258c71">UV・材質境界を壊さず</tspan>対応頂点を溶接／ブリッジ</text>
+<text x="1064" y="348" font-family="Meiryo, sans-serif" font-size="15.5" fill="#182d45">3. 境界両側のボーンウェイトを平均・正規化統一</text>
+<text x="1064" y="382" font-family="Meiryo, sans-serif" font-size="15" fill="#4f6478">→ 曲げても断面が開かず、法線・UV ズレも 0</text>
+
+<!-- Pattern B: Intentional Layer Boundary -->
+<rect x="794" y="458" width="642" height="258" rx="10" fill="#f7fafd" stroke="#8ec2e6" stroke-width="1.8"/>
+<text x="814" y="492" font-family="Meiryo, sans-serif" font-size="18" font-weight="700" fill="#247bb8">B. 意図的レイヤー境界（襟・袖口・ブーツ口・裾）＝溶接せず重ね代</text>
+<!-- Overlap diagram -->
+<rect x="814" y="512" width="230" height="180" rx="8" fill="#ffffff" stroke="#bfd9ee" stroke-width="1.5"/>
+<!-- Inner skin tube extending inside -->
+<path d="M882 528 L976 528 L976 664 L882 664 Z" fill="#fde9df" stroke="#c48a6c" stroke-width="2"/>
+<!-- Outer sleeve/boot cuff with inward return -->
+<path d="M852 586 L880 586 L880 618 L864 618 L864 676 L994 676 L994 618 L978 618 L978 586 L1006 586 L1006 680 L852 680 Z" fill="#dceaf7" stroke="#247bb8" stroke-width="1.8"/>
+<line x1="882" y1="606" x2="976" y2="606" stroke="#247bb8" stroke-width="2" stroke-dasharray="5,4"/>
+<text x="929" y="556" text-anchor="middle" font-family="Meiryo, sans-serif" font-size="13.5" font-weight="700" fill="#7a4e37">身体筒（奥へ挿入）</text>
+<text x="929" y="646" text-anchor="middle" font-family="Meiryo, sans-serif" font-size="13.5" font-weight="700" fill="#247bb8">折り返し＋重ね代</text>
+
+<text x="1064" y="544" font-family="Meiryo, sans-serif" font-size="15.5" fill="#182d45">1. 外装側へ<tspan font-weight="700" fill="#247bb8">内向き折り返し</tspan>を持たせ断面を隠す</text>
+<text x="1064" y="578" font-family="Meiryo, sans-serif" font-size="15.5" fill="#182d45">2. 身体側を衣装内側へ十分な重ね代（例 1.5〜2.5 cm）</text>
+<text x="1064" y="612" font-family="Meiryo, sans-serif" font-size="15.5" fill="#182d45">3. 重なり端同士のボーンウェイトを近傍から追従補間</text>
+<text x="1064" y="646" font-family="Meiryo, sans-serif" font-size="14.5" fill="#4f6478">   （例：首下端 ↔ 襟・Neck/Spine 比率合わせ）</text>
+<text x="1064" y="678" font-family="Meiryo, sans-serif" font-size="13.5" font-weight="700" fill="#247bb8">※ 意図的開口（口・目・袖口・裾）は残し、接部のみ処理</text>
+
+<!-- Card 3 (Bottom Left): Mandatory 5-Joint Bend Hollow Audit -->
+<rect x="40" y="770" width="690" height="540" rx="12" fill="#ffffff" stroke="#d9e3ed" stroke-width="2"/>
+<text x="64" y="815" font-family="Meiryo, sans-serif" font-size="23.5" font-weight="700" fill="#7558e4">③ 必須：リグ後 5 関節曲げ空洞監査（Step 4 / Step 5 / 最終）</text>
+<text x="64" y="850" font-family="Meiryo, sans-serif" font-size="16" fill="#4f6478">T ポーズだけで合格にせず、実際にアーマチュアを曲げて空洞・裂け 0 を確認する</text>
+
+<!-- 5 joint audit badges -->
+<rect x="64" y="876" width="310" height="86" rx="8" fill="#f7f5ff" stroke="#c8bcf5" stroke-width="1.6"/>
+<text x="82" y="908" font-family="Meiryo, sans-serif" font-size="17" font-weight="700" fill="#5e44d8">1. 腰前屈（約 35°）＋ひねり</text>
+<text x="82" y="938" font-family="Meiryo, sans-serif" font-size="14.5" fill="#182d45">ウエスト上下分割の隙間・腰背中裂け 0</text>
+
+<rect x="394" y="876" width="310" height="86" rx="8" fill="#f7f5ff" stroke="#c8bcf5" stroke-width="1.6"/>
+<text x="412" y="908" font-family="Meiryo, sans-serif" font-size="17" font-weight="700" fill="#5e44d8">2. 肩上げ＋左右肘 90°</text>
+<text x="412" y="938" font-family="Meiryo, sans-serif" font-size="14.5" fill="#182d45">脇・二の腕・肘袖口の空洞露出 0</text>
+
+<rect x="64" y="978" width="310" height="86" rx="8" fill="#f7f5ff" stroke="#c8bcf5" stroke-width="1.6"/>
+<text x="82" y="1010" font-family="Meiryo, sans-serif" font-size="17" font-weight="700" fill="#5e44d8">3. 左右膝深曲げ（90°）</text>
+<text x="82" y="1040" font-family="Meiryo, sans-serif" font-size="14.5" fill="#182d45">大腿〜膝裏・靴下／タイツ境界裂け 0</text>
+
+<rect x="394" y="978" width="310" height="86" rx="8" fill="#f7f5ff" stroke="#c8bcf5" stroke-width="1.6"/>
+<text x="412" y="1010" font-family="Meiryo, sans-serif" font-size="17" font-weight="700" fill="#5e44d8">4. 足首屈伸（約 30°）</text>
+<text x="412" y="1040" font-family="Meiryo, sans-serif" font-size="14.5" fill="#182d45">脚とブーツの切り口隙間・爪先突き抜け 0</text>
+
+<rect x="64" y="1080" width="640" height="86" rx="8" fill="#f7f5ff" stroke="#c8bcf5" stroke-width="1.6"/>
+<text x="82" y="1112" font-family="Meiryo, sans-serif" font-size="17" font-weight="700" fill="#5e44d8">5. 首前後屈・左右傾げ（約 25°）＋ 後ろ・斜め・煽りの多角度アップ確認</text>
+<text x="82" y="1142" font-family="Meiryo, sans-serif" font-size="14.5" fill="#182d45">首付け根と襟内側・肩鎖骨周りの隙間 0 ／ 実機ポーズ後に Rest 0 復帰も照合</text>
+
+<!-- Pipeline placement bar -->
+<rect x="64" y="1186" width="640" height="100" rx="10" fill="#eef4fb" stroke="#9ec2e4" stroke-width="1.6"/>
+<text x="84" y="1220" font-family="Meiryo, sans-serif" font-size="16.5" font-weight="700" fill="#247bb8">パイプラインへの組み込み位置（抜け漏れ防止）</text>
+<text x="84" y="1248" font-family="Meiryo, sans-serif" font-size="14" fill="#182d45">・リグ前（Step 4）：組み立て／上下再テクスチャ後に境界エッジを検出し溶接・重ね処理</text>
+<text x="84" y="1274" font-family="Meiryo, sans-serif" font-size="14" fill="#182d45">・リグ後（Step 5・8・10）：上記 5 ポーズを必ずレンダ＆目視し空洞＝0 で合格判定</text>
+
+<!-- Card 4 (Bottom Right): Jaw Smooth C2 Profile During Mouth Open -->
+<rect x="770" y="770" width="690" height="540" rx="12" fill="#ffffff" stroke="#d9e3ed" stroke-width="2"/>
+<text x="794" y="815" font-family="Meiryo, sans-serif" font-size="23.5" font-weight="700" fill="#bd8532">④ 必須：開口時の下唇〜顎先連続カーブ ＆ 90°真横段差監査</text>
+
+<!-- Left side: NG jagged chin step -->
+<rect x="794" y="840" width="305" height="292" rx="10" fill="#fff7f7" stroke="#ebb8be" stroke-width="1.8"/>
+<text x="946" y="872" text-anchor="middle" font-family="Meiryo, sans-serif" font-size="17" font-weight="700" fill="#c44957">❌ 境界切りによる段差（NG）</text>
+<!-- Side profile NG -->
+<path d="M998 900 C1000 924, 982 936, 964 946 L980 950 C982 978, 952 984, 936 992 C926 1004, 948 1020, 938 1038 C930 1054, 958 1068, 998 1084" fill="none" stroke="#c44957" stroke-width="4" stroke-linecap="round"/>
+<circle cx="936" cy="992" r="5" fill="#c44957"/>
+<circle cx="938" cy="1038" r="5" fill="#c44957"/>
+<line x1="896" y1="992" x2="928" y2="992" stroke="#c44957" stroke-width="1.5" stroke-dasharray="4,3"/>
+<text x="812" y="996" font-family="Meiryo, sans-serif" font-size="13" font-weight="700" fill="#c44957">唇先端だけ前</text>
+<text x="946" y="1112" text-anchor="middle" font-family="Meiryo, sans-serif" font-size="14" fill="#c44957">顎先固定で唇下が縦圧縮＆団子段差</text>
+
+<!-- Right side: OK smooth C2 chin curve -->
+<rect x="1130" y="840" width="306" height="292" rx="10" fill="#f3fbf7" stroke="#8fd0b9" stroke-width="1.8"/>
+<text x="1283" y="872" text-anchor="middle" font-family="Meiryo, sans-serif" font-size="17" font-weight="700" fill="#258c71">✅ 連続 C² 減衰＋顎先追従（OK）</text>
+<!-- Side profile OK -->
+<path d="M1316 900 C1318 924, 1300 936, 1282 946 L1296 950 C1298 978, 1272 988, 1258 998 C1246 1006, 1246 1028, 1252 1046 C1258 1064, 1284 1076, 1318 1088" fill="none" stroke="#258c71" stroke-width="4" stroke-linecap="round"/>
+<path d="M1264 1044 L1264 1064" stroke="#247bb8" stroke-width="2.5" marker-end="url(#ar247bb8)"/>
+<text x="1280" y="1062" font-family="Meiryo, sans-serif" font-size="13" font-weight="700" fill="#247bb8">顎先も 35〜40% 下追従</text>
+<text x="1283" y="1112" text-anchor="middle" font-family="Meiryo, sans-serif" font-size="14" fill="#258c71">上唇リード保ちつつ顎線が一続き</text>
+
+<!-- Rules box -->
+<rect x="794" y="1150" width="642" height="136" rx="10" fill="#fdf8ef" stroke="#e5cda2" stroke-width="1.6"/>
+<text x="814" y="1182" font-family="Meiryo, sans-serif" font-size="16.5" font-weight="700" fill="#bd8532">顎の段差を防ぐ 3 条件（aa / oh / ou / surprised 共通）</text>
+<text x="814" y="1212" font-family="Meiryo, sans-serif" font-size="15" fill="#182d45">1. 下唇先端〜唇腹〜顎先を途中で切らず、単一の滑らかな C² 後退＋下降カーブで動かす</text>
+<text x="814" y="1240" font-family="Meiryo, sans-serif" font-size="15" fill="#182d45">2. 顎先を固定せず開口量の 35〜40% を下（＋微後退）へ連動させ縦圧縮をなくす</text>
+<text x="814" y="1268" font-family="Meiryo, sans-serif" font-size="15" fill="#182d45">3. 90° 真横（通常材質＋高コントラスト斜光クレイ）で段差と上唇リードを同時検品</text>
+
+<!-- Legend -->
+<text x="42" y="1364" font-family="Meiryo, sans-serif" font-size="18.5" font-weight="400" fill="#82909f">赤 = 未結合空洞・顎段差（NG） ／ 緑 = UV 保持溶接・滑らかC²連続 ／ 青 = 重ね代・下追従 ／ 紫 = 5関節曲げ監査 ／ 金 = 顎プロファイル基準</text>
+
+<!-- Provenance band -->
+<g id="lida-provenance" aria-label="© 2026 Lida · 3DCharaMakeSkills-Lida; github.com/Lida-V/3DCharaMakeSkills-Lida">
+  <rect x="0" y="1398" width="1500" height="122" fill="#eef3f8"/>
+  <path d="M 32 1406 H 1468" fill="none" stroke="#b7c7d7" stroke-width="1"/>
+  <text x="32" y="1447" font-family="Meiryo, sans-serif" font-size="31" font-weight="700" fill="#223e57">© 2026 Lida · 3DCharaMakeSkills-Lida</text>
+  <text x="32" y="1486" font-family="Meiryo, sans-serif" font-size="31" fill="#355770">github.com/Lida-V/3DCharaMakeSkills-Lida</text>
+</g>
+</svg>

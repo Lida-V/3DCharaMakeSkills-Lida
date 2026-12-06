@@ -126,6 +126,24 @@ class ShapeKeySweepCore(unittest.TestCase):
         worse = run({'fold': self.fold * 1.6}, [('fold', None)], accepted=first)
         self.assertTrue(worse['problems'])
 
+    def test_surface_ripples_catch_eyelid_melt_without_failing_smooth_keys(self):
+        smooth = run({'dent': self.push}, [('dent', None)])
+        self.assertEqual(smooth['problems'], [])
+        self.assertLessEqual(smooth['ripples']['count'], 15)
+        gentle = run({'dent': self.push * 0.4}, [('dent', None)])
+        self.assertEqual(gentle['ripples']['count'], 0)
+        self.assertLess(gentle['ripples']['max_deg'], 50.0)
+        ix = np.round(self.points[:, 0] / 0.005).astype(int)
+        iz = np.round(self.points[:, 2] / 0.005).astype(int)
+        wavy = np.zeros_like(self.push)
+        wavy[:, 1] = np.where((ix + iz) % 2 == 0, 0.0045, -0.0045)
+        rippled = run({'melt': wavy}, [('melt', None)])
+        self.assertGreater(rippled['ripples']['count'], 15)
+        self.assertGreater(rippled['ripples']['max_deg'], 50.0)
+        self.assertTrue(any('surface ripples' in p for p in rippled['problems']))
+        self.assertEqual(run({'melt': wavy}, [('melt', None)], accepted=rippled)['problems'], [])
+        self.assertEqual(run({'melt': wavy}, [('melt', None)], ripple_limit=500)['problems'], [])
+
     def test_import_help_and_errors_need_no_blender_or_extra_files(self):
         TEST_TEMP.mkdir(parents=True, exist_ok=True)
         env = {**os.environ, 'PYTHONDONTWRITEBYTECODE': '1', 'PYTHONUTF8': '1'}

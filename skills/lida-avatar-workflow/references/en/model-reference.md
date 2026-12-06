@@ -6,7 +6,7 @@ The finished **r35** example of the new China/Wafuku character is included as a 
 
 ## Download and install together
 
-1. Download and extract the [official finished Skills 1.15.0 ZIP](https://github.com/Lida-V/3DCharaMakeSkills-Lida/releases/download/v1.15.0/3DCharaMakeSkills-Lida-1.15.0.zip). It includes the reference VRM, approximately 41 MB.
+1. Download and extract the [official finished Skills 1.16.0 ZIP](https://github.com/Lida-V/3DCharaMakeSkills-Lida/releases/download/v1.16.0/3DCharaMakeSkills-Lida-1.16.0.zip). It includes the reference VRM, approximately 41 MB.
 2. Copy the entire `skills/lida-avatar-workflow` folder to your skill location, including `assets`, `references`, `scripts`, and terms. The reference model is at `assets/model-reference/china-wafuku/ChinaWafuku-Reference-r35.vrm`.
 3. Read the [model-specific terms](../../assets/model-reference/china-wafuku/MODEL-TERMS.en.md), then inspect only the parts needed for production in a separate session of a VRM-compatible tool. Reading alone must not start model processing or environment changes.
 
@@ -29,6 +29,12 @@ It was saved with Blender 5.3. Open it in a Blender session separate from your w
 For example, give the AI a request like this:
 
 > Open the Elyse Blend bundled with the skill and list how drivers connect the face control bones to the shape keys and detail bones. For my own model, do not copy bone names, counts, or values; briefly report the steps to build it with the same idea and what the Blend alone cannot tell. Do not save the file.
+
+## Fighter (VRM 1.0)
+
+A finished VRM 1.0 built with the latest workflow is bundled as a production-reference model (`assets/model-reference/fighter/Fighter-Reference-r1.vrm`, about 36 MB). Its [model-specific terms](../../assets/model-reference/fighter/MODEL-TERMS.en.md) are the same as for China Wafuku and Elyse: redistribution and sale of modified versions are prohibited. It is included in the complete ZIP, and the model alone is also available from the [standalone official release](https://github.com/Lida-V/3DCharaMakeSkills-Lida/releases/tag/model-reference-fighter-r1).
+
+The VRM 1.0 contains 16 meshes, 75 nodes, 1 skin, 7 embedded images, 1 spring chain, and 2 colliders (0 animations). The source VRM's BIN bytes and all JSON outside public metadata are preserved unchanged; only the public author metadata and model-terms URL were aligned.
 
 ## Separate model terms from document/code terms
 

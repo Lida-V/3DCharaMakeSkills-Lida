@@ -33,12 +33,20 @@ ELYSE_TERMS = [SKILL_DIR + "/assets/model-reference/elyse/MODEL-TERMS.md",
 ELYSE_ARCHIVE_URL = ("https://github.com/Lida-V/3DCharaMakeSkills-Lida/releases/download/"
                      "model-reference-elyse-r1/Elyse-Reference-r1.zip")
 ELYSE_MEMBER = "Elyse-Reference-r1/Elyse-Reference-r1.blend"
+FIGHTER_PATH = SKILL_DIR + "/assets/model-reference/fighter/Fighter-Reference-r1.vrm"
+FIGHTER_TERMS = [SKILL_DIR + "/assets/model-reference/fighter/MODEL-TERMS.md",
+                 SKILL_DIR + "/assets/model-reference/fighter/MODEL-TERMS.en.md"]
+FIGHTER_ARCHIVE_URL = ("https://github.com/Lida-V/3DCharaMakeSkills-Lida/releases/download/"
+                       "model-reference-fighter-r1/Fighter-Reference-r1.zip")
+FIGHTER_MEMBER = "Fighter-Reference-r1/Fighter-Reference-r1.vrm"
 # The only approved model files. Each entry is a fixed path, terms pair, official archive and format.
 REFERENCE_SPECS = {
     REFERENCE_PATH: dict(terms=REFERENCE_TERMS, archive_url=REFERENCE_ARCHIVE_URL, archive_member=REFERENCE_MEMBER,
                          kind="vrm", root="model-reference/china-wafuku/"),
     ELYSE_PATH: dict(terms=ELYSE_TERMS, archive_url=ELYSE_ARCHIVE_URL, archive_member=ELYSE_MEMBER,
                      kind="blend", root="model-reference/elyse/"),
+    FIGHTER_PATH: dict(terms=FIGHTER_TERMS, archive_url=FIGHTER_ARCHIVE_URL, archive_member=FIGHTER_MEMBER,
+                       kind="vrm", root="model-reference/fighter/"),
 }
 DECLARATION_FIELDS = {"path", "sha256", "bytes", "archive_url", "archive_sha256", "archive_bytes",
                       "archive_member", "terms"}

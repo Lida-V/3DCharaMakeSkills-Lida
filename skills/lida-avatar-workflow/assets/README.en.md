@@ -12,7 +12,7 @@ Redistribution of the model and sale of modified versions are prohibited. Its [m
 
 From 1.15.0 the Elyse reference model `model-reference/elyse/Elyse-Reference-r1.blend` (a Blend with facial rig) is also included. See the [observation guide](../references/en/model-reference.md#elyse-blend-with-facial-rig); its [model-specific terms](model-reference/elyse/MODEL-TERMS.en.md) apply.
 
-GitHub Code / Source code ZIP contains maintenance source. Use the [official finished distribution ZIP](https://github.com/Lida-V/3DCharaMakeSkills-Lida/releases/download/v1.15.0/3DCharaMakeSkills-Lida-1.15.0.zip) to install the model together with the skill.
+GitHub Code / Source code ZIP contains maintenance source. Use the [official finished distribution ZIP](https://github.com/Lida-V/3DCharaMakeSkills-Lida/releases/download/v1.16.0/3DCharaMakeSkills-Lida-1.16.0.zip) to install the model together with the skill.
 
 ## Origin and role
 
@@ -62,6 +62,8 @@ All figures are original instructional schematics except the two historical knee
 | `neck-shoulder-line` | Original front/back schematic for auditing neck-to-face width ratio, shoulder-to-head width ratio, shoulder slope angle, smooth neck → trapezius → shoulder curves, bare-body vs clothed two-layer checks, and symmetry |
 | `eyelid-closure-audit` | Original schematic showing character-adaptive `u ∈ [0, 1]` eyelid closure curves versus naive X-rotation slant, 3D crease retraction and socket/lid stain removal, mouth-rim subdivision plus teeth, and the five-pillar facial expression audit including Color-ID + raycast zero-leak checks |
 | `facial-rig-animation` | Original schematic (the Elyse example) showing the non-destructive 4-layer rig (`Body` / `Face_Master` / `Hair_Face` / `Face_Detail` with nose, 3-segment tongue, independent teeth, and face-hair sway), C² cheek-to-jaw smoothing plus wide shout alignment, and normalized facial animation blending avoiding double-stacked mouth keys |
+| `part-seam-weld-audit` | Original schematic illustrating bent-pose cavities from unwelded split boundaries (waist, arms, ankles, neck), UV-preserving welding vs overlapped layer boundaries with synchronized weights, the five-joint bent-pose hollow audit, and continuous lower-lip-to-chin C² falloff verified in 90° profile |
+| `vowel-playback` | Original schematic of five front openings and a blended VRM preset driving the face and both dental arches |
 
 Schematics organize production methods. They are not new before/after evidence or proof of adoption. Distinguish real edges, dashed proposals, and schematic geometry. See [reading the knee diagrams](../references/en/knee-edge-placement.md).
 
@@ -69,6 +71,6 @@ Shapes, dimensions, row counts, and version symbols are not common settings. Mat
 
 ## Attribution visible on standalone figures
 
-All 42 SVG/PNG pairs have a margin below the explanation displaying “© 2026 Lida · 3DCharaMakeSkills-Lida” and `github.com/Lida-V/3DCharaMakeSkills-Lida`. This identifies the origin when an image is shared alone without covering text, lines, or arrows.
+All 44 SVG/PNG pairs have a margin below the explanation displaying “© 2026 Lida · 3DCharaMakeSkills-Lida” and `github.com/Lida-V/3DCharaMakeSkills-Lida`. This identifies the origin when an image is shared alone without covering text, lines, or arrows.
 
 The original SVG shapes and text are preserved; PNG is rendered from SVG. Check that the attribution band is readable in both. Adding the band did not change the usage terms.

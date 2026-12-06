@@ -40,6 +40,8 @@ Dark lines and blotches can come from shape (grooves, steps), normals, outlines,
 - **`image.pixels` runs from the bottom row.** If you chose the row from the UV v (0 at the bottom), do not flip it.
 - **Render-saving functions can apply display color transforms.** To write image pixels as they are, save the image itself.
 - **Repainting a JPEG original as PNG increases size.** Check size limits such as for VRM.
+- **Prevent stale-buffer reversion from `copy()` on packed images.** Duplicating a packed image with `image.copy()` or editing only `image.pixels` can leave the old `packed_file` bytes intact so the image reverts on save, reload, or export. Save the edited image to a new file, reload or load it fresh, explicitly re-pack (`pack()`), and verify the actual pixels after saving and reopening.
+- **Inspect tiny UV triangles for color bleed and white fringes.** Triangles with extremely small UV area (around eye corners, mouth corners, etc.) magnify tiny border bleeds, interpolation artifacts, or white background fringes across the entire 3D face. Inspect shadeless base-color close-ups for zero bleed/fringing, and use strict in-triangle rasterization plus inward-color edge padding where needed.
 - Generated images can have overlapping UV islands. Baking per vertex makes the same pixel serve different places and produces blotches. Count overlaps before baking.
 
 ## 5. Compare before and after under the same conditions

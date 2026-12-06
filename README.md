@@ -2,7 +2,7 @@
 
 日本語 · [English](README.en.md)
 
-画像から3Dキャラクターを作るための、AIエージェント用スキルです（日本語・英語、配布用1.15.0）。素材の用意、3D生成、形・顔・手・髪・衣装・翼の修正、骨とウェイト、表情、材質、VRMの出力までを、AIへ頼む文と図つきでまとめています。
+画像から3Dキャラクターを作るための、AIエージェント用スキルです（日本語・英語、配布用1.16.0）。素材の用意、3D生成、形・顔・手・髪・衣装・翼の修正、骨とウェイト、表情、材質、VRMの出力までを、AIへ頼む文と図つきでまとめています。
 
 **Tripoなどの3Dモデル生成サービスでベースを作り、Blenderなどで仕上げる制作手順です。商用利用も可能です。**
 
@@ -12,9 +12,9 @@
 | --- | --- | --- |
 | スキル | 1 | `lida-avatar-workflow`。入口の [SKILL.md](skills/lida-avatar-workflow/SKILL.md) から、今の工程に要る章だけを読む |
 | 工程の章 | 45 | 下の表のとおり。全章が日本語と英語 |
-| 図解 | 42組 | 自作の模式図（PNG・SVG）。[図解索引](skills/lida-avatar-workflow/references/diagram-index.md) |
+| 図解 | 44組 | 自作の模式図（PNG・SVG）。[図解索引](skills/lida-avatar-workflow/references/diagram-index.md) |
 | ツール | 18本 | Blenderの背景実行で使う、測定・検査・合わせ込みのスクリプト |
-| 参照モデル | 2体 | 完成したVRM 1.0と、フェイシャルリグ付きのBlend（エリース）。公式ZIPに同梱（専用条件） |
+| 参照モデル | 3体 | 完成したVRM 1.0（チャイナ和服 r35・ファイター r1）と、フェイシャルリグ付きのBlend（エリース）。公式ZIPに同梱（専用条件） |
 
 ### 工程ごとの章
 
@@ -96,7 +96,7 @@
 
 ## 入手して使う
 
-1. **[公式のSkills一式ZIP](https://github.com/Lida-V/3DCharaMakeSkills-Lida/releases/download/v1.15.0/3DCharaMakeSkills-Lida-1.15.0.zip)**を取得して展開します。参照モデル・専用条件も含まれています。GitHubのCode → Download ZIPと自動生成のSource code ZIPは保守用ソースで、モデル本体を含みません。通常の導入には上記の完成ZIPを使ってください。
+1. **[公式のSkills一式ZIP](https://github.com/Lida-V/3DCharaMakeSkills-Lida/releases/download/v1.16.0/3DCharaMakeSkills-Lida-1.16.0.zip)**を取得して展開します。参照モデル・専用条件も含まれています。GitHubのCode → Download ZIPと自動生成のSource code ZIPは保守用ソースで、モデル本体を含みません。通常の導入には上記の完成ZIPを使ってください。
 2. `skills/lida-avatar-workflow` を、参照文書・画像・LICENSE・NOTICE・補助スクリプトを含め、エージェントのスキル保存先へ丸ごとコピーします。`SKILL.md`だけにしないでください。
 3. スキルを読み込ませ、次の導入確認を依頼します。読むだけの利用者にPythonやシェーダーの導入は必要ありません。
 
@@ -120,13 +120,15 @@
 
 ## Skillsに含まれる完成参照モデル
 
-**[参照モデルを含むSkills一式をダウンロード](https://github.com/Lida-V/3DCharaMakeSkills-Lida/releases/download/v1.15.0/3DCharaMakeSkills-Lida-1.15.0.zip)** — 公式の完成ZIPに、制作例「チャイナ和服新キャラ r35」のVRM 1.0を収録しています。展開後のスキルフォルダを丸ごと導入すると、参照モデルも一緒に配置されます。別ダウンロードは不要です。
+**[参照モデルを含むSkills一式をダウンロード](https://github.com/Lida-V/3DCharaMakeSkills-Lida/releases/download/v1.16.0/3DCharaMakeSkills-Lida-1.16.0.zip)** — 公式の完成ZIPに、制作例「チャイナ和服新キャラ r35」のVRM 1.0を収録しています。展開後のスキルフォルダを丸ごと導入すると、参照モデルも一緒に配置されます。別ダウンロードは不要です。
 
 このモデルはSkillsの制作参照資料です。顔・手指・関節・袖・材質・表情・揺れの関係を実物で学べます。[何を見るか・AIへの依頼例](skills/lida-avatar-workflow/references/model-reference.md)から必要な部位だけを参照してください。
 
 **モデル本体の再配布・改変による販売は禁止です。モデルを含む一式ZIPも利用者が再配布しないでください。** [モデル専用条件](model-reference/china-wafuku/MODEL-TERMS.md)を適用します。文書・図解・コードの個別条件は維持し、モデルを除いた資料・コードは各LICENSEに従って再配布できます。参照して独自に作った別モデルの販売は禁止しません。VRM三角面は元の編集用網目ではなく、Unity/UEの外観・動作は保証しません。
 
 **エリース（Blend・フェイシャルリグ付き）** — 本文の「エリースの作例」の完成モデルを、操作用の骨・ドライバー・シェイプキーを読める編集用のBlendとして1.15.0以降の一式ZIPに同梱します。[モデル専用条件](model-reference/elyse/MODEL-TERMS.md)はチャイナ和服と同じ内容です。モデルだけは[単独の公式配布](https://github.com/Lida-V/3DCharaMakeSkills-Lida/releases/tag/model-reference-elyse-r1)からも取得できます。
+
+**ファイター（VRM 1.0）** — 最新のワークフローで制作した完成VRM 1.0（`assets/model-reference/fighter/Fighter-Reference-r1.vrm`）を一式ZIPに同梱します。[モデル専用条件](model-reference/fighter/MODEL-TERMS.md)はチャイナ和服と同じ内容です。モデルだけは[単独の公式配布](https://github.com/Lida-V/3DCharaMakeSkills-Lida/releases/tag/model-reference-fighter-r1)からも取得できます。
 
 ## 参考図解
 
@@ -167,7 +169,7 @@ LidaAuroraToon は Blender 5.3／EEVEE で確認しています。Cycles・VRM�
 
 ## 同梱範囲
 
-公式の通常ZIPに、文書・自作図解・スキル・補助コードと、制作参照モデル2体（r35のVRM、エリースのBlend）・モデル専用条件を同梱します。Blender本体、生成サービス、接続ツール、APIキー、編集原本や他のモデルは同梱しません。
+公式の通常ZIPに、文書・自作図解・スキル・補助コードと、制作参照モデル3体（r35のVRM、エリースのBlend、ファイター r1のVRM）・モデル専用条件を同梱します。Blender本体、生成サービス、接続ツール、APIキー、編集原本や他のモデルは同梱しません。
 **参考ダンスFBX、改名コピー、変換した参考モーションも配布しません。** 動作確認には、自分で利用権を持つ動きを用意してください。
 
 ## 保守と検査

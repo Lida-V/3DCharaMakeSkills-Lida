@@ -20,7 +20,8 @@ PACKAGE_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PACKAGE_ROOT / "scripts"))
 from validate import (validate, EXCLUDED_NAMES, SKILL_DIR, ATTRIBUTION_HELPER,
                       REFERENCE_PATH, REFERENCE_TERMS, REFERENCE_ARCHIVE_URL, REFERENCE_MEMBER,
-                      ELYSE_PATH, ELYSE_TERMS, ELYSE_ARCHIVE_URL, ELYSE_MEMBER)
+                      ELYSE_PATH, ELYSE_TERMS, ELYSE_ARCHIVE_URL, ELYSE_MEMBER,
+                      FIGHTER_PATH, FIGHTER_TERMS, FIGHTER_ARCHIVE_URL, FIGHTER_MEMBER)
 from build_package import build, audit_archive, fetch_reference_model
 
 DEFAULT_TEST_TEMP = Path(tempfile.gettempdir()) / "lida-distribution-tests"
@@ -314,6 +315,28 @@ class PublicationChecks(unittest.TestCase):
         self.blend_reference(present=False)
         self.assertTrue(validate(self.root)['passed'])
         self.assertFalse(validate(self.root, require_reference_model=True)['passed'])
+
+    def test_additional_vrm_reference_is_packaged_and_audited(self):
+        vrm_data, _ = self.reference()
+        for name in FIGHTER_TERMS:
+            target = self.root/name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text("# Model-only terms\nNo redistribution or modified-model sales.\n", encoding="utf-8")
+            self.files.append(name)
+        self.manifest()
+        path, manifest = self.english_pack()
+        manifest["bundled_reference_model"] = self.reference_declaration
+        fighter_decl = dict(path=FIGHTER_PATH, sha256=hashlib.sha256(vrm_data).hexdigest(), bytes=len(vrm_data),
+                            archive_url=FIGHTER_ARCHIVE_URL, archive_sha256="0"*64, archive_bytes=1,
+                            archive_member=FIGHTER_MEMBER, terms=FIGHTER_TERMS)
+        manifest["additional_reference_models"] = [fighter_decl]
+        path.write_text(json.dumps(manifest), encoding="utf-8")
+        (self.root/FIGHTER_PATH).write_bytes(vrm_data)
+        self.assertTrue(validate(self.root)['passed'], validate(self.root))
+        result = build(self.root)
+        self.assertTrue(result['audit']['passed'])
+        with zipfile.ZipFile(self.root/'dist'/result['archive']) as pack:
+            self.assertTrue(any(name.endswith(FIGHTER_PATH) for name in pack.namelist()))
 
     def test_complete_zip_rejects_missing_changed_and_additional_reference_models(self):
         self.reference()

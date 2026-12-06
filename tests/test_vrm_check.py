@@ -87,6 +87,21 @@ class VrmCheck(unittest.TestCase):
         self.assertEqual(report['expressions']['overrides'], {'happy': {'overrideBlink': 'blend'}})
         self.assertEqual(report['expressions']['empty'], [])                      # lookUp is normally empty with bone gaze
 
+    def test_mouth_node_checks_followers_and_positive_weights_per_vowel(self):
+        doc = self.variant()
+        teeth = len(doc['nodes'])
+        doc['nodes'].append({'name': 'Upper teeth', 'mesh': 0})
+        presets = doc['extensions']['VRMC_vrm']['expressions']['preset']
+        for vowel in ('aa', 'ih', 'ou', 'ee'):
+            presets[vowel]['morphTargetBinds'].append({'node': teeth, 'index': 0, 'weight': 0 if vowel == 'ou' else 0.7})
+        result = VRM.check_document(doc, self.image, {'mouth_nodes': ['Face', 'Upper teeth']})
+        rows = result['expressions']['mouth_nodes']
+        self.assertEqual(rows['aa']['active']['Upper teeth'], [{'index': 0, 'weight': 0.7}])
+        self.assertEqual([k for k, v in rows.items() if v['missing']], ['ou', 'oh'])
+        self.assertNotIn('mouth_bind_missing', codes(doc, self.image))
+        doc['nodes'].append({'name': 'Upper teeth', 'mesh': 0})
+        self.assertIn('mouth_node_lookup', codes(doc, self.image, mouth_nodes=['Upper teeth']))
+
     def test_each_silent_export_fault_is_named(self):
         cases = {}
         d = self.variant()

@@ -10,7 +10,7 @@
 
 | 機能 | 使う場面 | 出力 |
 | --- | --- | --- |
-| `rig-audit` | オートリグの受領後、骨の修正前後、モーション作成前 | 明示リグの構造、人型割当、中心骨ロールねじれ・左右ペアロール対称性（`bone_axes`）、対象メッシュの機械検査。画像・動作の未確認も明記 |
+| `rig-audit` | オートリグの受領後、骨の修正前後、モーション作成前 | 明示リグの構造、人型割当、中心骨ロールねじれ・左右ペアロール対称性（`bone_axes`）、靴底接地＆足先角（`grounding`）、対象メッシュの機械検査。画像・連続モーションの未確認も明記 |
 | `audit` | 粗い3Dの受領後、網目・UV・ウェイト・表情キーの調整前後 | 明示したメッシュの構造と値を調べたJSON |
 | `snapshot` | 修正前、保存して開き直した後、部位の合流前後 | 基礎座標・接続・UV・変形ウェイト・キー座標と差分・材質スロットと面の割当の項目別ハッシュ、入力ファイルSHA |
 | `compare` | 修正前後のsnapshotがそろった時 | 対象と項目ごとの一致・差分。通常のPythonでも実行可 |
@@ -82,7 +82,7 @@ JSONの出力先には既存ファイルを指定しません。実際の呼び�
 blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python lida_model_tools.py -- rig-audit --input source.blend --rig Rig --objects Body --human-bones human-bones.json --symmetry-axis X --report rig-before.json
 ```
 
-リグ・メッシュの実名を調べて指定します。`--objects`を省くとメッシュ/重みとの対応、`--human-bones`を省くとVRM人型割当および中心骨ロールねじれ・左右ペア対称性（`bone_axes`）は未検査です。`--symmetry-axis`（`X` または `Y`、モデルの正中面に直交する左右軸）、`--max-center-roll-skew-deg`（既定 `10.0`）、`--max-pair-roll-asymmetry-deg`（既定 `10.0`）を指定すると、体幹・首・頭のロール傾き（`center_bone_roll_skew`）と左右腕脚の鏡映ロール差（`lr_bone_roll_asymmetry`）を機械検出し、しきい値超過時は終了コード `2` を返します。骨名から自動推定して合格にはしません。`rig-audit`の0は指定した機械項目に問題を検出しなかったこと、2は機械的な指摘、1は入力/実行エラーです。指摘の理由と観測値を読み、見た目を確かめず一律に修正しません。
+リグ・メッシュの実名を調べて指定します。`--objects`を省くとメッシュ/重みとの対応および靴底左右の接地検査、`--human-bones`を省くとVRM人型割当、中心骨ロールねじれ・左右ペア対称性（`bone_axes`）、および足先ボーン接地/角度（`grounding`）は未検査です。`--symmetry-axis`（`X` または `Y`、モデルの正中面に直交する左右軸）、`--max-center-roll-skew-deg`（既定 `10.0`）、`--max-pair-roll-asymmetry-deg`（既定 `10.0`）に加えて、接地監査用の `--floor-z`（既定 `0.0`）、`--max-sole-offset`（既定 `0.0015`）、`--max-sole-lr-diff`（既定 `0.001`）、`--max-toe-pitch-deg`（既定 `15.0`）を指定すると、体幹・首・頭のロール傾き（`center_bone_roll_skew`）、左右腕脚の鏡映ロール差（`lr_bone_roll_asymmetry`）、足先ボーンの床下貫通／急角度（`toe_bone_below_floor` / `toe_bone_steep_pitch`）、左右靴底の浮き・左右段差（`sole_grounding_offset` / `sole_lr_height_mismatch`）を機械検出し、しきい値超過時は終了コード `2` を返します。骨名から自動推定して合格にはしません。`rig-audit`の0は指定した機械項目に問題を検出しなかったこと、2は機械的な指摘、1は入力/実行エラーです。指摘の理由と観測値を読み、見た目を確かめず一律に修正しません。
 
 `human-bones.json`は、このツール専用の対応表です。左はVRM 1.0の役割、右は**実際の骨名**。次は必須部分の例で、使用先で必要な眼・顎・指・肩などは実データを調べて加えます。
 

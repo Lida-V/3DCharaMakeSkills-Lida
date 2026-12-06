@@ -9,7 +9,7 @@
 | 工程・つまずき | 図で確かめること | 説明章 | 図版 |
 |---|---|---|---|
 | 入力素材・三面図 | 同じ基準から素材を分け、複数角度と基準絵を両方渡す | [入力素材](input-materials.md)、[三面図](multiangle-threeview.md) | [PNG](../assets/input-alignment-flow.png) / [SVG](../assets/input-alignment-flow.svg) |
-| パーツの生成と組み立て | 全身はパーツ分解、頭（髪あり）と小物は別に生成し、中心線・目印で組み立てる。分けきれない部品だけ部品画像で別に生成 | [パーツの生成と組み立て](part-generation.md) | [PNG](../assets/part-generation-flow.png) / [SVG](../assets/part-generation-flow.svg) |
+| パーツの生成と組み立て | 全身・頭（髪あり）・小物を別に生成し、中心線・目印で組み立てる（パーツ分けは任意設定ON時のみ）。分けたい部品や分けきれない部品は部品画像で別に生成 | [パーツの生成と組み立て](part-generation.md) | [PNG](../assets/part-generation-flow.png) / [SVG](../assets/part-generation-flow.svg) |
 | 首を伸ばす・襟でつなぐ | 首の長さを原画の比でそろえ、襟の高さで頭の首と体の首の内外を入れ替え、つなぎ目の輪の位置・法線・色をそろえる | [頭と体をつなぐ](head-neck-join.md) | [PNG](../assets/neck-collar-swap.png) / [SVG](../assets/neck-collar-swap.svg) |
 | 首の傾きとうなじ・後頭部の線 | 首は垂直にせず少し前へ。後ろの線を後頭部の丸み・うなじのくぼみ・背中の上の丸みの S 字にし、1つのなめらかな変形を全部の層へかける | [頭と体をつなぐ](head-neck-join.md#横から見て首の傾きとうなじ後頭部の線を直す) | [PNG](../assets/neck-tilt-nape.png) / [SVG](../assets/neck-tilt-nape.svg) |
 | 形を直した後の再テクスチャ | 今のUVのまま取り込み、原画3面を参照に貼り直し、UVをループごとに写し戻して崩れを直す | [Tripoでの再テクスチャ](tripo-retexture.md) | [PNG](../assets/retexture-flow.png) / [SVG](../assets/retexture-flow.svg) |
@@ -50,6 +50,8 @@
 | 膝を曲げた診断 | 通常・途中・曲げた形で伸びと潰れを確認する | [膝の図の読み方](knee-edge-placement.md) | [PNG](../assets/actual-knee-bend.png) / [SVG](../assets/actual-knee-bend.svg) |
 | 指定箇所の服モデリングと肌沿わせ | 肌切り出し・軸と360°光線計測で帯生成・BVH押し出し（必要量保護平滑）＆格子光線で曲面沿わせ | [パーツの生成と組み立て](part-generation.md#指定箇所の服をモデリングして肌に沿わせるエリースの作例) | [PNG](../assets/cloth-skin-modeling.png) / [SVG](../assets/cloth-skin-modeling.svg) |
 | 首から肩のラインの監査（正面・背面） | 首幅÷顔幅・肩幅÷頭幅・肩傾斜角・首→僧帽筋→肩先の滑らかな曲線・素体と服ありの2層比較・左右対称 | [頭と体をつなぐ](head-neck-join.md#4-首から肩への線を整える) | [PNG](../assets/neck-shoulder-line.png) / [SVG](../assets/neck-shoulder-line.svg) |
+| パーツ分割境界の溶接・曲げ空洞監査＆開口時顎プロファイル | 腰・肩腕・足首・首等の未結合分割による曲げ空洞、UV保持溶接とレイヤー境界重ね代、5関節曲げ監査、および開口時の下唇〜顎先連続 C² 減衰＋90°真横段差監査 | [修復と補完](mesh-repair-completion.md#パーツ分割境界の溶接空洞防止と曲げ空洞監査リグ前リグ後必須)、[口型](mouth-shapes.md) | [PNG](../assets/part-seam-weld-audit.png) / [SVG](../assets/part-seam-weld-audit.svg) |
+| 母音の輪郭とVRM再生 | 「い・え」「う・お」の違い、途中の開口、顔と上下歯の連動 | [口型](mouth-shapes.md) | [PNG](../assets/vowel-playback.png) / [SVG](../assets/vowel-playback.svg) |
 
 ## 口線と開口の図の読み方
 
@@ -73,6 +75,6 @@
 2. 「図のどの番号・線が、実モデルのどこに対応するか」を指定する。画面の左右とモデルの左右、移動軸と単位もそろえる。
 3. 変える部位、固定する部位、途中姿勢、終了条件を添える。[依頼の型](ai-instructions.md)を使う。
 
-全42組の図版のうち、膝の2枚は以前の実メッシュの診断で、現在の完成や合格を示す図ではありません。他は自作模式図です。模式図の形・列数・寸法をそのまま実モデルへ移す指示にはせず、実際の形と必要な動作で決め直してください。
+全44組の図版のうち、膝の2枚は以前の実メッシュの診断で、現在の完成や合格を示す図ではありません。他は自作模式図です。模式図の形・列数・寸法をそのまま実モデルへ移す指示にはせず、実際の形と必要な動作で決め直してください。
 
 身体と服を段階別に生成する方法は次回の予防案です。複数角度を先に用意した顔の改善は今回の制作経験です。図の出所と確認範囲は[同梱図版](../assets/README.md)にも記載しています。

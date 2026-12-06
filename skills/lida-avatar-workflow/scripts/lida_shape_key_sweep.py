@@ -46,6 +46,8 @@ DEFAULTS = {
     "fold_limit": 0,            # warn when more new folds than this appear
     "collapse_limit": 0,
     "spot_limit": 0,            # warn when more new crossing spots than this appear against a partner
+    "ripple_degrees": 50.0,     # dihedral-angle jump from rest that marks surface rippling / eyelid melt
+    "ripple_limit": 15,         # warn when more edges than this jump past ripple_degrees
 }
 UNVERIFIED = [
     "the look of each expression and whether it matches the reference art",
@@ -135,10 +137,13 @@ def step_metrics(topology, rest, moved, opt, unit_mm):
     long_enough = topology.length0 * unit_mm >= opt["min_edge_mm"]
     ratio = np.where(long_enough, length / np.maximum(topology.length0, 1e-300), 1.0)
     angle = topology.angles(moved)
+    delta_angle = np.abs(angle - topology.angle0) if len(angle) else angle
     return {"moved_vertices": int((shift > opt["moved_mm"]).sum()), "max_move_mm": float(shift.max()) if len(shift) else 0.0,
             "folds": int(((angle > opt["fold_degrees"]) & (topology.angle0 < opt["fold_from_degrees"])).sum()),
             "collapsed": int((alive & (area < opt["collapse_ratio"] * topology.area0)).sum()),
-            "stretch": float(ratio.max()) if len(ratio) else 1.0}
+            "stretch": float(ratio.max()) if len(ratio) else 1.0,
+            "ripples": int((delta_angle > opt["ripple_degrees"]).sum()) if len(delta_angle) else 0,
+            "max_angle_delta": float(delta_angle.max()) if len(delta_angle) else 0.0}
 
 
 def sweep(name, recipe, rest, topology, offsets, crossing=None, options=None, unit_mm=1000.0, accepted=None):
@@ -149,13 +154,15 @@ def sweep(name, recipe, rest, topology, offsets, crossing=None, options=None, un
     """
     opt = resolve_options(options)
     values = np.linspace(0.0, 1.0, opt["steps"] + 1)
-    worst = {"folds": (0, 0.0), "collapsed": (0, 0.0), "stretch": (1.0, 0.0)}
+    worst = {"folds": (0, 0.0), "collapsed": (0, 0.0), "stretch": (1.0, 0.0), "ripples": (0, 0.0)}
+    max_angle_deg = 0.0
     cross_worst, base, moved_vertices, max_move = {}, None, 0, 0.0
     for value in values:
         weights = {key: (fixed if fixed is not None else float(value)) for key, fixed in recipe}
         points = rest + sum(weights[key] * offsets[key] for key, _ in recipe)
         metrics = step_metrics(topology, rest, points, opt, unit_mm)
         moved_vertices, max_move = max(moved_vertices, metrics["moved_vertices"]), max(max_move, metrics["max_move_mm"])
+        max_angle_deg = max(max_angle_deg, metrics["max_angle_delta"])
         for key in worst:
             if metrics[key] > worst[key][0]:
                 worst[key] = (metrics[key], float(value))
@@ -171,6 +178,7 @@ def sweep(name, recipe, rest, topology, offsets, crossing=None, options=None, un
               "folds": {"count": int(worst["folds"][0]), "at": round(worst["folds"][1], 3)},
               "collapsed": {"count": int(worst["collapsed"][0]), "at": round(worst["collapsed"][1], 3)},
               "stretch": {"ratio": round(float(worst["stretch"][0]), 3), "at": round(worst["stretch"][1], 3)},
+              "ripples": {"count": int(worst["ripples"][0]), "max_deg": round(float(max_angle_deg), 1), "at": round(worst["ripples"][1], 3)},
               "new_crossing_spots": {partner: {"spots": int(extra), "at": round(at, 3), "curve_mm": round(amount, 2)}
                                      for partner, (extra, at, amount) in sorted(cross_worst.items())},
               "resting_crossing": {partner: {"spots": int(spots), "curve_mm": round(amount, 2)}
@@ -178,7 +186,8 @@ def sweep(name, recipe, rest, topology, offsets, crossing=None, options=None, un
     old = accepted or {}
     limit = {"folds": max(opt["fold_limit"], (old.get("folds") or {}).get("count", 0)),
              "collapsed": max(opt["collapse_limit"], (old.get("collapsed") or {}).get("count", 0)),
-             "stretch": max(opt["stretch_limit"], (old.get("stretch") or {}).get("ratio", 0.0) * 1.05)}
+             "stretch": max(opt["stretch_limit"], (old.get("stretch") or {}).get("ratio", 0.0) * 1.05),
+             "ripples": max(opt["ripple_limit"], (old.get("ripples") or {}).get("count", 0))}
     problems = []
     if record["folds"]["count"] > limit["folds"]:
         problems.append("%d faces fold back at %.2f" % (record["folds"]["count"], record["folds"]["at"]))
@@ -186,6 +195,8 @@ def sweep(name, recipe, rest, topology, offsets, crossing=None, options=None, un
         problems.append("%d faces collapse at %.2f" % (record["collapsed"]["count"], record["collapsed"]["at"]))
     if record["stretch"]["ratio"] > limit["stretch"]:
         problems.append("an edge stretches %.1f times at %.2f" % (record["stretch"]["ratio"], record["stretch"]["at"]))
+    if record["ripples"]["count"] > limit["ripples"]:
+        problems.append("%d surface ripples (>%.0f deg change) at %.2f" % (record["ripples"]["count"], opt["ripple_degrees"], record["ripples"]["at"]))
     for partner, entry in record["new_crossing_spots"].items():
         allowed = max(opt["spot_limit"], ((old.get("new_crossing_spots") or {}).get(partner) or {}).get("spots", 0))
         if entry["spots"] > allowed:

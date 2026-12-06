@@ -119,8 +119,8 @@ It counts:
 - crossing curves between fingers (minus what was already there at rest)
 - folds inside a finger (a finger running into itself)
 - fingertips entering the palm (for reference; a fist normally does this)
-- edges stretched past their rest length
-- the distance from the thumb to the index finger (pinch and grip) and how far the thumb stayed from its goal
+- edges stretched past their rest length, as well as severely compressed edges and collapsed triangle areas (to catch dents/pinches around the thumb base and palm)
+- the distance from the thumb to the index finger (pinch and grip) and how far the thumb stayed from its goal (with tighter float threshold `thumb.gap_mm` plus an unoptimized `fixed_thumb.gap_mm` float check in `fist`)
 - how far nails and other meshes named in `--followers` move against the skin under them
 
 ### 8 Compare before and after by numbers
@@ -220,7 +220,8 @@ blender --background --factory-startup --disable-autoexec --python-exit-code 1 -
 
 ### check
 
-- `poses`: per pose, `crossings` (per pair: curve length, number of spots, the step `at` where it was worst, and `kind`), `stretched_edges_max`, `thumb_to_index_mm` or `thumb_to_index_tip_mm`, and `thumb` (the solved thumb angles, the goal, the distance left `gap_mm`, and crossing `crossing_mm`).
+- `poses`: per pose, `crossings` (per pair: curve length, number of spots, the step `at` where it was worst, and `kind`), `stretched_edges_max`, `compressed_edges_max` (max edges severely shorter than rest length), `collapsed_faces_max` / `thumb_palm_collapsed_faces_max` / `min_area_ratio` (collapsed face counts, those in thumb/palm regions, and worst area ratio), `thumb_to_index_mm` or `thumb_to_index_tip_mm`, `thumb` (the solved thumb angles, the goal, the distance left `gap_mm`, and crossing `crossing_mm`), and in `fist`, `fixed_thumb` (`gap_mm` and `crossing_mm` evaluated with the raw fixed fist preset without optimization).
+- Solved thumb `gap_mm` warns above `0.75 * Thumb radius` (`--thumb-gap-radius`), and fixed-preset `fixed_thumb.gap_mm` in `fist` warns above `1.25 * Thumb radius` (`--fixed-thumb-gap-radius`). Faces collapsing below `0.30x` rest area (`--area-collapse`) or edges compressing below `0.45x` by more than `1.5 mm` (`--compress`, `--compress-mm`) also raise warnings.
 - `kind` is `fingers` (between fingers), `fold` (inside a finger), or `palm` (a fingertip entering the palm; not warned about).
 - `blender_vs_numpy_fist_mm`: the difference from Blender's own deformation in the fist pose. Over 0.5 mm it warns; other modifiers, shape keys, or volume preservation change how to read the numbers.
 - `bend_direction`: per-bone audit of whether positive local `+X` rotation on the wrist, thumb, and all finger bones curls toward `--z-toward` (`palm` by default, or `back`), reporting `checked`, `reversed_count`, `mixed`, and `bones`. Any bone whose roll bends backward or mixes signs raises a warning naming that bone and stops with exit code `2`.
@@ -267,6 +268,9 @@ blender --background --factory-startup --disable-autoexec --python-exit-code 1 -
 | `--smooth` | 4 | Smoothing passes over the new weights |
 | `--steps` | 4 | In-between steps per pose |
 | `--stretch`, `--stretch-mm` | 1.5, 3 | An edge longer than this multiple of its rest length and longer by at least this counts as stretched |
+| `--compress`, `--compress-mm` | 0.45, 1.5 | An edge shorter than this multiple of its rest length and shorter by more than this counts as compressed (pinch/dent risk) |
+| `--area-collapse` | 0.30 | A triangle whose area drops below this multiple of its rest area counts as collapsed (dent warning) |
+| `--thumb-gap-radius`, `--fixed-thumb-gap-radius` | 0.75, 1.25 | Thumb float warning thresholds as multiples of thumb radius for solved `thumb.gap_mm` and fixed fist `fixed_thumb.gap_mm` |
 | `--cross-tolerance-mm` | 1 | Crossing curves shorter than this are not warned about |
 | `--poses` (check) | all 7 | Poses to check |
 | `--keep-weights` (place) | off | Fix only bone positions and rolls; leave the weights |
@@ -312,7 +316,7 @@ Read the saved <version> without saving it and re-place both hands with `run` of
 - On the same copy, `bones`, `run`, `compare`, and `check --accept` were run. The humanoid assignment stored on the armature was read in a background run that does not load the add-on; names alone gave the same map. `run` (both hands, no images) took about one minute. The `check` after placing inside `run` and a separate `check` of the saved candidate differed in 0 items under `compare`. `--views findings` produced before/after images for only the poses that still had a warning.
 - Plain-Python tests on a synthetic hand check the finger split, left/right mirroring, PIP and DIP from creases, bend directions, the weight chains, linear blend skinning, the thumb solve, bone choice and slide of hard pieces, report comparison and reading against an approved version, the bone map from names, hierarchy, and position (five naming styles), the before/after image composition, and protection of existing outputs.
 
-Not verified: on fingers whose joints barely show in the shape, such as the little finger, whether the estimate or the hand fit is right (look at the images); whether grips look natural; grips on a hand with a short thumb; how well the hand-size table holds (low head counts are unmeasured rules of thumb; stylised rows rest on few examples); pieces spanning several bones; the bone map on Japanese bone names or rigs with many control bones; `--accept` in real production use; other Blender versions; volume-preserving skinning; how it looks in the target application. Example numbers are not a quality standard.
+Not verified: on fingers whose joints barely show in the shape, such as the little finger, whether the estimate or the hand fit is right (look at the images); final silhouette and stylised visual appeal of grips (while thumb float and severe collapse/pinch are audited numerically, still confirm the look in renders); grips on a hand with a short thumb; how well the hand-size table holds (low head counts are unmeasured rules of thumb; stylised rows rest on few examples); pieces spanning several bones; the bone map on Japanese bone names or rigs with many control bones; `--accept` in real production use; other Blender versions; volume-preserving skinning; how it looks in the target application. Example numbers are not a quality standard.
 
 ## Terms of use
 

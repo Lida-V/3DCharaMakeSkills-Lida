@@ -394,9 +394,104 @@ def audit_bone_axes(rest_bones, human_bones, *, symmetry_axis="X",
     }
 
 
+def audit_grounding(rest_bones, human_bones=None, *, mesh_sole_z=None, floor_z=0.0,
+                    max_sole_offset=0.0015, max_sole_lr_diff=0.001, max_toe_pitch_deg=15.0):
+    """Check rest-pose toe bone pitch/floor-piercing and left/right sole Z grounding."""
+    if not isinstance(floor_z, (int, float)) or isinstance(floor_z, bool) or not math.isfinite(floor_z):
+        raise ValueError("floor_z must be finite")
+    _finite_positive(max_sole_offset, "max_sole_offset", allow_zero=True)
+    _finite_positive(max_sole_lr_diff, "max_sole_lr_diff", allow_zero=True)
+    _finite_positive(max_toe_pitch_deg, "max_toe_pitch_deg", allow_zero=True)
+
+    toe_report = {}
+    sole_report = {}
+    ground_findings = []
+
+    if human_bones is not None:
+        for key in ("leftToes", "rightToes"):
+            bone_name = human_bones.get(key)
+            if not bone_name:
+                continue
+            info = rest_bones.get(bone_name)
+            if not info:
+                continue
+            head = info.get("head_local")
+            tail = info.get("tail_local")
+            if not head or not tail or not _is_finite(list(head) + list(tail)):
+                continue
+            horiz = math.hypot(float(tail[0]) - float(head[0]), float(tail[1]) - float(head[1]))
+            dz = float(tail[2]) - float(head[2])
+            pitch_deg = 90.0 if horiz <= 1e-9 else math.degrees(math.atan2(abs(dz), horiz))
+            tail_z = float(tail[2])
+            toe_report[key] = {
+                "bone": bone_name,
+                "head_z": round(float(head[2]), 5),
+                "tail_z": round(tail_z, 5),
+                "pitch_deg": round(pitch_deg, 2),
+            }
+            if tail_z < floor_z - 1e-6:
+                ground_findings.append({
+                    "code": "toe_bone_below_floor",
+                    "human_bone": key,
+                    "bone": bone_name,
+                    "tail_z": round(tail_z, 5),
+                    "floor_z": floor_z,
+                })
+            if pitch_deg > max_toe_pitch_deg:
+                ground_findings.append({
+                    "code": "toe_bone_steep_pitch",
+                    "human_bone": key,
+                    "bone": bone_name,
+                    "pitch_deg": round(pitch_deg, 2),
+                    "threshold_deg": max_toe_pitch_deg,
+                })
+
+    if mesh_sole_z is not None:
+        l_min = mesh_sole_z.get("left_min_z")
+        r_min = mesh_sole_z.get("right_min_z")
+        for side, min_z in (("left", l_min), ("right", r_min)):
+            if min_z is None:
+                continue
+            val = float(min_z)
+            sole_report[f"{side}_min_z"] = round(val, 5)
+            if abs(val - floor_z) > max_sole_offset:
+                ground_findings.append({
+                    "code": "sole_grounding_offset",
+                    "side": side,
+                    "min_z": round(val, 5),
+                    "floor_z": floor_z,
+                    "threshold": max_sole_offset,
+                })
+        if l_min is not None and r_min is not None:
+            diff = abs(float(l_min) - float(r_min))
+            sole_report["lr_diff"] = round(diff, 5)
+            if diff > max_sole_lr_diff:
+                ground_findings.append({
+                    "code": "sole_lr_height_mismatch",
+                    "left_min_z": round(float(l_min), 5),
+                    "right_min_z": round(float(r_min), 5),
+                    "diff": round(diff, 5),
+                    "threshold": max_sole_lr_diff,
+                })
+
+    status = "inspected" if (toe_report or sole_report) else "not_verified"
+    return {
+        "status": status,
+        "floor_z": floor_z,
+        "max_sole_offset": max_sole_offset,
+        "max_sole_lr_diff": max_sole_lr_diff,
+        "max_toe_pitch_deg": max_toe_pitch_deg,
+        "toes": toe_report,
+        "soles": sole_report,
+        "findings": ground_findings,
+    }
+
+
 def audit_rig(armature, objects=(), human_bones=None, *, length_epsilon=1e-8,
               weight_tolerance=1e-4, max_influences=4, symmetry_axis="X",
-              max_center_roll_skew_deg=10.0, max_pair_roll_asymmetry_deg=10.0):
+              max_center_roll_skew_deg=10.0, max_pair_roll_asymmetry_deg=10.0,
+              floor_z=0.0, max_sole_offset=0.0015, max_sole_lr_diff=0.001,
+              max_toe_pitch_deg=15.0):
     """Read explicit rest/pose data and references; never modify or grade appearance.
 
     An optional versioned mapping is authored/reviewed against the actual model.
@@ -515,8 +610,19 @@ def audit_rig(armature, objects=(), human_bones=None, *, length_epsilon=1e-8,
             pose["nonidentity_basis_bones"].append(bone.name)
         if bone.constraints:
             pose["constraints_per_bone"][bone.name] = len(bone.constraints)
+    sym_idx = 0 if symmetry_axis == "X" else 1
+    l_min_z = None
+    r_min_z = None
     mesh_reports = {}
     for obj in objects:
+        mw = obj.matrix_world
+        for v in obj.data.vertices:
+            pw = mw @ v.co
+            if pw.z < floor_z + 0.25:
+                if pw[sym_idx] > 0.01 and (l_min_z is None or pw.z < l_min_z):
+                    l_min_z = float(pw.z)
+                elif pw[sym_idx] < -0.01 and (r_min_z is None or pw.z < r_min_z):
+                    r_min_z = float(pw.z)
         modifiers = [modifier for modifier in obj.modifiers if modifier.type == "ARMATURE"]
         references = [{"modifier": modifier.name, "rig": modifier.object.name if modifier.object else None,
                        "show_viewport": bool(modifier.show_viewport), "show_render": bool(modifier.show_render),
@@ -541,15 +647,31 @@ def audit_rig(armature, objects=(), human_bones=None, *, length_epsilon=1e-8,
                                  "groups_matching_nondeform_bones": sorted((groups & bones.keys()) - deform_names),
                                  "groups_without_bone": sorted(groups - bones.keys()),
                                  "notes": ["Groups without a bone may be intentional masks; unused bones need not have groups on every mesh."]}
+    mesh_sole_z = {"left_min_z": l_min_z, "right_min_z": r_min_z} if objects else None
+    grounding_report = audit_grounding(
+        rest_bones,
+        mapped if human_bones is not None else None,
+        mesh_sole_z=mesh_sole_z,
+        floor_z=floor_z,
+        max_sole_offset=max_sole_offset,
+        max_sole_lr_diff=max_sole_lr_diff,
+        max_toe_pitch_deg=max_toe_pitch_deg,
+    )
+    findings.extend(grounding_report["findings"])
     return {"schema": REPORT_SCHEMA, "command": "rig-audit", "status": "findings" if findings else "inspected",
             "rig": armature.name, "mechanical": {"finding_count": len(findings), "findings": findings},
-            "rest_bones": rest_bones, "bone_axes": bone_axes_report, "humanoid_mapping": mapping_report,
+            "rest_bones": rest_bones, "bone_axes": bone_axes_report, "grounding": grounding_report,
+            "humanoid_mapping": mapping_report,
             "object_transforms": transforms, "current_pose": pose, "meshes": mesh_reports,
             "tolerances": {"bone_length_local_units": length_epsilon, "weight_sum": weight_tolerance,
                            "requested_influence_limit": max_influences,
                            "symmetry_axis": symmetry_axis,
                            "max_center_roll_skew_deg": max_center_roll_skew_deg,
-                           "max_pair_roll_asymmetry_deg": max_pair_roll_asymmetry_deg},
+                           "max_pair_roll_asymmetry_deg": max_pair_roll_asymmetry_deg,
+                           "floor_z": floor_z,
+                           "max_sole_offset": max_sole_offset,
+                           "max_sole_lr_diff": max_sole_lr_diff,
+                           "max_toe_pitch_deg": max_toe_pitch_deg},
             "review": {"appearance": {"status": "not_verified", "required": "Reference-matched front/side/oblique images, proportions, silhouette and joint placement"},
                        "motion": {"status": "not_verified", "required": "Neutral/intermediate/maximum/return and combined motions; inspect collapse, stretch and penetration"},
                        "target_application": {"status": "not_verified", "required": "Export/reimport and playback in each intended application"}},
@@ -836,6 +958,10 @@ def _parser():
     sub.add_argument("--symmetry-axis", choices=("X", "Y"), default="X")
     sub.add_argument("--max-center-roll-skew-deg", type=float, default=10.0)
     sub.add_argument("--max-pair-roll-asymmetry-deg", type=float, default=10.0)
+    sub.add_argument("--floor-z", type=float, default=0.0)
+    sub.add_argument("--max-sole-offset", type=float, default=0.0015)
+    sub.add_argument("--max-sole-lr-diff", type=float, default=0.001)
+    sub.add_argument("--max-toe-pitch-deg", type=float, default=15.0)
     sub.add_argument("--report", required=True, type=Path)
     sub = commands.add_parser("compare")
     sub.add_argument("--left", required=True, type=Path)
@@ -911,6 +1037,10 @@ def main(argv=None):
                     symmetry_axis=args.symmetry_axis,
                     max_center_roll_skew_deg=args.max_center_roll_skew_deg,
                     max_pair_roll_asymmetry_deg=args.max_pair_roll_asymmetry_deg,
+                    floor_z=args.floor_z,
+                    max_sole_offset=args.max_sole_offset,
+                    max_sole_lr_diff=args.max_sole_lr_diff,
+                    max_toe_pitch_deg=args.max_toe_pitch_deg,
                 )
                 code = 2 if report["mechanical"]["finding_count"] else 0
                 if mapping_source is not None:

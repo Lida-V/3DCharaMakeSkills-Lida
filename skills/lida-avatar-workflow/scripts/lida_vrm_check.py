@@ -3,7 +3,7 @@
 """Read an exported VRM (glb) and list settings that silently went wrong. Ordinary Python; no Blender, no numpy.
 
 check: --input MODEL.vrm --report NEW.json [--max-texture 2048] [--expect-mtoon all|any|ignore]
-       [--expect-expressions aa ih ...] [--allow-extension NAME ...]
+       [--expect-expressions aa ih ...] [--mouth-node NAME ...] [--allow-extension NAME ...]
 
 An exporter can report success while materials fell back to PBR, spring gravity points sideways, hit
 radii are zero, collider groups are empty, or the look-at origin uses the wrong axis. This command
@@ -286,6 +286,36 @@ def _check_expressions(vrm, document, target_counts, expected, found):
     return {"preset": sorted(preset), "custom": sorted(custom), "missing_expected": missing, "empty": empty, "overrides": overrides}
 
 
+def _check_mouth_nodes(vrm, document, target_counts, names, found):
+    """Resolve explicitly requested mesh nodes in each of the five vowel presets."""
+    nodes = document.get("nodes", [])
+    required = {}
+    for name in dict.fromkeys(names):
+        matches = [i for i, node in enumerate(nodes) if node.get("name") == name and node.get("mesh") in target_counts]
+        if len(matches) == 1:
+            required[matches[0]] = name
+        else:
+            found.add("error", "mouth_node_lookup", "Expected exactly one mouth mesh node named %s" % name, matches=matches)
+    presets = (vrm.get("expressions") or {}).get("preset") or {}
+    report = {}
+    for vowel in ("aa", "ih", "ou", "ee", "oh"):
+        active = {}
+        for bind in presets.get(vowel, {}).get("morphTargetBinds", []):
+            node, index, weight = bind.get("node"), bind.get("index"), bind.get("weight")
+            if type(node) is not int or node not in required:
+                continue
+            if type(index) is not int or not 0 <= index < target_counts[nodes[node]["mesh"]]:
+                continue
+            if type(weight) in (int, float) and 0 < weight <= 1:
+                active.setdefault(required[node], []).append({"index": index, "weight": weight})
+        missing = [name for name in required.values() if name not in active]
+        if missing:
+            found.add("warning", "mouth_bind_missing", "Vowel %s has no active morph bind on: %s" % (vowel, ", ".join(missing)),
+                      vowel=vowel, nodes=missing)
+        report[vowel] = {"active": active, "missing": missing}
+    return report
+
+
 def _check_vrm0(legacy, document, expect, found):
     found.add("info", "vrm0", "This is a VRM 0.x file; only materials, spring gravity, hit radius and images are checked")
     shaders = [p.get("shader", "") for p in legacy.get("materialProperties", [])]
@@ -363,6 +393,8 @@ def check_document(document, binary=b"", options=None):
         report["materials"] = _check_materials(document, opt["expect_mtoon"], found)
         report["springs"] = _check_springs(extensions.get("VRMC_springBone") or {}, nodes, found)
         report["expressions"] = _check_expressions(vrm, document, target_counts, opt["expect_expressions"], found)
+        if opt.get("mouth_nodes"):
+            report["expressions"]["mouth_nodes"] = _check_mouth_nodes(vrm, document, target_counts, opt["mouth_nodes"], found)
         look = vrm.get("lookAt") or {}
         offset = look.get("offsetFromHeadBone")
         report["look_at"] = {"type": look.get("type"), "offsetFromHeadBone": offset,
@@ -388,6 +420,8 @@ def check_document(document, binary=b"", options=None):
     elif "VRM" in extensions:
         report["vrm_version"] = "0.x"
         report.update(_check_vrm0(extensions["VRM"], document, opt["expect_mtoon"], found))
+        if opt.get("mouth_nodes"):
+            found.add("warning", "mouth_nodes_unsupported", "The requested mouth-node check requires VRM 1.0")
     else:
         report["vrm_version"] = None
         found.add("error", "not_vrm", "The file has no VRM extension; it is a plain glTF")
@@ -431,6 +465,7 @@ def _parser():
     sub.add_argument("--max-texture", type=int)
     sub.add_argument("--expect-mtoon", choices=("all", "any", "ignore"))
     sub.add_argument("--expect-expressions", nargs="*")
+    sub.add_argument("--mouth-node", dest="mouth_nodes", nargs="+", help="Exact mesh node names required on all five VRM 1.0 vowels")
     sub.add_argument("--allow-extension", dest="allow_extensions", nargs="+")
     return parser
 
@@ -457,7 +492,7 @@ def main(argv=None):
             raise ValueError("Input file not found: " + source.name)
         if source == report_path:
             raise ValueError("Report must differ from input")
-        options = {key: getattr(args, key) for key in ("max_texture", "expect_mtoon", "expect_expressions", "allow_extensions")}
+        options = {key: getattr(args, key) for key in ("max_texture", "expect_mtoon", "expect_expressions", "mouth_nodes", "allow_extensions")}
         report = check_file(source, options)
         problems = report["summary"]["errors"] + report["summary"]["warnings"]
         report.update({"schema": REPORT_SCHEMA, "command": "check", "unverified": list(UNVERIFIED),

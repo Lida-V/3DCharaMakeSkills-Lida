@@ -192,6 +192,29 @@ class ModelToolChecks(unittest.TestCase):
         with self.assertRaises(ValueError):
             TOOLS.audit_bone_axes({}, {}, symmetry_axis='Z')
 
+    def test_grounding_audit_passes_level_toes_and_grounded_soles(self):
+        rest_bones = {
+            'Toe.L': {'head_local': [0.16, -0.114, 0.028], 'tail_local': [0.16, -0.178, 0.028]},
+            'Toe.R': {'head_local': [-0.13, -0.114, 0.028], 'tail_local': [-0.13, -0.178, 0.028]},
+        }
+        hmap = {'leftToes': 'Toe.L', 'rightToes': 'Toe.R'}
+        rep = TOOLS.audit_grounding(rest_bones, hmap, mesh_sole_z={'left_min_z': 0.0, 'right_min_z': 0.0})
+        self.assertEqual(rep['status'], 'inspected')
+        self.assertEqual(rep['findings'], [])
+
+    def test_grounding_audit_flags_underground_steep_toes_and_floating_sole(self):
+        rest_bones = {
+            'Toe.L': {'head_local': [0.1746, -0.114, 0.0582], 'tail_local': [0.1869, -0.2059, -0.0092]},
+            'Toe.R': {'head_local': [-0.1379, -0.114, 0.0582], 'tail_local': [-0.1440, -0.2059, -0.0092]},
+        }
+        hmap = {'leftToes': 'Toe.L', 'rightToes': 'Toe.R'}
+        rep = TOOLS.audit_grounding(rest_bones, hmap, mesh_sole_z={'left_min_z': 0.0, 'right_min_z': 0.00232})
+        codes = {f['code'] for f in rep['findings']}
+        self.assertEqual(
+            codes,
+            {'toe_bone_below_floor', 'toe_bone_steep_pitch', 'sole_grounding_offset', 'sole_lr_height_mismatch'},
+        )
+
 
 if __name__ == '__main__':
     unittest.main()

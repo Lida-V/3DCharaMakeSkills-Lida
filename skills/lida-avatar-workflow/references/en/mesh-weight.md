@@ -48,13 +48,19 @@ Because generators such as Tripo continue to improve source topology, unnecessar
 
 Example first request: “Before topology/weight edits, overlay bones and surface landmarks in front/side views and show saved reference/current pose, angle zero, and motion path. If adjusting joints, update related bones/clothes/ornaments and compare matched intermediates and saved-file results.”
 
-### Bone axis and roll symmetry audit (isolating awkward body motion)
+### Bone axis, grounding, and motion-quality audit (isolating awkward body motion)
 
-When body motion looks stiff or unnatural, separate **bone-axis issues (skewed center rolls or asymmetric limb rolls)** from **motion issues (locked `Hips`/`Spine`/`Chest`, frozen arms, or raw Euler curves driven onto skewed axes)** mechanically first:
+When body motion looks stiff or unnatural, separate **bone issues (skewed center rolls, asymmetric limb rolls, steep/underground toe bones)**, **grounding issues (floating soles or L/R height mismatch)**, and **motion issues itself (locked hips/spine, foot sliding, linear timing, rigid arms)** in order:
 
 1. **Center-chain roll skew check**: inspect `hips`, `spine`, `chest`, `upperChest`, `neck`, and `head` against the sagittal plane (`X=0` or `Y=0` matching character facing) for local X/Z roll skew (`skew_deg`, reference threshold `<= 10°`). Opposing or large head/neck roll skew twists even pure pitch/nod keyframes diagonally.
 2. **Left/right limb roll mirror-symmetry check**: mirror `Shoulder`, `UpperArm`, `LowerArm`, `Hand`, `UpperLeg`, `LowerLeg`, `Foot`, and `Toes` across `--symmetry-axis X|Y` and inspect local X/Z angular difference (`asymmetry_deg`, reference threshold `<= 10°`). When one arm rolls `20–40°` off its twin, symmetric rotation angles bend elbows and swing forearms unevenly.
-3. **Audit before authoring or compensating motions**: run `lida_model_tools.py rig-audit --human-bones ... --symmetry-axis X|Y` (see the [skeleton CLI](model-tools.md#inspect-skeleton-structure-and-humanoid-mapping)) to catch `center_bone_roll_skew` and `lr_bone_roll_asymmetry`. Normalize skewed Edit-mode bone rolls with zero rest-pose vertex delta first, verify symmetric behavior under identical test poses, and then refine torso breathing, weight shifts, and arm follow-through in the motion curves.
+3. **Sole `Z=0` grounding & horizontal `ToeBase` audit**: run `lida_model_tools.py rig-audit --human-bones ... --symmetry-axis X|Y --objects ...` (see the [skeleton CLI](model-tools.md#inspect-skeleton-structure-and-humanoid-mapping)) to check `leftToes`/`rightToes` floor penetration (`toe_bone_below_floor`) and steep downward pitch (`toe_bone_steep_pitch`, reference `<= 15°`), as well as L/R mesh sole `min_z` grounding offset (`sole_grounding_offset`) and L/R height mismatch (`sole_lr_height_mismatch`). Fix floating soles and Edit-mode toe/roll alignment (with zero rest-pose mesh distortion outside the sole) before blaming or compensating in animation.
+4. **No static-pose-only sign-off & five motion-quality criteria**: never approve auto-rigging from static poses alone. Review **continuous motion sequences on a visible `Z=0` floor plane** (walk cycle, squat-to-stand, torso twist + arm swing, idle/dialogue) across front, oblique, and 90° side views against these five criteria:
+   - **Zero foot float or sliding**: planted feet stay locked on `Z=0` without floating, sinking, or horizontal foot-sliding during stance, following heel-strike → flat stance → `ToeBase` toe-off.
+   - **Pelvis & spine weight shift**: never leave `Hips`, `Spine`, and `Chest` locked at `0°`; include vertical/lateral pelvis weight transfer, counter-rotation between hips and chest, and subtle breathing.
+   - **Easing, anticipation & follow-through**: avoid constant linear segments or flat sine-only waves; include ease-in/ease-out, anticipation before shifts, and delayed follow-through on wrists, fingers, head, hair, and skirts.
+   - **Clavicle (`Shoulder`) coupling & no T-pose arms**: rotate `Shoulder` together with `UpperArm` on arm raises/swings rather than hinging strictly at the upper-arm socket, keeping relaxed elbow bend and wrists, and verify arms do not remain frozen in a T-pose during walking/turning/intro motions (e.g., from applying non-T-pose-rest FBX clips without T-pose rest alignment).
+   - **Normalized base first**: verify symmetric behavior under identical left/right test motions after bone rolls and soles pass items 1–3.
 
 ## Place loops in the bending region
 

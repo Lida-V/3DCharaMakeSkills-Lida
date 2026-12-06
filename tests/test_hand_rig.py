@@ -558,6 +558,40 @@ class HandRigCoreTests(unittest.TestCase):
         ])
         self.assertEqual(parsed.z_toward, 'palm')
 
+    def test_surface_collapse_detects_compressed_edges_and_collapsed_faces(self):
+        names, weights = HAND.hand_weights(self.hand)
+        joints = {n: self.hand['fingers'][n]['joints'] for n in HAND.FINGERS}
+        model = HAND.HandModel(self.hand, joints, HAND.hinge_axes(self.hand), weights)
+        options = HAND.resolve_options({})
+        rest_collapse = model.surface_collapse(self.points, options)
+        self.assertEqual(rest_collapse['compressed_edges'], 0)
+        self.assertEqual(rest_collapse['collapsed_faces'], 0)
+
+        crushed = self.points.copy()
+        palm_or_thumb = np.nonzero(self.hand['mask'] & ((self.hand['labels'] == 0) | (self.hand['labels'] == 1)))[0]
+        centre = crushed[palm_or_thumb].mean(0)
+        crushed[palm_or_thumb] = centre + (crushed[palm_or_thumb] - centre) * 0.1
+        collapse = model.surface_collapse(crushed, options)
+        self.assertGreater(collapse['compressed_edges'], 0)
+        self.assertGreater(collapse['collapsed_faces'], 0)
+        self.assertGreater(collapse['thumb_palm_collapsed_faces'], 0)
+        self.assertLess(collapse['min_area_ratio'], 0.30)
+
+    def test_fist_audit_flags_floating_thumb_and_tighter_threshold(self):
+        names, weights = HAND.hand_weights(self.hand)
+        joints = {n: self.hand['fingers'][n]['joints'] for n in HAND.FINGERS}
+        bad_axes = HAND.hinge_axes(self.hand)
+        bad_axes['Thumb'] = [-ax for ax in bad_axes['Thumb']]       # curls outward away from palm
+        model = HAND.HandModel(self.hand, joints, bad_axes, weights)
+        options = HAND.resolve_options({'steps': 2})
+        result, warnings, _marks = HAND.check_poses(model, ['fist'], options)
+        fist = result['poses'][0]
+        self.assertEqual(fist['pose'], 'fist')
+        self.assertIn('fixed_thumb', fist)
+        self.assertGreater(fist['fixed_thumb']['gap_mm'], options['fixed_thumb_gap_radius'] * self.hand['fingers']['Thumb']['radius'] * self.hand['unit_mm'])
+        self.assertTrue(any('fixed-preset thumb floats' in w for w in warnings), warnings)
+        self.assertTrue(any('the thumb stays' in w for w in warnings), warnings)
+
 
 if __name__ == '__main__':
     unittest.main()

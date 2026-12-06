@@ -1,8 +1,24 @@
 # 変更履歴
 
-## 未リリース
+## 1.16.0 — 2026-12-07
 
-次の変更は「何が困ったか・どう直したか・確認範囲」を短く追記する。
+- すぼめ口で頬まで内側へ動く見落としに対し、口型章と図に全顔の比較手順を追加。Blender 5.3でVRMを再読込し、通常顔・途中・全量の頬と口元を確認。
+
+- 最新のワークフローで制作した完成VRM 1.0「ファイター r1」を制作参照モデル（`assets/model-reference/fighter/Fighter-Reference-r1.vrm`）として公式完成ZIPへ同梱するため、元VRMのBINおよび公開メタデータ外JSONを無改変のまま `VRMC_vrm.meta` のみ公開用に整形し、日英のモデル専用条件・README・`reference-manifest.json`・`scripts/validate.py`（`REFERENCE_SPECS`）・`publication-manifest.json`（`additional_reference_models`）・`AGENTS.md`・`README.md`/`README.en.md`・`model-reference.md`（日英）を更新した（確認範囲: BIN完全一致・`meta`外JSON完全一致・私的パス0・日英対応・改行コード維持・`validate.py` 合格）。
+
+- ARKit 52種や4層フェイシャルリグを最初から一気に組むと基本表情の破綻や手戻りが増えるため、`expression-adjustment.md`・`process-index.md`（日英）へ「第1段階（基本表情の完全クリアと非破壊スナップショット確定）→ 第2段階（①4層ボーン基盤→②目・眉→③頬・鼻・顎→④口・唇・舌の小バッチ段階拡張）」の2段階ゲート原則を追記し、`publication-manifest.json` の原文 SHA を更新した（確認範囲: 日英対応・改行コード維持・`validate.py` 合格）。
+
+- パーツ分解の古い必須前提表記と実案件の監査漏れを解消するため、`part-generation.md`（短い指示文・図キャプション）と `diagram-index.md` のパーツ分け表記を任意設定 ON 時のみへ統一し、`texture-touchup.md` へパック済み画像の `copy()` による旧バッファ先祖返り防止（新規保存→再読込→再パック照合）と極小 UV 三角形の滲み・白フリンジ検査、`expression-adjustment.md`・`mouth-shapes.md` へ 1:1 等倍・非クロップマクロ確認（正面口全母音＋両目端〜端が切れない閉眼まぶた・まつ毛確認）、`visual-handoff.md` へ実ブラウザ WebGL ビューワーでの `.glb`/`.vrm` 視線追従・表情・透過確認を日英で追記し、`publication-manifest.json` の原文 SHA を更新した（確認範囲: 日英対応・改行コード維持・`validate.py` 合格。各実機ビューワーでの全環境再現は未確認）。
+
+- 母音の途中形状とVRMの顔・歯の割り当てを区別できるよう、日英の口型章と自作図を追加。`lida_vrm_check.py check --mouth-node` は5母音で指定ノードへの有効な割り当てを検査する。Blender 5.3とVRM 1.0の再読込で母音遷移と閉口復帰を確認。配信ソフトでの音声同期は未確認。
+
+- Tripo のパーツ分け（パーツ分解）工程を既定 OFF の任意設定（必要時のみ選択し、使用時は分割境界の溶接・曲げ空洞監査を必須実施）へ変更するとともに、開口「あいうえお」の正面丸み・アーチ確認と閉眼時上まぶたテクスチャ引き伸ばし滲みの正面アップ確認・調和補間クリーンアップを `part-generation.md`・`hair-workflow.md`・`mouth-shapes.md`・`expression-adjustment.md`（日英）、`publication-manifest.json`、`3DCharaMakeStudio`（`tripoPartSplit` 任意設定 UI＋Step 3/4/8 ルール）へ反映した（確認範囲: 日英対応・`validate.py`・`unittest`・`build_package.py`・Studio テスト・個別制作 `v23` 正面口丸み＋閉眼アップ＋90° 真横クレイ目視検証）。
+- パーツ分割境界（腰・肩/腕・足首・首）の未結合により関節曲げ時に空洞が露出する問題と、開口時の下唇先端〜顎先で縦圧縮段差が出る問題を防ぐため、自作図解 `part-seam-weld-audit`（PNG・SVG、全 43 組）を追加し、`mesh-repair-completion.md`・`process-index.md`・`mouth-shapes.md`・`diagram-index.md`・`assets/README.md`・`README.md`（日英）および `publication-manifest.json`・`3DCharaMakeStudio`（Step 4-1/5/8 ルール）へ「分割境界の UV 保持溶接／重ね代＋同一ウェイト化」「リグ後 5 関節曲げ空洞監査」「開口時顎 C² 連続カーブ＆90° 真横段差監査」を組み込んだ（確認範囲: 図解 PNG `1500×1520` 目視検品・日英対応・`validate.py`・`unittest`・`build_package.py`・Studio 同期＋テスト、個別制作 `v22` モデルでの 5 関節曲げ・90° 真横クレイ実機検証）。
+- 表情再チェックで「まぶた・頬の波打ち（溶け）」や「90°真横での下唇突出」「霧状低コントラストクレイによる凹凸の見落とし」が素通りする抜けを防ぐため、`lida_shape_key_sweep.py` に Basis からの隣接面角度変化を測る `ripples`（`ripple_degrees=50.0`・`ripple_limit=15`）と回帰テスト `test_surface_ripples_catch_eyelid_melt_without_failing_smooth_keys` を追加し、`expression-adjustment.md`（柱5・日英）へ「`neutral`/`blink`/`happy`/`aa`/`oh`/`ou` の 90° 真横監査」「高コントラスト斜光クレイ」「再チェック時の数値スイープ必須」および `publication-manifest.json` を更新した（確認範囲: `test_shape_key_sweep.py`・`lida_shape_key_sweep.py` の個別制作 `.blend` 実機実行・日英対応・`validate.py`・`unittest`・`build_package.py`）。
+
+- 歯の控えめ露出と貫通 0 の条件を優先して歯メッシュ本体まで小さく・短く作ってしまい大開口や斜め視点で口内が空っぽに見える課題に対処するため、`mouth-shapes.md` と `expression-adjustment.md`（柱3・日英）および `publication-manifest.json` を改訂し、「上下の歯の本体メッシュは大開口・叫びでも途切れないフルアーチ幅（口角近くまで）と十分な縦高さで作り、通常時の控えめ表示や `ou`/`oh` 格納はシェイプキー／歯ボーン位置で制御して大開口正面・斜め45°と全表情貫通 0 の両方を監査する」方針を明記した（確認範囲: 日英対応・`validate.py`・`unittest`・`build_package.py`、個別制作でのフルアーチ歯再構築と母音/笑顔目視検証）。
+- 握りこぶしで親指が浮いても `fit_thumb` の対立補正だけでパスになり、付け根〜掌のくぼみ（エッジ圧縮・三角形潰れ）も伸び監査だけでは拾えない穴があったため、`lida_hand_rig.py check` へ `surface_collapse`（エッジ圧縮 `compressed_edges_max`・面積潰れ `collapsed_faces_max`・親指/掌周辺件数 `thumb_palm_collapsed_faces_max`）、厳格化した親指浮きしきい値 `thumb_gap_radius`（0.75）、固定グー姿勢での浮き監査 `fixed_thumb`（`fixed_thumb_gap_radius` 1.25）および単体テスト 2 件を追加し、日英 `hand-rig.md`・`publication-manifest.json` と `3DCharaMakeStudio`（グー対立回転 `thumbOppose`＋Step 6 ルール）へ反映した（確認範囲: `test_hand_rig.py` 25 件・Studio テスト 9 件・日英対応・`validate.py`・`unittest`・`build_package.py`、個別制作の手メッシュでの実挙動とレンダ目視確認済み・袖一体メッシュでの `lida_hand_rig.py` 自動指分割は対象外）。
+- 接地や足先ボーンの床下貫通・左右差および導入／検証モーションの品質（静止ポーズのみの合格や歩行・振り返り時に腕がTポーズのまま残る問題）を防ぐため、`lida_model_tools.py rig-audit` へ `audit_grounding`（足先ボーン床下貫通 `toe_bone_below_floor`・急角度 `toe_bone_steep_pitch`・左右靴底 `Z=0` 接地 `sole_grounding_offset` / `sole_lr_height_mismatch`）＋単体テスト 2 件を追加し、`mesh-weight.md`・`tripo-autorig.md`・`model-tools.md`（日英）へ「静止ポーズのみの合格禁止＆`Z=0` 床面付き連続モーション 5 基準監査（Tポーズ残存禁止含む）」を統合、あわせて `publication-manifest.json` と `3DCharaMakeStudio` の Step 5／必須診断ボードを更新した（確認範囲: `test_model_tools.py` 14 件・日英対応・`validate.py`・`unittest`・`build_package.py`・Studio 単体テスト）。
 
 ## 1.15.0 — 2026-12-06
 
