@@ -4,7 +4,7 @@
 
 Adjust contour lines, neighboring faces, and the motion between expression values together. A natural endpoint is unfinished if intermediate values fold or open holes. See the [process index](process-index.md) for the full workflow and [adjustment methods](adjustment-methods.md) for displacement and fade instructions.
 
-To build eyeball curvature, iris, sclera, line layers, or gaze, first read [eye modeling](eye-modeling.md). Use the [bundled tools](model-tools.md) to inspect key structure and values; judge eyelid appearance, contact, and intermediate motion here.
+Complete eyeball geometry (sphere, iris, sclera, fixed line layers, gaze) and **eyelash separation plus symmetric 3D ribbon reconstruction** in Step 4-2 ([eye modeling](eye-modeling.md)). This stage (Step 8) focuses on lid-closure and smile tracking plus 1:1 full-scale uncropped macro zero-bleed and zero-white-fringe tuning. Use the [bundled tools](model-tools.md) to inspect key structure and values; judge eyelid appearance, contact, and intermediate motion here.
 
 ## Choosing the expression level (settled in the expression stage)
 

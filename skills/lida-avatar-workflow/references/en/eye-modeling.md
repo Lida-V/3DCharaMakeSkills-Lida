@@ -216,6 +216,15 @@ Old eyelashes merely split off from a face mesh tend to suffer from fragmented i
 - Verify: exact `Basis` mirror symmetry; zero Solidify/outline modifiers; zero unpacked images; zero driver errors and zero `SCRIPTED` drivers; zero eyeball/lens penetration and zero embedded upper-lash or open-eye lower-lash tips across all eye keys at 25/50/75/100% weights; 0 px eyeball/lens leakage in closed-eye ID-color renders; minimal rig tracking error under compound head rotations; and visual inspection from front, oblique, and 90° side views (with and without hair) as well as non-toon shading.
 - When pairing with a transparent lens dome (section 10), drive a flattening shape key on the lens dome during closed-eye keys so it does not collide with lids or lashes. Even with an exactly symmetric `Basis`, slight face-mesh asymmetry and skin BVH projection can introduce tiny left-right differences on non-Basis keys, so set separate tolerances for `Basis` and non-Basis checks.
 
+## 12. Step 4-2 mandatory quality gate: automated audit for eyeball recess, melted lashes, and black highlights (`lida_model_tools.py eye-audit`)
+
+During eye-opening cutout and four-layer eyeball construction (Step 4-2), enforce the following conditions immediately so inverted/recessed eyeballs, melted/fused eyelashes, and black highlight artifacts do not carry forward:
+
+- **Zero inverted normals or excessive recess**: Keep eyeballs outward-facing (inward normal ratio <= 5%) as true spheres or shallow indentations without pushing them deep behind the opening rim (defaults: recess behind opening rim `<= 3.5 mm`, front `-Y` concavity `<= 1.5 mm`).
+- **Lock eyelashes during cutout and rebuild symmetric 3D ribbons in Step 4-2**: Lock and separate eyelashes from the face mesh when cutting the eye opening, and **complete the symmetric independent 3D ribbon rebuild (section 11) in Step 4-2 alongside the four-layer eyeballs—do not defer it to Step 8** (independent object, zero degenerate faces, zero normal collapse). Step 8 then focuses on lid-closure/smile tracking and 1:1 macro zero-bleed / zero-white-fringe tuning.
+- **Prevent L4 black highlights, enforce layer order, and keep L2 `Metallic = 0`**: Configure L4 highlight materials with a linked `Alpha` input, `BLENDED`/`BLEND` transparency (`OPAQUE` forbidden), and `Emission` or Unlit output, and place the L4 frontmost `-Y` strictly in front of the L3 upper-lid shadow. Keep L2 cornea/glass `Metallic <= 0.05` (`0.0` by default) to prevent blackouts in environment-less viewers.
+- **Automated audit plus close-ups**: Run `lida_model_tools.py eye-audit` in the [bundled tools](model-tools.md) (exit code `0`) and visually confirm front, 45° oblique, and 90° side close-ups.
+
 ## Put repeated failures into the next first request
 
 | Failure | Initial condition for next time |

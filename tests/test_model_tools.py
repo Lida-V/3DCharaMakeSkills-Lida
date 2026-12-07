@@ -301,6 +301,139 @@ class ModelToolChecks(unittest.TestCase):
         self.assertGreaterEqual(rim['z_reversals'], 6)
         self.assertGreaterEqual(rim['max_step_dz'], 0.015)
 
+    @staticmethod
+    def _uv_sphere_mesh(center=(0.03, -0.05, 1.50), radius=0.012, lat_steps=8, lon_steps=12, flip_normals=False, front_indent=0.0):
+        import math
+        cx, cy, cz = center
+        verts = []
+        faces = []
+        verts.append((cx, cy, cz + radius))
+        for i in range(1, lat_steps):
+            theta = math.pi * i / lat_steps
+            st = math.sin(theta)
+            ct = math.cos(theta)
+            for j in range(lon_steps):
+                phi = 2.0 * math.pi * j / lon_steps
+                x = cx + radius * st * math.cos(phi)
+                y = cy + radius * st * math.sin(phi)
+                z = cz + radius * ct
+                if front_indent > 0.0 and (y - cy) < -0.5 * radius:
+                    r_xz = math.hypot(x - cx, z - cz)
+                    if r_xz < 0.45 * radius:
+                        y += front_indent
+                verts.append((x, y, z))
+        verts.append((cx, cy, cz - radius))
+        south = len(verts) - 1
+
+        def add_face(poly):
+            faces.append(tuple(reversed(poly)) if flip_normals else tuple(poly))
+
+        for j in range(lon_steps):
+            jn = (j + 1) % lon_steps
+            add_face((0, 1 + j, 1 + jn))
+        for i in range(lat_steps - 2):
+            row0 = 1 + i * lon_steps
+            row1 = 1 + (i + 1) * lon_steps
+            for j in range(lon_steps):
+                jn = (j + 1) % lon_steps
+                add_face((row0 + j, row1 + j, row1 + jn, row0 + jn))
+        last_row = 1 + (lat_steps - 2) * lon_steps
+        for j in range(lon_steps):
+            jn = (j + 1) % lon_steps
+            add_face((last_row + j, south, last_row + jn))
+        return verts, faces
+
+    def test_eye_audit_passes_clean_four_layer_setup(self):
+        eye_v, eye_f = self._uv_sphere_mesh(center=(0.03, -0.05, 1.50), radius=0.012)
+        face_v = [
+            (0.018, -0.063, 1.488), (0.042, -0.063, 1.488),
+            (0.042, -0.063, 1.512), (0.018, -0.063, 1.512),
+        ]
+        face_f = [(0, 1, 2, 3)]
+        lash_v = [
+            (0.020, -0.065, 1.508), (0.040, -0.065, 1.508),
+            (0.040, -0.066, 1.511), (0.020, -0.066, 1.511),
+        ]
+        lash_f = [(0, 1, 2, 3)]
+        shadow_v = [(0.025, -0.0635, 1.505), (0.035, -0.0635, 1.505), (0.030, -0.0635, 1.508)]
+        hl_v = [(0.028, -0.0645, 1.502), (0.032, -0.0645, 1.502), (0.030, -0.0645, 1.505)]
+        rep = TOOLS.audit_eye_meshes_data(
+            {'Eye.L': {'vertices': eye_v, 'faces': eye_f}},
+            eyelash_meshes={'Eyelash': {'vertices': lash_v, 'faces': lash_f}},
+            highlight_meshes={'Highlight': {'vertices': hl_v, 'faces': [(0, 1, 2)]}},
+            shadow_meshes={'LidShadow': {'vertices': shadow_v, 'faces': [(0, 1, 2)]}},
+            face_mesh={'name': 'Face', 'vertices': face_v, 'faces': face_f},
+            highlight_materials=[{
+                'object': 'Highlight', 'material': 'Mat_HL',
+                'alpha_linked': True, 'blend_method': 'BLENDED', 'has_emission_or_unlit': True,
+            }],
+            cornea_materials=[{'object': 'Cornea', 'material': 'Mat_Cornea', 'metallic': 0.0}],
+        )
+        self.assertEqual(rep['status'], 'ok')
+        self.assertEqual(rep['mechanical']['finding_count'], 0)
+        self.assertTrue(rep['unverified'])
+
+    def test_eye_audit_flags_inverted_normals_and_excessive_recess_or_concavity(self):
+        eye_v, eye_f = self._uv_sphere_mesh(
+            center=(0.03, -0.04, 1.50), radius=0.012, flip_normals=True, front_indent=0.006
+        )
+        face_v = [
+            (0.018, -0.063, 1.488), (0.042, -0.063, 1.488),
+            (0.042, -0.063, 1.512), (0.018, -0.063, 1.512),
+        ]
+        rep = TOOLS.audit_eye_meshes_data(
+            {'Eye.L': {'vertices': eye_v, 'faces': eye_f}},
+            face_mesh={'name': 'Face', 'vertices': face_v, 'faces': [(0, 1, 2, 3)]},
+        )
+        codes = {f['code'] for f in rep['eye_issues']}
+        self.assertIn('eye_inverted_normals', codes)
+        self.assertIn('eye_excessive_recess', codes)
+        self.assertIn('eye_excessive_concavity', codes)
+
+    def test_eye_audit_flags_missing_or_degenerate_eyelashes(self):
+        eye_v, eye_f = self._uv_sphere_mesh(center=(0.03, -0.05, 1.50), radius=0.012)
+        rep_missing = TOOLS.audit_eye_meshes_data(
+            {'Eye.L': {'vertices': eye_v, 'faces': eye_f}},
+            eyelash_meshes={},
+        )
+        self.assertEqual({f['code'] for f in rep_missing['eyelash_issues']}, {'missing_eyelash_object'})
+
+        degen_v = [(0.02, -0.065, 1.50), (0.02, -0.065, 1.50), (0.02, -0.065, 1.50)]
+        rep_degen = TOOLS.audit_eye_meshes_data(
+            {'Eye.L': {'vertices': eye_v, 'faces': eye_f}},
+            eyelash_meshes={'Face': {'vertices': degen_v, 'faces': [(0, 1, 2)]}},
+            face_mesh={'name': 'Face', 'vertices': eye_v, 'faces': eye_f},
+        )
+        codes = {f['code'] for f in rep_degen['eyelash_issues']}
+        self.assertIn('eyelash_not_independent', codes)
+        self.assertIn('eyelash_degenerate_faces', codes)
+
+    def test_eye_audit_flags_opaque_unlinked_buried_highlight_and_metallic_cornea(self):
+        eye_v, eye_f = self._uv_sphere_mesh(center=(0.03, -0.05, 1.50), radius=0.012)
+        shadow_v = [(0.025, -0.065, 1.505), (0.035, -0.065, 1.505), (0.030, -0.065, 1.508)]
+        hl_v = [(0.028, -0.062, 1.502), (0.032, -0.062, 1.502), (0.030, -0.062, 1.505)]
+        rep = TOOLS.audit_eye_meshes_data(
+            {'Eye.L': {'vertices': eye_v, 'faces': eye_f}},
+            highlight_meshes={'Highlight': {'vertices': hl_v, 'faces': [(0, 1, 2)]}},
+            shadow_meshes={'LidShadow': {'vertices': shadow_v, 'faces': [(0, 1, 2)]}},
+            highlight_materials=[{
+                'object': 'Highlight', 'material': 'Mat_HL',
+                'alpha_linked': False, 'blend_method': 'OPAQUE', 'has_emission_or_unlit': False,
+            }],
+            cornea_materials=[{'object': 'Cornea', 'material': 'Mat_Cornea', 'metallic': 0.5}],
+        )
+        codes = {f['code'] for f in rep['material_and_layer_issues']}
+        self.assertEqual(
+            codes,
+            {
+                'highlight_alpha_unlinked',
+                'highlight_not_blended',
+                'highlight_missing_emission_or_unlit',
+                'highlight_behind_shadow',
+                'cornea_high_metallic',
+            },
+        )
+
 
 if __name__ == '__main__':
     unittest.main()

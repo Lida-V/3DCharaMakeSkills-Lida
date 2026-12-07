@@ -6,6 +6,9 @@ Run in Blender with ``--background --factory-startup --python THIS.py -- COMMAND
 audit/snapshot: --input MODEL.blend --objects MeshA MeshB [--rig Rig] --report NEW.json
 neck-audit: --input MODEL.blend --objects MeshA MeshB [--rig Rig] [--z-min Z] [--z-max Z]
             --report NEW.json
+eye-audit: --input MODEL.blend --eye-objects EyeL EyeR [--eyelash-objects Lash]
+           [--highlight-objects HL] [--shadow-objects Shadow]
+           [--cornea-objects Cornea] [--face-object Face] --report NEW.json
 rig-audit: --input MODEL.blend --rig Rig [--objects MeshA MeshB]
            [--human-bones MAP.json] --report NEW.json
 normalize-copy: same, with --rig Rig and --output-blend NEW.blend (both required).
@@ -1099,6 +1102,416 @@ def audit_neck_meshes(
     )
 
 
+def _face_normals_and_areas(verts, faces):
+    import numpy as np
+    normals = np.zeros((len(faces), 3), dtype=np.float64)
+    areas = np.zeros(len(faces), dtype=np.float64)
+    centroids = np.zeros((len(faces), 3), dtype=np.float64)
+    for idx, poly in enumerate(faces):
+        if len(poly) < 3:
+            continue
+        pts = verts[list(poly)]
+        centroids[idx] = pts.mean(axis=0)
+        v0 = pts[0]
+        acc = np.zeros(3, dtype=np.float64)
+        area = 0.0
+        for k in range(1, len(poly) - 1):
+            c = np.cross(pts[k] - v0, pts[k + 1] - v0)
+            acc += c
+            area += 0.5 * float(np.linalg.norm(c))
+        areas[idx] = area
+        nlen = float(np.linalg.norm(acc))
+        if nlen > 1e-15:
+            normals[idx] = acc / nlen
+    return normals, areas, centroids
+
+
+def _estimate_eye_center(verts):
+    import numpy as np
+    vmin = verts.min(axis=0)
+    vmax = verts.max(axis=0)
+    span = vmax - vmin
+    center = 0.5 * (vmin + vmax)
+    r_xz = 0.5 * max(float(span[0]), float(span[2]))
+    # For front-facing hemisphere eyeballs (-Y front), place center behind the rim.
+    if r_xz > 1e-6 and float(span[1]) < 0.75 * (2.0 * r_xz):
+        center[1] = float(vmax[1]) + max(0.0, r_xz - float(span[1]))
+    return center, max(r_xz, 0.5 * float(span[1]), 1e-6)
+
+
+def audit_eye_meshes_data(
+    eye_meshes,
+    *,
+    eyelash_meshes=None,
+    highlight_meshes=None,
+    shadow_meshes=None,
+    cornea_meshes=None,
+    face_mesh=None,
+    highlight_materials=None,
+    cornea_materials=None,
+    max_recess_mm=3.5,
+    max_concavity_mm=1.5,
+    max_inward_normal_ratio=0.05,
+    min_face_area=1e-10,
+    max_cornea_metallic=0.05,
+):
+    """Pure-numpy audit for eyeball normals/recess, independent eyelashes, L4 highlights, and L2 cornea."""
+    import numpy as np
+
+    if not isinstance(eye_meshes, dict) or not eye_meshes:
+        raise ValueError("eye_meshes must be a non-empty dict of {name: {vertices, faces}}")
+    _finite_positive(max_recess_mm, "max_recess_mm", allow_zero=True)
+    _finite_positive(max_concavity_mm, "max_concavity_mm", allow_zero=True)
+    _finite_positive(max_inward_normal_ratio, "max_inward_normal_ratio", allow_zero=True)
+    _finite_positive(min_face_area, "min_face_area", allow_zero=True)
+    _finite_positive(max_cornea_metallic, "max_cornea_metallic", allow_zero=True)
+
+    eye_issues = []
+    eyelash_issues = []
+    material_and_layer_issues = []
+    findings = []
+
+    def add_issue(bucket, code, **details):
+        item = {"code": code, **details}
+        bucket.append(item)
+        findings.append(item)
+
+    face_verts = None
+    face_name = None
+    if face_mesh is not None:
+        face_name = face_mesh.get("name")
+        face_verts = np.asarray(face_mesh["vertices"], dtype=np.float64)
+        if face_verts.ndim != 2 or face_verts.shape[1] != 3:
+            raise ValueError("face_mesh vertices must have shape (N, 3)")
+
+    eye_summaries = {}
+    for name in sorted(eye_meshes):
+        spec = eye_meshes[name]
+        verts = np.asarray(spec["vertices"], dtype=np.float64)
+        faces = [tuple(int(i) for i in f) for f in spec["faces"]]
+        if verts.ndim != 2 or verts.shape[1] != 3 or not len(verts) or not faces:
+            add_issue(eye_issues, "eye_empty_mesh", object=name)
+            eye_summaries[name] = {"vertex_count": int(len(verts)), "face_count": len(faces)}
+            continue
+        normals, areas, centroids = _face_normals_and_areas(verts, faces)
+        center, r_est = _estimate_eye_center(verts)
+        valid_mask = areas > min_face_area
+        valid_count = int(valid_mask.sum())
+        inward_count = 0
+        if valid_count:
+            out_vecs = centroids[valid_mask] - center
+            out_lens = np.linalg.norm(out_vecs, axis=1)
+            nz = out_lens > 1e-12
+            if nz.any():
+                dots = np.sum(normals[valid_mask][nz] * (out_vecs[nz] / out_lens[nz, None]), axis=1)
+                inward_count = int((dots < 0.0).sum())
+        inward_ratio = float(inward_count) / float(valid_count) if valid_count else 0.0
+        if inward_ratio > max_inward_normal_ratio:
+            add_issue(
+                eye_issues, "eye_inverted_normals", object=name,
+                inward_faces=inward_count, valid_faces=valid_count,
+                inward_ratio=round(inward_ratio, 5), threshold=max_inward_normal_ratio,
+            )
+
+        # Front (-Y) concavity check: compare central front Y against surrounding front ring Y.
+        y_min = float(verts[:, 1].min())
+        y_max = float(verts[:, 1].max())
+        front_mask = verts[:, 1] <= (y_min + 0.55 * max(y_max - y_min, 1e-6))
+        front_pts = verts[front_mask]
+        concavity_mm = 0.0
+        if len(front_pts) >= 6:
+            dx = front_pts[:, 0] - center[0]
+            dz = front_pts[:, 2] - center[2]
+            r_xz = np.sqrt(dx * dx + dz * dz)
+            max_r = float(r_xz.max())
+            if max_r > 1e-6:
+                core = front_pts[r_xz <= 0.35 * max_r]
+                ring = front_pts[(r_xz >= 0.45 * max_r) & (r_xz <= 0.85 * max_r)]
+                if len(core) and len(ring):
+                    # Positive concavity means center is recessed deeper (+Y) than surrounding ring.
+                    concavity_mm = (float(core[:, 1].mean()) - float(ring[:, 1].min())) * 1000.0
+                    if concavity_mm > max_concavity_mm:
+                        add_issue(
+                            eye_issues, "eye_excessive_concavity", object=name,
+                            concavity_mm=round(concavity_mm, 4), threshold_mm=max_concavity_mm,
+                        )
+
+        # Recess behind facial opening rim (-Y front).
+        recess_mm = None
+        if face_verts is not None and len(face_verts):
+            pad = 0.012
+            ex0, ex1 = float(verts[:, 0].min()) - pad, float(verts[:, 0].max()) + pad
+            ez0, ez1 = float(verts[:, 2].min()) - pad, float(verts[:, 2].max()) + pad
+            fmask = (
+                (face_verts[:, 0] >= ex0) & (face_verts[:, 0] <= ex1) &
+                (face_verts[:, 2] >= ez0) & (face_verts[:, 2] <= ez1)
+            )
+            f_local = face_verts[fmask]
+            if len(f_local):
+                face_front_y = float(np.percentile(f_local[:, 1], 10))
+                recess_mm = (y_min - face_front_y) * 1000.0
+                if recess_mm > max_recess_mm:
+                    add_issue(
+                        eye_issues, "eye_excessive_recess", object=name,
+                        recess_mm=round(recess_mm, 4), threshold_mm=max_recess_mm,
+                    )
+
+        eye_summaries[name] = {
+            "vertex_count": int(len(verts)),
+            "face_count": len(faces),
+            "inward_normal_ratio": round(inward_ratio, 5),
+            "concavity_mm": round(concavity_mm, 4),
+            "recess_mm": round(recess_mm, 4) if recess_mm is not None else None,
+        }
+
+    eyelash_summaries = {}
+    if eyelash_meshes is not None:
+        if not eyelash_meshes:
+            add_issue(eyelash_issues, "missing_eyelash_object", message="No independent eyelash mesh supplied")
+        for name in sorted(eyelash_meshes):
+            if face_name and name == face_name:
+                add_issue(eyelash_issues, "eyelash_not_independent", object=name)
+            spec = eyelash_meshes[name]
+            verts = np.asarray(spec["vertices"], dtype=np.float64)
+            faces = [tuple(int(i) for i in f) for f in spec["faces"]]
+            if verts.ndim != 2 or verts.shape[1] != 3 or not len(verts) or not faces:
+                add_issue(eyelash_issues, "eyelash_empty_mesh", object=name)
+                eyelash_summaries[name] = {"vertex_count": int(len(verts)), "face_count": len(faces)}
+                continue
+            normals, areas, _ = _face_normals_and_areas(verts, faces)
+            degen_count = int((areas < min_face_area).sum())
+            if degen_count > 0:
+                add_issue(
+                    eyelash_issues, "eyelash_degenerate_faces", object=name,
+                    degenerate_faces=degen_count, total_faces=len(faces),
+                )
+            # Check extreme adjacent face normal flips (>120 deg) as a sign of melted/folded ribbon.
+            edge_faces = {}
+            for fi, poly in enumerate(faces):
+                n = len(poly)
+                for k in range(n):
+                    a, b = int(poly[k]), int(poly[(k + 1) % n])
+                    if a != b:
+                        key = (a, b) if a < b else (b, a)
+                        edge_faces.setdefault(key, []).append(fi)
+            shared_pairs = 0
+            flipped_pairs = 0
+            for flist in edge_faces.values():
+                if len(flist) == 2:
+                    f0, f1 = flist
+                    if areas[f0] >= min_face_area and areas[f1] >= min_face_area:
+                        shared_pairs += 1
+                        if float(np.dot(normals[f0], normals[f1])) < -0.5:
+                            flipped_pairs += 1
+            flip_ratio = float(flipped_pairs) / float(shared_pairs) if shared_pairs else 0.0
+            if shared_pairs and flip_ratio > 0.2:
+                add_issue(
+                    eyelash_issues, "eyelash_normal_collapse", object=name,
+                    flipped_edges=flipped_pairs, shared_edges=shared_pairs,
+                    flip_ratio=round(flip_ratio, 5),
+                )
+            eyelash_summaries[name] = {
+                "vertex_count": int(len(verts)),
+                "face_count": len(faces),
+                "degenerate_faces": degen_count,
+                "normal_flip_ratio": round(flip_ratio, 5),
+            }
+
+    # L4 highlight material checks.
+    for mat in (highlight_materials or []):
+        obj_name = mat.get("object", "")
+        mat_name = mat.get("material", "")
+        if not mat.get("alpha_linked"):
+            add_issue(material_and_layer_issues, "highlight_alpha_unlinked", object=obj_name, material=mat_name)
+        blend = str(mat.get("blend_method", "")).upper()
+        if blend not in {"BLENDED", "BLEND"}:
+            add_issue(
+                material_and_layer_issues, "highlight_not_blended",
+                object=obj_name, material=mat_name, blend_method=blend or "UNKNOWN",
+            )
+        if not mat.get("has_emission_or_unlit"):
+            add_issue(
+                material_and_layer_issues, "highlight_missing_emission_or_unlit",
+                object=obj_name, material=mat_name,
+            )
+
+    # Layer order check: L4 highlight frontmost (-Y) must be in front of L3 shadow frontmost (-Y).
+    if highlight_meshes and shadow_meshes:
+        sh_pts_list = [np.asarray(s["vertices"], dtype=np.float64) for s in shadow_meshes.values() if len(s["vertices"])]
+        if sh_pts_list:
+            sh_all = np.vstack(sh_pts_list)
+            for hname in sorted(highlight_meshes):
+                hpts = np.asarray(highlight_meshes[hname]["vertices"], dtype=np.float64)
+                if not len(hpts):
+                    continue
+                hx_mean = float(hpts[:, 0].mean())
+                same_side = sh_all[sh_all[:, 0] >= 0.0] if hx_mean >= 0.0 else sh_all[sh_all[:, 0] <= 0.0]
+                ref_sh = same_side if len(same_side) else sh_all
+                hl_front_y = float(hpts[:, 1].min())
+                sh_front_y = float(ref_sh[:, 1].min())
+                if hl_front_y > sh_front_y:
+                    add_issue(
+                        material_and_layer_issues, "highlight_behind_shadow",
+                        object=hname,
+                        highlight_front_y=round(hl_front_y, 5),
+                        shadow_front_y=round(sh_front_y, 5),
+                        recess_behind_shadow_mm=round((hl_front_y - sh_front_y) * 1000.0, 4),
+                    )
+
+    # L2 cornea / glass metallic check.
+    for mat in (cornea_materials or []):
+        obj_name = mat.get("object", "")
+        mat_name = mat.get("material", "")
+        metallic = float(mat.get("metallic", 0.0))
+        if metallic > max_cornea_metallic:
+            add_issue(
+                material_and_layer_issues, "cornea_high_metallic",
+                object=obj_name, material=mat_name,
+                metallic=round(metallic, 5), threshold=max_cornea_metallic,
+            )
+
+    return {
+        "schema": REPORT_SCHEMA,
+        "command": "eye-audit",
+        "status": "findings" if findings else "ok",
+        "thresholds": {
+            "max_recess_mm": max_recess_mm,
+            "max_concavity_mm": max_concavity_mm,
+            "max_inward_normal_ratio": max_inward_normal_ratio,
+            "min_face_area": min_face_area,
+            "max_cornea_metallic": max_cornea_metallic,
+        },
+        "eyes": eye_summaries,
+        "eyelashes": eyelash_summaries,
+        "eye_issues": eye_issues,
+        "eyelash_issues": eyelash_issues,
+        "material_and_layer_issues": material_and_layer_issues,
+        "findings": findings,
+        "mechanical": {
+            "finding_count": len(findings),
+            "eye_issue_count": len(eye_issues),
+            "eyelash_issue_count": len(eyelash_issues),
+            "material_and_layer_issue_count": len(material_and_layer_issues),
+        },
+        "unverified": [
+            "visual artwork fidelity, iris color/gradient and highlight aesthetics",
+            "blink, wink, smile and gaze-tracking animation in intermediate weights",
+            "occlusion or shadow casting from bangs, brows and external lighting rigs",
+            "exported VRM/GLB material reproduction in target viewers and engines",
+        ],
+    }
+
+
+def _inspect_blender_highlight_material(obj, mat):
+    blend = getattr(mat, "surface_render_method", None) or getattr(mat, "blend_method", "OPAQUE")
+    alpha_linked = False
+    has_emission_or_unlit = False
+    if getattr(mat, "use_nodes", False) and mat.node_tree:
+        nodes = mat.node_tree.nodes
+        has_transparent = any(n.type == "BSDF_TRANSPARENT" for n in nodes)
+        for node in nodes:
+            if node.type == "BSDF_PRINCIPLED":
+                alpha_sock = node.inputs.get("Alpha")
+                if alpha_sock is not None and alpha_sock.is_linked:
+                    alpha_linked = True
+                em_str = node.inputs.get("Emission Strength")
+                if em_str is not None and (em_str.is_linked or float(em_str.default_value) > 0.0):
+                    has_emission_or_unlit = True
+            elif node.type == "EMISSION":
+                has_emission_or_unlit = True
+            elif node.type == "MIX_SHADER" and has_transparent:
+                fac = node.inputs.get("Fac")
+                if fac is not None and fac.is_linked:
+                    alpha_linked = True
+            elif node.type == "GROUP" and node.node_tree:
+                gname = node.node_tree.name.lower()
+                if "mtoon" in gname or "unlit" in gname or "toon" in gname:
+                    has_emission_or_unlit = True
+    return {
+        "object": obj.name,
+        "material": mat.name,
+        "alpha_linked": bool(alpha_linked),
+        "blend_method": str(blend),
+        "has_emission_or_unlit": bool(has_emission_or_unlit),
+    }
+
+
+def _inspect_blender_cornea_material(obj, mat):
+    metallic = 0.0
+    if getattr(mat, "use_nodes", False) and mat.node_tree:
+        for node in mat.node_tree.nodes:
+            if node.type == "BSDF_PRINCIPLED":
+                sock = node.inputs.get("Metallic")
+                if sock is not None:
+                    metallic = max(metallic, float(sock.default_value))
+    return {"object": obj.name, "material": mat.name, "metallic": metallic}
+
+
+def audit_eye_meshes(
+    eye_objects,
+    *,
+    eyelash_objects=None,
+    highlight_objects=None,
+    shadow_objects=None,
+    cornea_objects=None,
+    face_object=None,
+    max_recess_mm=3.5,
+    max_concavity_mm=1.5,
+    max_inward_normal_ratio=0.05,
+    max_cornea_metallic=0.05,
+):
+    """Inspect explicit Blender eye, eyelash, highlight, shadow, and cornea meshes in world space."""
+    def extract(objs):
+        result = {}
+        for obj in _meshes(objs):
+            mw = obj.matrix_world
+            verts = [tuple(float(c) for c in (mw @ v.co)) for v in obj.data.vertices]
+            faces = [tuple(int(i) for i in p.vertices) for p in obj.data.polygons]
+            result[obj.name] = {"vertices": verts, "faces": faces}
+        return result
+
+    eye_meshes = extract(eye_objects)
+    eyelash_meshes = extract(eyelash_objects) if eyelash_objects else ([] if eyelash_objects is not None else None)
+    if isinstance(eyelash_meshes, list):
+        eyelash_meshes = {}
+    highlight_meshes = extract(highlight_objects) if highlight_objects else None
+    shadow_meshes = extract(shadow_objects) if shadow_objects else None
+    cornea_meshes = extract(cornea_objects) if cornea_objects else None
+    face_mesh = None
+    if face_object is not None:
+        fobj = _meshes([face_object])[0]
+        mw = fobj.matrix_world
+        face_mesh = {
+            "name": fobj.name,
+            "vertices": [tuple(float(c) for c in (mw @ v.co)) for v in fobj.data.vertices],
+            "faces": [tuple(int(i) for i in p.vertices) for p in fobj.data.polygons],
+        }
+    highlight_materials = []
+    for obj in (highlight_objects or []):
+        for slot in obj.material_slots:
+            if slot.material is not None:
+                highlight_materials.append(_inspect_blender_highlight_material(obj, slot.material))
+    cornea_materials = []
+    for obj in (cornea_objects or []):
+        for slot in obj.material_slots:
+            if slot.material is not None:
+                cornea_materials.append(_inspect_blender_cornea_material(obj, slot.material))
+    return audit_eye_meshes_data(
+        eye_meshes,
+        eyelash_meshes=eyelash_meshes,
+        highlight_meshes=highlight_meshes,
+        shadow_meshes=shadow_meshes,
+        cornea_meshes=cornea_meshes,
+        face_mesh=face_mesh,
+        highlight_materials=highlight_materials,
+        cornea_materials=cornea_materials,
+        max_recess_mm=max_recess_mm,
+        max_concavity_mm=max_concavity_mm,
+        max_inward_normal_ratio=max_inward_normal_ratio,
+        max_cornea_metallic=max_cornea_metallic,
+    )
+
+
 def snapshot_meshes(objects, armature=None, *, source_path=None):
     """Hash explicitly scoped base data. Importing this module never opens files."""
     objects = _meshes(objects)
@@ -1369,6 +1782,19 @@ def _parser():
     sub.add_argument("--jagged-min-reversals", type=int, default=3)
     sub.add_argument("--jagged-min-z-amp", type=float, default=0.0025)
     sub.add_argument("--report", required=True, type=Path)
+    sub = commands.add_parser("eye-audit")
+    sub.add_argument("--input", required=True, type=Path)
+    sub.add_argument("--eye-objects", nargs="+", required=True)
+    sub.add_argument("--eyelash-objects", nargs="+")
+    sub.add_argument("--highlight-objects", nargs="+")
+    sub.add_argument("--shadow-objects", nargs="+")
+    sub.add_argument("--cornea-objects", nargs="+")
+    sub.add_argument("--face-object")
+    sub.add_argument("--max-recess-mm", type=float, default=3.5)
+    sub.add_argument("--max-concavity-mm", type=float, default=1.5)
+    sub.add_argument("--max-inward-normal-ratio", type=float, default=0.05)
+    sub.add_argument("--max-cornea-metallic", type=float, default=0.05)
+    sub.add_argument("--report", required=True, type=Path)
     sub = commands.add_parser("rig-audit")
     sub.add_argument("--input", required=True, type=Path)
     sub.add_argument("--rig", required=True)
@@ -1441,17 +1867,48 @@ def main(argv=None):
                 raise ValueError("Run the CLI in a separate Blender background process; use API functions in an interactive session")
             bpy.ops.wm.open_mainfile(filepath=str(source), load_ui=False, use_scripts=False)
             objects = []
-            for name in args.objects:
+            for name in getattr(args, "objects", []) or []:
                 obj = bpy.context.scene.objects.get(name)
                 if obj is None:
                     raise ValueError("Target mesh not found: " + name)
                 objects.append(obj)
-            armature = bpy.context.scene.objects.get(args.rig) if args.rig else None
-            if args.rig and armature is None:
-                raise ValueError("Explicit rig not found: " + args.rig)
+            armature_name = getattr(args, "rig", None)
+            armature = bpy.context.scene.objects.get(armature_name) if armature_name else None
+            if armature_name and armature is None:
+                raise ValueError("Explicit rig not found: " + armature_name)
             if args.command == "audit":
                 report = audit_meshes(objects, armature, max_influences=args.max_influences)
                 code = 0
+            elif args.command == "eye-audit":
+                def resolve_objs(names):
+                    if names is None:
+                        return None
+                    found = []
+                    for oname in names:
+                        o = bpy.context.scene.objects.get(oname)
+                        if o is None:
+                            raise ValueError("Target mesh not found: " + oname)
+                        found.append(o)
+                    return found
+
+                face_obj = None
+                if args.face_object:
+                    face_obj = bpy.context.scene.objects.get(args.face_object)
+                    if face_obj is None:
+                        raise ValueError("Face mesh not found: " + args.face_object)
+                report = audit_eye_meshes(
+                    resolve_objs(args.eye_objects),
+                    eyelash_objects=resolve_objs(args.eyelash_objects),
+                    highlight_objects=resolve_objs(args.highlight_objects),
+                    shadow_objects=resolve_objs(args.shadow_objects),
+                    cornea_objects=resolve_objs(args.cornea_objects),
+                    face_object=face_obj,
+                    max_recess_mm=args.max_recess_mm,
+                    max_concavity_mm=args.max_concavity_mm,
+                    max_inward_normal_ratio=args.max_inward_normal_ratio,
+                    max_cornea_metallic=args.max_cornea_metallic,
+                )
+                code = 2 if report["mechanical"]["finding_count"] else 0
             elif args.command == "neck-audit":
                 report = audit_neck_meshes(
                     objects, armature,

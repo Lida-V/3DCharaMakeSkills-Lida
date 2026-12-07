@@ -4,6 +4,8 @@
 
 次の変更は「何が困ったか・どう直したか・確認範囲」を短く追記する。
 
+- Step 4-2 の眼球モデリングで「眼球の法線反転・過陥没」「開口くり抜き時の睫毛溶け・顔癒着」「L4 ハイライトの黒化（OPAQUE／Alpha 未接続／Emission 欠如／L3 影背後への埋没）・L2 角膜の Metallic 黒抜け」を防ぐため、`lida_model_tools.py` へ純 numpy 計算核を持つ `eye-audit` サブコマンド（終了コード 0/2/1、`unverified` 出力）と単体テスト 4 件を追加し、`eye-modeling.md`・`expression-adjustment.md`・`model-tools.md`（日英）へ「睫毛の分離・対称 3D リボン再構築を Step 4-2 へ前倒し（Step 8 は閉眼・笑顔追従と 1:1 マクロ滲み・白縁 0 調整に専念）」および `eye-audit` 必須ゲートを追記、`publication-manifest.json` の原文 SHA を更新した（確認範囲: `test_model_tools.py` 22 件 PASS・ASCII 検証・日英対応・改行コード維持・`validate.py` 合格。実 Blender シーンでの実行は未確認）。
+
 - 首結合（4-1）でチョーカー・襟・リボン・髪に隠れた喉元の浮遊切りカス、露出した首切り口ループ、襟のギザギザ欠けを見逃しやすい問題に対し、`lida_model_tools.py` へ純 numpy 計算核を持つ `neck-audit` サブコマンド（`floating_islands`・`neck_open_loops`・`jagged_rims` 自動検出、終了コード 0/2/1、`unverified` 出力）と単体テスト 4 件を追加し、`head-neck-join.md`・`model-tools.md`（日英）へ 3 層監査（`neck-audit`＋裸首／着衣 2 モード近接 4 視点アップ＋4-1 完結ゲート）を追記、あわせて `publication-manifest.json` の原文 SHA を更新した（確認範囲: `test_model_tools.py` 18 件 PASS・ASCII 検証・日英対応・改行コード維持・`validate.py` 合格。実 Blender シーンでの実行は未確認）。
 
 ## 1.16.0 — 2026-12-07

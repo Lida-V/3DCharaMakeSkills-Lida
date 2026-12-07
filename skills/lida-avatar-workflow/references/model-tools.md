@@ -12,6 +12,7 @@
 | --- | --- | --- |
 | `rig-audit` | オートリグの受領後、骨の修正前後、モーション作成前 | 明示リグの構造、人型割当、中心骨ロールねじれ・左右ペアロール対称性（`bone_axes`）、靴底接地＆足先角（`grounding`）、対象メッシュの機械検査。画像・連続モーションの未確認も明記 |
 | `neck-audit` | 頭と体の首結合（4-1）の前後、襟・首飾りの遮蔽物確認時 | 生メッシュの孤立浮遊片（`floating_islands`）・首帯の露出開境界ループ（`neck_open_loops`）・襟/首縁ギザギザ（`jagged_rims`）を自動検出するJSON（`unverified` 明記） |
+| `eye-audit` | 4層立体眼球・独立睫毛の構築後（4-2） | 眼球の法線反転・過陥没/過凹み（`eye_issues`）、睫毛の独立性・縮退面/法線破綻（`eyelash_issues`）、L4ハイライトのAlpha/透過/発光・L3層順・L2 Metallic（`material_and_layer_issues`）を自動検出するJSON（`unverified` 明記） |
 | `audit` | 粗い3Dの受領後、網目・UV・ウェイト・表情キーの調整前後 | 明示したメッシュの構造と値を調べたJSON |
 | `snapshot` | 修正前、保存して開き直した後、部位の合流前後 | 基礎座標・接続・UV・変形ウェイト・キー座標と差分・材質スロットと面の割当の項目別ハッシュ、入力ファイルSHA |
 | `compare` | 修正前後のsnapshotがそろった時 | 対象と項目ごとの一致・差分。通常のPythonでも実行可 |
@@ -84,6 +85,14 @@ blender --background --factory-startup --disable-autoexec --python-exit-code 1 -
 ```
 
 チョーカー・襟・リボン・髪に隠れて目視で見逃しやすい喉元の浮遊切りカス（`floating_islands`：主成分以外の小連結成分、既定 `face_count <= 80` または `area <= 0.0005` m²）、首〜鎖骨帯の露出した開境界ループ（`neck_open_loops`：周長と他メッシュとの最接近距離から露出切り口を判定）、および首帯境界のZ振動ギザギザ（`jagged_rims`）を生メッシュから直接自動検出します。`--z-min` / `--z-max` を省いた場合は `--rig` の `neck`/`head` 骨周辺、または対象全体の高さ比率から首帯を算出します。終了コードは `0`＝検出なし、`2`＝検出ありまたは引数誤り、`1`＝入力・実行エラー。入力 `.blend` は変更せず、既存出力は拒否します。機械検査だけで意図的アクセサリかや見た目の自然さは判定できないため、`unverified` を確認したうえで[裸首／着衣の2モード近接4視点アップ](head-neck-join.md#7-渡す前に確かめること)と併用します。
+
+### 眼球過陥没・睫毛独立・ハイライト黒化を調べる
+
+```sh
+blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python lida_model_tools.py -- eye-audit --input source.blend --eye-objects Eye.L Eye.R --eyelash-objects Eyelash --highlight-objects Highlight --shadow-objects LidShadow --cornea-objects Cornea --face-object Face --report eye-audit.json
+```
+
+Step 4-2 の 4 層立体眼球と独立睫毛について、①眼球中心からの内向き法線比率（`> 5%` で裏返り椀検出）および正面 `-Y` の過凹み（`--max-concavity-mm` 既定 `1.5`）・顔開口縁からの過陥没（`--max-recess-mm` 既定 `3.5`）（`eye_issues`）、②睫毛の独立性・縮退面（`area < 1e-10`）・隣接面法線破綻（`eyelash_issues`）、③L4 ハイライト材質の `Alpha` 接続・`BLENDED`/`BLEND` 透過（`OPAQUE` 禁止）・`Emission`/Unlit 出力、L4 最前面 `-Y` が L3 上まぶた影より手前にあるか、および L2 角膜の `Metallic <= 0.05`（`material_and_layer_issues`）を自動検査します。終了コードは `0`＝検出なし、`2`＝検出ありまたは引数誤り、`1`＝入力・実行エラー。入力 `.blend` は変更せず、既存出力は拒否します。原画再現や表情追従は `unverified` として記録し、[眼球モデリング §12](eye-modeling.md) の近接アップ確認と併用します。
 
 ### 骨構成と人型への割当を調べる
 
