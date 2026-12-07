@@ -215,6 +215,92 @@ class ModelToolChecks(unittest.TestCase):
             {'toe_bone_below_floor', 'toe_bone_steep_pitch', 'sole_grounding_offset', 'sole_lr_height_mismatch'},
         )
 
+    @staticmethod
+    def _tube_mesh(z0, z1, radius=0.05, segments=12, cap_bottom=True, cap_top=True, top_z_offsets=None):
+        import math
+        verts = []
+        faces = []
+        for k in range(segments):
+            ang = 2.0 * math.pi * k / segments
+            verts.append((radius * math.cos(ang), radius * math.sin(ang), z0))
+        for k in range(segments):
+            ang = 2.0 * math.pi * k / segments
+            dz = top_z_offsets[k] if top_z_offsets else 0.0
+            verts.append((radius * math.cos(ang), radius * math.sin(ang), z1 + dz))
+        for k in range(segments):
+            nxt = (k + 1) % segments
+            faces.append((k, nxt, segments + nxt, segments + k))
+        if cap_bottom:
+            c_idx = len(verts)
+            verts.append((0.0, 0.0, z0))
+            for k in range(segments):
+                nxt = (k + 1) % segments
+                faces.append((c_idx, nxt, k))
+        if cap_top:
+            c_idx = len(verts)
+            verts.append((0.0, 0.0, z1))
+            for k in range(segments):
+                nxt = (k + 1) % segments
+                faces.append((c_idx, segments + k, segments + nxt))
+        return verts, faces
+
+    def test_neck_audit_passes_closed_neck_mesh(self):
+        verts, faces = self._tube_mesh(1.10, 1.45, radius=0.055, segments=12, cap_bottom=True, cap_top=True)
+        rep = TOOLS.audit_neck_meshes_data({'Body': {'vertices': verts, 'faces': faces}}, z_min=1.20, z_max=1.40)
+        self.assertEqual(rep['status'], 'ok')
+        self.assertEqual(rep['mechanical']['finding_count'], 0)
+        self.assertEqual(rep['floating_islands'], [])
+        self.assertEqual(rep['neck_open_loops'], [])
+        self.assertEqual(rep['jagged_rims'], [])
+        self.assertTrue(rep['unverified'])
+
+    def test_neck_audit_flags_floating_throat_scrap(self):
+        verts, faces = self._tube_mesh(1.10, 1.45, radius=0.055, segments=12, cap_bottom=True, cap_top=True)
+        base = len(verts)
+        verts.extend([
+            (0.0, -0.065, 1.29),
+            (0.008, -0.065, 1.29),
+            (0.004, -0.065, 1.30),
+        ])
+        faces.append((base, base + 1, base + 2))
+        rep = TOOLS.audit_neck_meshes_data({'Body': {'vertices': verts, 'faces': faces}}, z_min=1.20, z_max=1.40)
+        self.assertEqual(rep['status'], 'findings')
+        self.assertEqual(rep['mechanical']['floating_island_count'], 1)
+        island = rep['floating_islands'][0]
+        self.assertEqual(island['object'], 'Body')
+        self.assertEqual(island['face_count'], 1)
+        self.assertTrue(island['in_neck_band'])
+
+    def test_neck_audit_flags_exposed_open_neck_cut_loop(self):
+        verts, faces = self._tube_mesh(1.10, 1.30, radius=0.055, segments=12, cap_bottom=True, cap_top=False)
+        rep = TOOLS.audit_neck_meshes_data({'Body': {'vertices': verts, 'faces': faces}}, z_min=1.20, z_max=1.40)
+        self.assertEqual(rep['status'], 'findings')
+        self.assertEqual(rep['mechanical']['neck_open_loop_count'], 1)
+        self.assertEqual(rep['neck_open_loops'][0]['object'], 'Body')
+        self.assertEqual(rep['neck_open_loops'][0]['vertex_count'], 12)
+        self.assertEqual(rep['jagged_rims'], [])
+
+        # When a partner head mesh shares the exact seam ring, it is no longer flagged as exposed.
+        h_verts, h_faces = self._tube_mesh(1.30, 1.55, radius=0.055, segments=12, cap_bottom=False, cap_top=True)
+        rep_joined = TOOLS.audit_neck_meshes_data(
+            {'Body': {'vertices': verts, 'faces': faces}, 'Head': {'vertices': h_verts, 'faces': h_faces}},
+            z_min=1.20, z_max=1.40,
+        )
+        self.assertEqual(rep_joined['mechanical']['neck_open_loop_count'], 0)
+
+    def test_neck_audit_flags_jagged_collar_rim(self):
+        zig = [0.008 if k % 2 == 0 else -0.008 for k in range(12)]
+        verts, faces = self._tube_mesh(
+            1.10, 1.30, radius=0.06, segments=12, cap_bottom=True, cap_top=False, top_z_offsets=zig
+        )
+        rep = TOOLS.audit_neck_meshes_data({'Collar': {'vertices': verts, 'faces': faces}}, z_min=1.20, z_max=1.40)
+        self.assertEqual(rep['status'], 'findings')
+        self.assertEqual(rep['mechanical']['jagged_rim_count'], 1)
+        rim = rep['jagged_rims'][0]
+        self.assertEqual(rim['object'], 'Collar')
+        self.assertGreaterEqual(rim['z_reversals'], 6)
+        self.assertGreaterEqual(rim['max_step_dz'], 0.015)
+
 
 if __name__ == '__main__':
     unittest.main()

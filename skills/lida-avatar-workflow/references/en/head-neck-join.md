@@ -109,6 +109,12 @@ The shared Japanese diagram illustrates front/back audit checkpoints; it is a sc
 
 ## 7. Check before handing over
 
+Because chokers, collars, ribbons, and hair easily hide cut scraps and neck cavities, complete the following **three-layer audit** within stage 4-1 (do not defer fixes to stage 4-2 retexturing or finishing):
+
+1. **Automated raw-mesh check (`lida_model_tools.py neck-audit`)**: Run `neck-audit` in the [bundled tools](model-tools.md) directly on the raw meshes—regardless of occluding accessories—to verify zero floating scrap islands, zero exposed open cut loops in the neck band, and zero jagged collar/neck rims (exit code `0` = clear, `2` = findings).
+2. **Two-mode 4-view close-up comparison (bare neck vs. clothed)**: Compare **bare neck** (chokers, collars, ribbons, and hair temporarily hidden) against **clothed/accessorized** across four close-up views (left/right 90° profile, 45° back-oblique, and 30° top-down peek) to visually confirm zero neck hollows, steps, or leftover scraps.
+3. **Stage 4-1 completion gate**: Do not advance to stage 4-2 until both layers above pass with zero unresolved findings.
+
 - Show only the head and body; render close-ups with plain shading and wireframe from the front, back-oblique, back, and below. From the front alone, steps on the back of the head, folds under the chin, coarse faces behind the ears, and nape gaps are not visible.
 - Compare the throat, back of the neck, and under-chin lines with the art in the side outline. Fix even small bumps that show in the side outline before handing over.
 - After rigging, also check the joint and the neck-shoulder line with the head turned, bowed, and raised.

@@ -4,6 +4,8 @@
 
 Run in Blender with ``--background --factory-startup --python THIS.py -- COMMAND``.
 audit/snapshot: --input MODEL.blend --objects MeshA MeshB [--rig Rig] --report NEW.json
+neck-audit: --input MODEL.blend --objects MeshA MeshB [--rig Rig] [--z-min Z] [--z-max Z]
+            --report NEW.json
 rig-audit: --input MODEL.blend --rig Rig [--objects MeshA MeshB]
            [--human-bones MAP.json] --report NEW.json
 normalize-copy: same, with --rig Rig and --output-blend NEW.blend (both required).
@@ -690,6 +692,413 @@ def audit_rig(armature, objects=(), human_bones=None, *, length_epsilon=1e-8,
             ]}
 
 
+def _face_areas_and_centroids(verts, faces):
+    import numpy as np
+    areas = np.zeros(len(faces), dtype=np.float64)
+    centroids = np.zeros((len(faces), 3), dtype=np.float64)
+    for idx, poly in enumerate(faces):
+        if len(poly) < 3:
+            continue
+        pts = verts[list(poly)]
+        centroids[idx] = pts.mean(axis=0)
+        v0 = pts[0]
+        total = 0.0
+        for k in range(1, len(poly) - 1):
+            cross = np.cross(pts[k] - v0, pts[k + 1] - v0)
+            total += 0.5 * float(np.linalg.norm(cross))
+        areas[idx] = total
+    return areas, centroids
+
+
+def _connected_face_components(faces):
+    """Group polygon indices into connected components sharing at least one vertex."""
+    vert_to_faces = {}
+    for fi, poly in enumerate(faces):
+        for vi in poly:
+            vert_to_faces.setdefault(int(vi), []).append(fi)
+    visited = [False] * len(faces)
+    components = []
+    for start in range(len(faces)):
+        if visited[start]:
+            continue
+        stack = [start]
+        visited[start] = True
+        comp = []
+        while stack:
+            fi = stack.pop()
+            comp.append(fi)
+            for vi in faces[fi]:
+                for nb in vert_to_faces.get(int(vi), ()):
+                    if not visited[nb]:
+                        visited[nb] = True
+                        stack.append(nb)
+        components.append(comp)
+    return components
+
+
+def _extract_boundary_loops(faces):
+    """Return list of (vertex_sequence, is_closed) for edges used by exactly 1 face."""
+    edge_counts = {}
+    for poly in faces:
+        n = len(poly)
+        if n < 2:
+            continue
+        for i in range(n):
+            a = int(poly[i])
+            b = int(poly[(i + 1) % n])
+            if a == b:
+                continue
+            key = (a, b) if a < b else (b, a)
+            edge_counts[key] = edge_counts.get(key, 0) + 1
+    boundary_edges = [edge for edge, count in edge_counts.items() if count == 1]
+    if not boundary_edges:
+        return []
+    adj = {}
+    for a, b in boundary_edges:
+        adj.setdefault(a, []).append(b)
+        adj.setdefault(b, []).append(a)
+    for k in adj:
+        adj[k].sort()
+    used_edges = set()
+    loops = []
+
+    def mark(u, v):
+        used_edges.add((u, v) if u < v else (v, u))
+
+    def is_used(u, v):
+        return ((u, v) if u < v else (v, u)) in used_edges
+
+    # Start open chains from degree != 2 vertices first, then closed loops.
+    starts = sorted(v for v, nbs in adj.items() if len(nbs) != 2)
+    starts.extend(sorted(v for v, nbs in adj.items() if len(nbs) == 2))
+    for start in starts:
+        for nb in adj[start]:
+            if is_used(start, nb):
+                continue
+            seq = [start, nb]
+            mark(start, nb)
+            prev, curr = start, nb
+            while True:
+                next_candidates = [w for w in adj[curr] if w != prev and not is_used(curr, w)]
+                if not next_candidates:
+                    break
+                nxt = next_candidates[0]
+                mark(curr, nxt)
+                if nxt == start:
+                    loops.append((seq, True))
+                    seq = None
+                    break
+                seq.append(nxt)
+                prev, curr = curr, nxt
+                if len(adj[curr]) != 2:
+                    break
+            if seq is not None:
+                is_closed = len(seq) >= 3 and start in adj[seq[-1]] and not is_used(seq[-1], start)
+                if is_closed:
+                    mark(seq[-1], start)
+                loops.append((seq, is_closed))
+    return loops
+
+
+def audit_neck_meshes_data(
+    mesh_specs,
+    *,
+    z_min=None,
+    z_max=None,
+    band_source=None,
+    max_island_faces=80,
+    max_island_area=0.0005,
+    min_loop_perimeter=0.015,
+    partner_contact_tol=0.003,
+    jagged_min_reversals=3,
+    jagged_min_z_amp=0.0025,
+):
+    """Pure-numpy neck-join audit for floating islands, exposed neck open loops, and jagged collar rims."""
+    import numpy as np
+
+    if not isinstance(mesh_specs, dict) or not mesh_specs:
+        raise ValueError("mesh_specs must be a non-empty dict of {name: {vertices, faces}}")
+    if not isinstance(max_island_faces, int) or isinstance(max_island_faces, bool) or max_island_faces < 1:
+        raise ValueError("max_island_faces must be a positive integer")
+    _finite_positive(max_island_area, "max_island_area", allow_zero=True)
+    _finite_positive(min_loop_perimeter, "min_loop_perimeter", allow_zero=True)
+    _finite_positive(partner_contact_tol, "partner_contact_tol", allow_zero=True)
+    if not isinstance(jagged_min_reversals, int) or isinstance(jagged_min_reversals, bool) or jagged_min_reversals < 1:
+        raise ValueError("jagged_min_reversals must be a positive integer")
+    _finite_positive(jagged_min_z_amp, "jagged_min_z_amp", allow_zero=True)
+
+    normalized = {}
+    all_z_min = None
+    all_z_max = None
+    for name in sorted(mesh_specs):
+        spec = mesh_specs[name]
+        verts = np.asarray(spec["vertices"], dtype=np.float64)
+        if verts.ndim != 2 or verts.shape[1] != 3:
+            raise ValueError(f"vertices for {name} must have shape (N, 3)")
+        faces = [tuple(int(i) for i in f) for f in spec["faces"]]
+        normalized[name] = (verts, faces)
+        if len(verts):
+            vmin = float(verts[:, 2].min())
+            vmax = float(verts[:, 2].max())
+            all_z_min = vmin if all_z_min is None else min(all_z_min, vmin)
+            all_z_max = vmax if all_z_max is None else max(all_z_max, vmax)
+
+    if z_min is not None and z_max is not None:
+        z_min = float(z_min)
+        z_max = float(z_max)
+        if not (math.isfinite(z_min) and math.isfinite(z_max)) or z_min >= z_max:
+            raise ValueError("z_min must be strictly less than z_max")
+        source_label = band_source or "explicit"
+    elif z_min is not None or z_max is not None:
+        raise ValueError("Specify both z_min and z_max together, or omit both")
+    else:
+        if all_z_min is None or all_z_max is None or all_z_max <= all_z_min:
+            z_min, z_max = 0.0, 1.0
+        else:
+            span = all_z_max - all_z_min
+            z_min = all_z_min + 0.72 * span
+            z_max = all_z_min + 0.88 * span
+        source_label = band_source or "auto_height_ratio"
+
+    floating_islands = []
+    neck_open_loops = []
+    jagged_rims = []
+    findings = []
+    object_summaries = {}
+
+    # Pre-filter partner vertices near the neck band for fast distance checks.
+    band_pad = max(partner_contact_tol * 4.0, 0.05)
+    partner_band_verts = {}
+    for name, (verts, _) in normalized.items():
+        if len(verts):
+            mask = (verts[:, 2] >= z_min - band_pad) & (verts[:, 2] <= z_max + band_pad)
+            partner_band_verts[name] = verts[mask]
+        else:
+            partner_band_verts[name] = verts
+
+    for name, (verts, faces) in normalized.items():
+        areas, centroids = _face_areas_and_centroids(verts, faces)
+        components = _connected_face_components(faces)
+        comp_stats = []
+        for ci, comp in enumerate(components):
+            comp_faces = len(comp)
+            comp_area = float(areas[comp].sum()) if comp else 0.0
+            comp_vids = sorted({vi for fi in comp for vi in faces[fi]})
+            comp_pts = verts[comp_vids] if comp_vids else np.zeros((0, 3), dtype=np.float64)
+            if len(comp_pts):
+                if comp_area > 0.0:
+                    w = areas[comp]
+                    centroid = (centroids[comp] * w[:, None]).sum(axis=0) / comp_area
+                else:
+                    centroid = comp_pts.mean(axis=0)
+                cz_min = float(comp_pts[:, 2].min())
+                cz_max = float(comp_pts[:, 2].max())
+            else:
+                centroid = np.zeros(3, dtype=np.float64)
+                cz_min = cz_max = 0.0
+            comp_stats.append({
+                "component_index": ci,
+                "face_count": comp_faces,
+                "vertex_count": len(comp_vids),
+                "area": round(comp_area, 6),
+                "centroid": [round(float(v), 5) for v in centroid],
+                "z_range": [round(cz_min, 5), round(cz_max, 5)],
+                "in_neck_band": bool(cz_max >= z_min and cz_min <= z_max),
+            })
+        main_idx = None
+        if comp_stats:
+            main_stat = max(comp_stats, key=lambda s: (s["face_count"], s["area"]))
+            main_idx = main_stat["component_index"]
+        obj_floating = 0
+        for st in comp_stats:
+            if st["component_index"] == main_idx:
+                continue
+            if st["face_count"] <= max_island_faces or st["area"] <= max_island_area:
+                entry = {"object": name, **st}
+                floating_islands.append(entry)
+                findings.append({"code": "floating_island", **entry})
+                obj_floating += 1
+
+        # Combine other objects' vertices near neck band for partner distance.
+        other_chunks = [v for oname, v in partner_band_verts.items() if oname != name and len(v)]
+        other_pts = np.vstack(other_chunks) if other_chunks else None
+
+        loops = _extract_boundary_loops(faces)
+        obj_open = 0
+        obj_jagged = 0
+        for li, (seq, is_closed) in enumerate(loops):
+            pts = verts[seq]
+            if len(pts) < 2:
+                continue
+            diffs = np.diff(pts, axis=0)
+            if is_closed:
+                diffs = np.vstack([diffs, pts[0:1] - pts[-1:]])
+            seg_lens = np.linalg.norm(diffs, axis=1)
+            perimeter = float(seg_lens.sum())
+            lz_min = float(pts[:, 2].min())
+            lz_max = float(pts[:, 2].max())
+            lz_span = lz_max - lz_min
+            l_centroid = pts.mean(axis=0)
+            in_band_frac = float(((pts[:, 2] >= z_min) & (pts[:, 2] <= z_max)).mean())
+            in_band = bool((z_min <= float(l_centroid[2]) <= z_max) or in_band_frac >= 0.5)
+            if not in_band:
+                continue
+
+            nearest_med = None
+            nearest_min = None
+            if other_pts is not None and len(other_pts):
+                # Compute distance from each loop vertex to nearest partner vertex in neck band.
+                dists = []
+                for pt in pts:
+                    d2 = np.sum((other_pts - pt) ** 2, axis=1)
+                    dists.append(math.sqrt(float(d2.min())))
+                nearest_med = round(float(np.median(dists)), 5)
+                nearest_min = round(float(min(dists)), 5)
+
+            exposed = (nearest_med is None) or (nearest_med > partner_contact_tol)
+            if perimeter >= min_loop_perimeter and exposed:
+                loop_entry = {
+                    "object": name,
+                    "loop_index": li,
+                    "vertex_count": len(seq),
+                    "is_closed": bool(is_closed),
+                    "perimeter": round(perimeter, 5),
+                    "z_range": [round(lz_min, 5), round(lz_max, 5)],
+                    "z_span": round(lz_span, 5),
+                    "centroid": [round(float(v), 5) for v in l_centroid],
+                    "nearest_partner_median_dist": nearest_med,
+                    "nearest_partner_min_dist": nearest_min,
+                }
+                neck_open_loops.append(loop_entry)
+                findings.append({"code": "neck_open_loop", **loop_entry})
+                obj_open += 1
+
+            # Jagged rim check via Z-direction sign reversals and step amplitude.
+            if len(pts) >= 6:
+                dz = diffs[:, 2]
+                signs = [1 if d > 1e-5 else (-1 if d < -1e-5 else 0) for d in dz]
+                nonzero = [s for s in signs if s != 0]
+                reversals = 0
+                for k in range(1, len(nonzero)):
+                    if nonzero[k] != nonzero[k - 1]:
+                        reversals += 1
+                if is_closed and len(nonzero) >= 2 and nonzero[0] != nonzero[-1]:
+                    reversals += 1
+                max_step_dz = float(np.max(np.abs(dz))) if len(dz) else 0.0
+                if reversals >= jagged_min_reversals and max_step_dz >= jagged_min_z_amp:
+                    jagged_entry = {
+                        "object": name,
+                        "loop_index": li,
+                        "vertex_count": len(seq),
+                        "is_closed": bool(is_closed),
+                        "perimeter": round(perimeter, 5),
+                        "z_reversals": int(reversals),
+                        "max_step_dz": round(max_step_dz, 5),
+                        "z_span": round(lz_span, 5),
+                        "centroid": [round(float(v), 5) for v in l_centroid],
+                    }
+                    jagged_rims.append(jagged_entry)
+                    findings.append({"code": "jagged_collar_rim", **jagged_entry})
+                    obj_jagged += 1
+
+        object_summaries[name] = {
+            "vertex_count": int(len(verts)),
+            "face_count": int(len(faces)),
+            "component_count": len(comp_stats),
+            "boundary_loop_count": len(loops),
+            "floating_island_count": obj_floating,
+            "neck_open_loop_count": obj_open,
+            "jagged_rim_count": obj_jagged,
+        }
+
+    return {
+        "schema": REPORT_SCHEMA,
+        "command": "neck-audit",
+        "status": "findings" if findings else "ok",
+        "neck_band_z": {
+            "z_min": round(z_min, 5),
+            "z_max": round(z_max, 5),
+            "source": source_label,
+        },
+        "thresholds": {
+            "max_island_faces": max_island_faces,
+            "max_island_area": max_island_area,
+            "min_loop_perimeter": min_loop_perimeter,
+            "partner_contact_tol": partner_contact_tol,
+            "jagged_min_reversals": jagged_min_reversals,
+            "jagged_min_z_amp": jagged_min_z_amp,
+        },
+        "objects": object_summaries,
+        "floating_islands": floating_islands,
+        "neck_open_loops": neck_open_loops,
+        "jagged_rims": jagged_rims,
+        "findings": findings,
+        "mechanical": {
+            "finding_count": len(findings),
+            "floating_island_count": len(floating_islands),
+            "neck_open_loop_count": len(neck_open_loops),
+            "jagged_rim_count": len(jagged_rims),
+        },
+        "unverified": [
+            "visual appearance, shading, textures and whether a small island is an intentional accessory",
+            "occlusion by excluded or hidden chokers, collars, ribbons and hair",
+            "rigged neck rotation, bowing and looking-up deformation",
+            "exported VRM/GLB appearance in target applications",
+        ],
+    }
+
+
+def audit_neck_meshes(
+    objects,
+    armature=None,
+    *,
+    z_min=None,
+    z_max=None,
+    max_island_faces=80,
+    max_island_area=0.0005,
+    min_loop_perimeter=0.015,
+    partner_contact_tol=0.003,
+    jagged_min_reversals=3,
+    jagged_min_z_amp=0.0025,
+):
+    """Inspect explicit Blender meshes in world space for neck-band scraps, open cuts, and jagged rims."""
+    objects = _meshes(objects)
+    band_source = None
+    if z_min is None and z_max is None and armature is not None:
+        if armature.type != "ARMATURE":
+            raise ValueError("The explicit rig must be an armature")
+        mw = armature.matrix_world
+        neck_zs = []
+        for bone in armature.data.bones:
+            low = bone.name.lower()
+            if "neck" in low or "head" in low:
+                neck_zs.append(float((mw @ bone.head_local).z))
+                if "neck" in low:
+                    neck_zs.append(float((mw @ bone.tail_local).z))
+        if neck_zs:
+            z_min = min(neck_zs) - 0.08
+            z_max = max(neck_zs) + 0.04
+            band_source = "rig_neck_head_bones"
+    mesh_specs = {}
+    for obj in objects:
+        mw = obj.matrix_world
+        verts = [tuple(float(c) for c in (mw @ v.co)) for v in obj.data.vertices]
+        faces = [tuple(int(i) for i in p.vertices) for p in obj.data.polygons]
+        mesh_specs[obj.name] = {"vertices": verts, "faces": faces}
+    return audit_neck_meshes_data(
+        mesh_specs,
+        z_min=z_min,
+        z_max=z_max,
+        band_source=band_source,
+        max_island_faces=max_island_faces,
+        max_island_area=max_island_area,
+        min_loop_perimeter=min_loop_perimeter,
+        partner_contact_tol=partner_contact_tol,
+        jagged_min_reversals=jagged_min_reversals,
+        jagged_min_z_amp=jagged_min_z_amp,
+    )
+
+
 def snapshot_meshes(objects, armature=None, *, source_path=None):
     """Hash explicitly scoped base data. Importing this module never opens files."""
     objects = _meshes(objects)
@@ -947,6 +1356,19 @@ def _parser():
             sub.add_argument("--output-blend", required=True, type=Path)
         if command == "audit":
             sub.add_argument("--max-influences", type=int, default=4)
+    sub = commands.add_parser("neck-audit")
+    sub.add_argument("--input", required=True, type=Path)
+    sub.add_argument("--objects", nargs="+", required=True)
+    sub.add_argument("--rig")
+    sub.add_argument("--z-min", type=float)
+    sub.add_argument("--z-max", type=float)
+    sub.add_argument("--max-island-faces", type=int, default=80)
+    sub.add_argument("--max-island-area", type=float, default=0.0005)
+    sub.add_argument("--min-loop-perimeter", type=float, default=0.015)
+    sub.add_argument("--partner-contact-tol", type=float, default=0.003)
+    sub.add_argument("--jagged-min-reversals", type=int, default=3)
+    sub.add_argument("--jagged-min-z-amp", type=float, default=0.0025)
+    sub.add_argument("--report", required=True, type=Path)
     sub = commands.add_parser("rig-audit")
     sub.add_argument("--input", required=True, type=Path)
     sub.add_argument("--rig", required=True)
@@ -1030,6 +1452,18 @@ def main(argv=None):
             if args.command == "audit":
                 report = audit_meshes(objects, armature, max_influences=args.max_influences)
                 code = 0
+            elif args.command == "neck-audit":
+                report = audit_neck_meshes(
+                    objects, armature,
+                    z_min=args.z_min, z_max=args.z_max,
+                    max_island_faces=args.max_island_faces,
+                    max_island_area=args.max_island_area,
+                    min_loop_perimeter=args.min_loop_perimeter,
+                    partner_contact_tol=args.partner_contact_tol,
+                    jagged_min_reversals=args.jagged_min_reversals,
+                    jagged_min_z_amp=args.jagged_min_z_amp,
+                )
+                code = 2 if report["mechanical"]["finding_count"] else 0
             elif args.command == "rig-audit":
                 report = audit_rig(
                     armature, objects, human_bones, length_epsilon=args.length_epsilon,

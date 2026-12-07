@@ -573,7 +573,7 @@
       {
         "source": "skills/lida-avatar-workflow/references/model-tools.md",
         "translation": "skills/lida-avatar-workflow/references/en/model-tools.md",
-        "source_sha256": "124b5fa118f2a92c3b5126504f7d7770687e8564e9f7891f0b82f96ea7416974"
+        "source_sha256": "6d86a900b5d0f2cb56806ce090d1704cf04f7e9489ac40dc99c1d0ec7b761716"
       },
       {
         "source": "skills/lida-avatar-workflow/references/mouth-shapes.md",
@@ -713,7 +713,7 @@
       {
         "source": "skills/lida-avatar-workflow/references/head-neck-join.md",
         "translation": "skills/lida-avatar-workflow/references/en/head-neck-join.md",
-        "source_sha256": "89487ab51a8ea518d05f55a7eba8a5d7929e52d34cc5ab40ed0f3e859e34a606"
+        "source_sha256": "9e5ec28c6f4a9052ddde2382acecdcf9c0c6ed833841956307945cceeab33bda"
       },
       {
         "source": "skills/lida-avatar-workflow/references/texture-touchup.md",

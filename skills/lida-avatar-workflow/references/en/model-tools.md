@@ -11,6 +11,7 @@
 | Function | When to use | Output |
 | --- | --- | --- |
 | `rig-audit` | After auto-rig receipt; before/after bone correction; before motion authoring | Mechanical checks of an explicit rig's structure, humanoid mapping, center/L/R bone-roll symmetry (`bone_axes`), sole grounding & toe pitch (`grounding`), and meshes; explicitly identifies image/continuous-motion checks still needed |
+| `neck-audit` | Before/after head-neck joining (4-1) and when checking around occluding collars/chokers | JSON automatically flagging isolated floating scrap islands (`floating_islands`), exposed neck-band open cut loops (`neck_open_loops`), and jagged collar/neck rims (`jagged_rims`) with explicit `unverified` scope |
 | `audit` | After receiving rough 3D; before/after topology, UV, weight, or key adjustments | JSON of named meshes' structure and values |
 | `snapshot` | Before correction, after saving/reopening, around part integration | Itemized hashes of base coordinates, connectivity, UVs, deformation weights, key coordinates/deltas, material slots/face assignments, and source-file SHA |
 | `compare` | When before/after snapshots exist | Per-target, per-item equality/differences; also runs in ordinary Python |
@@ -75,6 +76,14 @@ All bundled CLIs (this tool and the hand, accessory-fit, penetration, rigid-grou
 Use `audit --max-influences N` to match the destination's influence-count conditions. Default 4 is a reporting/comparison baseline, not a universal quality requirement. Exit code 0 means processing completed; 1 means input/execution error; 2 means snapshot differences or unresolved normalization. Read JSON to decide whether differences were intended; do not automatically repeat repairs from the exit code alone.
 
 Usage errors such as missing/unknown arguments also return 2 and stop before generating JSON. Distinguish them using newly generated JSON and its `status`; do not read an older JSON as this run's result.
+
+### Inspect neck floating scraps, exposed cut loops, and jagged collar rims
+
+```sh
+blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python lida_model_tools.py -- neck-audit --input source.blend --objects Body Head --rig Rig --report neck-audit.json
+```
+
+Directly inspects raw meshes—even when occluded by chokers, collars, ribbons, or hair—to detect isolated floating scrap islands (`floating_islands`: small non-main connected components, default `face_count <= 80` or `area <= 0.0005` m²), exposed open cut loops in the neck-to-collarbone band (`neck_open_loops`: evaluated by perimeter and nearest distance to partner meshes), and Z-oscillating jagged collar/neck rims (`jagged_rims`). When `--z-min` / `--z-max` are omitted, the neck band is derived from `neck`/`head` bones on `--rig` or from overall target height ratios. Exit codes: `0` = no findings, `2` = findings detected or usage error, `1` = input/runtime error. The input `.blend` is read-only and existing output paths are refused. Because mechanical checks alone cannot judge visual appearance or whether a small island is an intentional accessory, review `unverified` and pair this with [two-mode 4-view close-ups (bare neck vs. clothed)](head-neck-join.md#7-check-before-handing-over).
 
 ### Inspect skeleton structure and humanoid mapping
 

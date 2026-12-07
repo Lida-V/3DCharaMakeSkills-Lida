@@ -1,5 +1,11 @@
 # 変更履歴
 
+## 未リリース
+
+次の変更は「何が困ったか・どう直したか・確認範囲」を短く追記する。
+
+- 首結合（4-1）でチョーカー・襟・リボン・髪に隠れた喉元の浮遊切りカス、露出した首切り口ループ、襟のギザギザ欠けを見逃しやすい問題に対し、`lida_model_tools.py` へ純 numpy 計算核を持つ `neck-audit` サブコマンド（`floating_islands`・`neck_open_loops`・`jagged_rims` 自動検出、終了コード 0/2/1、`unverified` 出力）と単体テスト 4 件を追加し、`head-neck-join.md`・`model-tools.md`（日英）へ 3 層監査（`neck-audit`＋裸首／着衣 2 モード近接 4 視点アップ＋4-1 完結ゲート）を追記、あわせて `publication-manifest.json` の原文 SHA を更新した（確認範囲: `test_model_tools.py` 18 件 PASS・ASCII 検証・日英対応・改行コード維持・`validate.py` 合格。実 Blender シーンでの実行は未確認）。
+
 ## 1.16.0 — 2026-12-07
 
 - すぼめ口で頬まで内側へ動く見落としに対し、口型章と図に全顔の比較手順を追加。Blender 5.3でVRMを再読込し、通常顔・途中・全量の頬と口元を確認。
