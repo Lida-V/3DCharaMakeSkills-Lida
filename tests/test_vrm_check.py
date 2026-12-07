@@ -227,6 +227,37 @@ class VrmCheck(unittest.TestCase):
             self.assertTrue(report['unverified'])
             self.assertEqual(good.read_bytes(), before)
 
+    def test_highlight_opaque_cornea_metallic_and_override_mouth_checks(self):
+        doc = self.variant()
+        doc['materials'].append({
+            'name': 'Eye_Highlight',
+            'alphaMode': 'OPAQUE',
+            'extensions': {'VRMC_materials_mtoon': {}},
+        })
+        doc['materials'].append({
+            'name': 'Eye_Cornea',
+            'alphaMode': 'BLEND',
+            'pbrMetallicRoughness': {'metallicFactor': 0.5},
+            'extensions': {'VRMC_materials_mtoon': {}},
+        })
+        doc['extensions']['VRMC_vrm']['expressions']['preset']['sad']['overrideMouth'] = 'block'
+        rep = VRM.check_document(doc, self.image, {'check_override_mouth': True})
+        self.assertIn('highlight_opaque', rep['summary']['codes'])
+        self.assertIn('cornea_high_metallic', rep['summary']['codes'])
+        self.assertIn('override_mouth_closed_emotion', rep['summary']['codes'])
+        self.assertIn('override_mouth_wide_emotion', rep['summary']['codes'])
+        self.assertEqual(rep['expressions']['override_mouth_review']['closed_with_override'], ['sad'])
+        self.assertEqual(rep['expressions']['override_mouth_review']['wide_open_without_override'], ['happy', 'surprised'])
+
+        # Fix all four and confirm clean pass.
+        doc['materials'][1]['alphaMode'] = 'BLEND'
+        doc['materials'][2]['pbrMetallicRoughness']['metallicFactor'] = 0.0
+        doc['extensions']['VRMC_vrm']['expressions']['preset']['sad']['overrideMouth'] = 'none'
+        doc['extensions']['VRMC_vrm']['expressions']['preset']['happy']['overrideMouth'] = 'blend'
+        doc['extensions']['VRMC_vrm']['expressions']['preset']['surprised']['overrideMouth'] = 'blend'
+        clean = VRM.check_document(doc, self.image, {'check_override_mouth': True})
+        self.assertEqual(clean['summary']['codes'], [])
+
     def test_script_declares_gpl_is_ascii_and_imports_no_blender(self):
         text = SCRIPT.read_text(encoding='utf-8')
         self.assertTrue(text.startswith('# SPDX-License-Identifier: GPL-3.0-or-later\n'))

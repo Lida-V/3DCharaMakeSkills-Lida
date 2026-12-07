@@ -176,6 +176,12 @@ def _check_humanoid(vrm, nodes, found):
     return {"bones": len(bones), "missing_required": missing}
 
 
+HIGHLIGHT_MATERIAL_TOKENS = ("highlight", "eye_hl", "eyehl", "\u30cf\u30a4\u30e9\u30a4\u30c8")
+CORNEA_MATERIAL_TOKENS = ("cornea", "eyeglass", "eye_glass", "lens", "\u89d2\u819c", "\u6c34\u6676\u4f53")
+WIDE_OPEN_EMOTIONS = ("happy", "surprised")
+CLOSED_MOUTH_EMOTIONS = ("angry", "sad", "relaxed")
+
+
 def _check_materials(document, expect, found):
     materials = document.get("materials", [])
     plain = [m.get("name", str(i)) for i, m in enumerate(materials) if "VRMC_materials_mtoon" not in (m.get("extensions") or {})]
@@ -191,7 +197,27 @@ def _check_materials(document, expect, found):
     if zwrite:
         found.add("warning", "blend_zwrite", "%d BLEND materials write depth; in some viewers transparent pixels hide what is behind them "
                   "(consider MASK for feathers and hair cards)" % zwrite)
-    return {"count": len(materials), "mtoon": mtoon, "not_mtoon": plain, "with_outline": outline, "alpha_blend": blend, "blend_with_zwrite": zwrite}
+    highlight_opaque = []
+    cornea_high_metallic = []
+    for i, m in enumerate(materials):
+        name = str(m.get("name", str(i)))
+        low = name.lower()
+        alpha_mode = str(m.get("alphaMode", "OPAQUE")).upper()
+        if any(tok in low for tok in HIGHLIGHT_MATERIAL_TOKENS) and alpha_mode != "BLEND":
+            highlight_opaque.append(name)
+        if any(tok in low for tok in CORNEA_MATERIAL_TOKENS):
+            pbr = m.get("pbrMetallicRoughness") or {}
+            metallic = pbr.get("metallicFactor")
+            if isinstance(metallic, (int, float)) and not isinstance(metallic, bool) and float(metallic) > 0.05:
+                cornea_high_metallic.append({"material": name, "metallicFactor": round(float(metallic), 5)})
+    if highlight_opaque:
+        found.add("warning", "highlight_opaque", "%d highlight materials are not BLEND (alphaMode OPAQUE/MASK causes black plates): %s"
+                  % (len(highlight_opaque), ", ".join(highlight_opaque[:12])))
+    if cornea_high_metallic:
+        found.add("warning", "cornea_high_metallic", "%d cornea/glass materials have metallicFactor > 0.05 (causes dark eyes without envmap): %s"
+                  % (len(cornea_high_metallic), ", ".join(item["material"] for item in cornea_high_metallic[:12])))
+    return {"count": len(materials), "mtoon": mtoon, "not_mtoon": plain, "with_outline": outline, "alpha_blend": blend, "blend_with_zwrite": zwrite,
+            "highlight_opaque": highlight_opaque, "cornea_high_metallic": cornea_high_metallic}
 
 
 def _check_springs(spring, nodes, found):
@@ -256,7 +282,7 @@ def _check_springs(spring, nodes, found):
             "unused_colliders": len(colliders) - len(used_colliders), "unused_groups": len(idle)}
 
 
-def _check_expressions(vrm, document, target_counts, expected, found):
+def _check_expressions(vrm, document, target_counts, expected, found, *, check_override_mouth=False):
     block = vrm.get("expressions") or {}
     preset, custom = block.get("preset") or {}, block.get("custom") or {}
     missing = [name for name in expected if name not in preset]
@@ -278,12 +304,21 @@ def _check_expressions(vrm, document, target_counts, expected, found):
         rule = {k: item[k] for k in ("overrideBlink", "overrideLookAt", "overrideMouth") if item.get(k, "none") != "none"}
         if rule:
             overrides[name] = rule
+    wide_without_override = [name for name in WIDE_OPEN_EMOTIONS if name in preset and preset[name].get("overrideMouth", "none") == "none"]
+    closed_with_override = [name for name in CLOSED_MOUTH_EMOTIONS if name in preset and preset[name].get("overrideMouth", "none") != "none"]
+    if closed_with_override:
+        found.add("warning", "override_mouth_closed_emotion",
+                  "Closed-mouth emotions set overrideMouth (blocks/blends lip-sync unexpectedly; prefer 'none'): " + ", ".join(closed_with_override))
+    if check_override_mouth and wide_without_override:
+        found.add("warning", "override_mouth_wide_emotion",
+                  "Wide-open emotions leave overrideMouth as 'none' (prefer 'blend' so vowels do not over-open): " + ", ".join(wide_without_override))
     gaze_by_bone = (vrm.get("lookAt") or {}).get("type", "bone") != "expression"
     quiet = {"neutral"} | ({"lookUp", "lookDown", "lookLeft", "lookRight"} if gaze_by_bone else set())
     empty = [name for name in empty if name not in quiet]       # these are normally empty
     if empty:
         found.add("warning", "expression_empty", "Expressions without any bind: " + ", ".join(empty))
-    return {"preset": sorted(preset), "custom": sorted(custom), "missing_expected": missing, "empty": empty, "overrides": overrides}
+    return {"preset": sorted(preset), "custom": sorted(custom), "missing_expected": missing, "empty": empty, "overrides": overrides,
+            "override_mouth_review": {"wide_open_without_override": wide_without_override, "closed_with_override": closed_with_override}}
 
 
 def _check_mouth_nodes(vrm, document, target_counts, names, found):
@@ -368,7 +403,7 @@ def _to_model_space(nodes, index, vector):
 
 def check_document(document, binary=b"", options=None):
     """Check a parsed glTF/VRM document; returns the report body (no file access)."""
-    opt = {"max_texture": 2048, "expect_mtoon": "all", "expect_expressions": list(EXPECTED_EXPRESSIONS), "allow_extensions": []}
+    opt = {"max_texture": 2048, "expect_mtoon": "all", "expect_expressions": list(EXPECTED_EXPRESSIONS), "allow_extensions": [], "check_override_mouth": False}
     opt.update({k: v for k, v in (options or {}).items() if v is not None})
     if opt["expect_mtoon"] not in ("all", "any", "ignore"):
         raise ValueError("expect_mtoon must be all, any or ignore")
@@ -392,7 +427,10 @@ def check_document(document, binary=b"", options=None):
         report["humanoid"] = _check_humanoid(vrm, nodes, found)
         report["materials"] = _check_materials(document, opt["expect_mtoon"], found)
         report["springs"] = _check_springs(extensions.get("VRMC_springBone") or {}, nodes, found)
-        report["expressions"] = _check_expressions(vrm, document, target_counts, opt["expect_expressions"], found)
+        report["expressions"] = _check_expressions(
+            vrm, document, target_counts, opt["expect_expressions"], found,
+            check_override_mouth=bool(opt.get("check_override_mouth", False)),
+        )
         if opt.get("mouth_nodes"):
             report["expressions"]["mouth_nodes"] = _check_mouth_nodes(vrm, document, target_counts, opt["mouth_nodes"], found)
         look = vrm.get("lookAt") or {}
@@ -466,6 +504,7 @@ def _parser():
     sub.add_argument("--expect-mtoon", choices=("all", "any", "ignore"))
     sub.add_argument("--expect-expressions", nargs="*")
     sub.add_argument("--mouth-node", dest="mouth_nodes", nargs="+", help="Exact mesh node names required on all five VRM 1.0 vowels")
+    sub.add_argument("--check-override-mouth", action="store_true", help="Warn when happy/surprised leave overrideMouth as 'none'")
     sub.add_argument("--allow-extension", dest="allow_extensions", nargs="+")
     return parser
 
@@ -492,7 +531,7 @@ def main(argv=None):
             raise ValueError("Input file not found: " + source.name)
         if source == report_path:
             raise ValueError("Report must differ from input")
-        options = {key: getattr(args, key) for key in ("max_texture", "expect_mtoon", "expect_expressions", "mouth_nodes", "allow_extensions")}
+        options = {key: getattr(args, key) for key in ("max_texture", "expect_mtoon", "expect_expressions", "mouth_nodes", "check_override_mouth", "allow_extensions")}
         report = check_file(source, options)
         problems = report["summary"]["errors"] + report["summary"]["warnings"]
         report.update({"schema": REPORT_SCHEMA, "command": "check", "unverified": list(UNVERIFIED),

@@ -687,8 +687,98 @@ class ModelToolChecks(unittest.TestCase):
             eye_materials=[{'object': 'Eye.L', 'material': 'Mat_ProceduralEye', 'has_image_texture': False}],
         )
         self.assertIn('eyelash_lid_gap', {f['code'] for f in rep['eyelash_issues']})
+        self.assertGreater(rep['eyelashes']['Eyelash']['lid_gap_root_p40_mm'], 3.0)
         self.assertGreater(rep['eyelashes']['Eyelash']['lid_gap_p90_mm'], 3.0)
         self.assertIn('eye_missing_image_texture', {f['code'] for f in rep['material_and_layer_issues']})
+
+    def test_eye_audit_root_p40_allows_curled_lash_tips_without_false_positive(self):
+        eye_v, eye_f = self._uv_sphere_mesh(center=(0.03, -0.05, 1.50), radius=0.012)
+        face_v = [
+            (0.016, -0.063, 1.486), (0.044, -0.063, 1.486),
+            (0.044, -0.063, 1.514), (0.016, -0.063, 1.514),
+            (0.020, -0.063, 1.490), (0.040, -0.063, 1.490),
+            (0.040, -0.063, 1.510), (0.030, -0.063, 1.510), (0.020, -0.063, 1.510),
+        ]
+        face_f = [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 8, 6), (3, 0, 4, 8)]
+        # Root row sits within ~0.5mm of lid rim (-0.0635); long curled wing tips extend 6mm forward (-0.069).
+        lash_v = [
+            (0.020, -0.0635, 1.510), (0.030, -0.0635, 1.510), (0.040, -0.0635, 1.510),
+            (0.020, -0.0690, 1.512), (0.030, -0.0690, 1.512), (0.040, -0.0690, 1.512),
+        ]
+        lash_f = [(0, 1, 4, 3), (1, 2, 5, 4)]
+        rep = TOOLS.audit_eye_meshes_data(
+            {'Eye.L': {'vertices': eye_v, 'faces': eye_f}},
+            eyelash_meshes={'Eyelash': {'vertices': lash_v, 'faces': lash_f}},
+            face_mesh={'name': 'Face', 'vertices': face_v, 'faces': face_f},
+        )
+        self.assertNotIn('eyelash_lid_gap', {f['code'] for f in rep['eyelash_issues']})
+        self.assertLessEqual(rep['eyelashes']['Eyelash']['lid_gap_root_p40_mm'], 3.0)
+        self.assertGreater(rep['eyelashes']['Eyelash']['lid_gap_p90_mm'], 3.0)
+
+    def test_eye_audit_front_p20_recess_catches_recess_despite_inner_socket_wall(self):
+        # Eyeball frontmost at y=-0.058, lid rim at y=-0.063 (5mm recess), plus many deep inner socket vertices at y=-0.052.
+        eye_v, eye_f = self._uv_sphere_mesh(center=(0.03, -0.046, 1.50), radius=0.012)
+        rim_v = [
+            (0.020, -0.063, 1.490), (0.030, -0.063, 1.490), (0.040, -0.063, 1.490),
+            (0.040, -0.063, 1.510), (0.030, -0.063, 1.510), (0.020, -0.063, 1.510),
+        ]
+        inner_wall_v = [
+            (0.020 + 0.002 * i, -0.052, 1.492 + 0.002 * j)
+            for i in range(4) for j in range(4)
+        ]
+        face_v = rim_v + inner_wall_v
+        rep = TOOLS.audit_eye_meshes_data(
+            {'Eye.L': {'vertices': eye_v, 'faces': eye_f}},
+            face_mesh={'name': 'Face', 'vertices': face_v, 'faces': []},
+        )
+        self.assertIn('eye_excessive_recess', {f['code'] for f in rep['eye_issues']})
+        self.assertGreater(rep['eyes']['Eye.L']['recess_mm'], 3.5)
+
+    def test_eye_audit_flags_tiny_dummy_eye_image_texture(self):
+        eye_v, eye_f = self._uv_sphere_mesh(center=(0.03, -0.05, 1.50), radius=0.012)
+        rep = TOOLS.audit_eye_meshes_data(
+            {'Eye.L': {'vertices': eye_v, 'faces': eye_f}},
+            eye_materials=[{
+                'object': 'Eye.L', 'material': 'Mat_TinyEye',
+                'has_image_texture': True, 'image_size': [16, 16],
+            }],
+        )
+        issues = [f for f in rep['material_and_layer_issues'] if f['code'] == 'eye_missing_image_texture']
+        self.assertEqual(len(issues), 1)
+        self.assertEqual(issues[0].get('reason'), 'tiny_image_texture')
+
+    def test_neck_audit_separates_non_neck_islands_from_findings(self):
+        # Main torso quad from z=0.0..1.4, plus a small button island at z=0.60 (outside neck band 1.25..1.45).
+        verts = [
+            (-0.2, 0.0, 0.0), (0.2, 0.0, 0.0), (0.2, 0.0, 1.4), (-0.2, 0.0, 1.4),
+            (-0.1, 0.0, 0.0), (0.1, 0.0, 0.0), (0.1, 0.0, 1.4), (-0.1, 0.0, 1.4),
+            # Small non-neck button island at z=0.60
+            (0.0, -0.05, 0.60), (0.005, -0.05, 0.60), (0.005, -0.05, 0.605), (0.0, -0.05, 0.605),
+        ]
+        faces = [(0, 4, 7, 3), (4, 5, 6, 7), (5, 1, 2, 6), (8, 9, 10, 11)]
+        rep = TOOLS.audit_neck_meshes_data(
+            {'Body': {'vertices': verts, 'faces': faces}},
+            z_min=1.25, z_max=1.45,
+        )
+        self.assertEqual(rep['mechanical']['floating_island_count'], 0)
+        self.assertEqual(rep['mechanical']['non_neck_island_count'], 1)
+        self.assertEqual(len(rep['non_neck_islands']), 1)
+        self.assertFalse(rep['non_neck_islands'][0]['in_neck_band'])
+
+    def test_poly_optimize_protects_japanese_part_names(self):
+        infos = {
+            '\u9854\u30e1\u30c3\u30b7\u30e5': {'triangles': 15000, 'has_shape_keys': False},
+            '\u53f3\u624b': {'triangles': 5000, 'has_shape_keys': False},
+            '\u4e0a\u307e\u3064\u6bdb': {'triangles': 2000, 'has_shape_keys': False},
+            'Dress': {'triangles': 60000, 'has_shape_keys': False},
+        }
+        rep = TOOLS.plan_polygon_optimization(infos, target_tris=50000, min_ratio=0.35)
+        self.assertEqual(rep['status'], 'plan_ready')
+        for jp_name in ('\u9854\u30e1\u30c3\u30b7\u30e5', '\u53f3\u624b', '\u4e0a\u307e\u3064\u6bdb'):
+            self.assertTrue(rep['meshes'][jp_name]['protected'])
+            self.assertEqual(rep['meshes'][jp_name]['ratio'], 1.0)
+        self.assertFalse(rep['meshes']['Dress']['protected'])
+        self.assertLess(rep['meshes']['Dress']['ratio'], 1.0)
 
 
 if __name__ == '__main__':

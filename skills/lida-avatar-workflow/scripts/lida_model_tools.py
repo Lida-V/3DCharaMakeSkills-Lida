@@ -867,6 +867,7 @@ def audit_neck_meshes_data(
         source_label = band_source or "auto_height_ratio"
 
     floating_islands = []
+    non_neck_islands = []
     neck_open_loops = []
     jagged_rims = []
     findings = []
@@ -921,9 +922,12 @@ def audit_neck_meshes_data(
                 continue
             if st["face_count"] <= max_island_faces or st["area"] <= max_island_area:
                 entry = {"object": name, **st}
-                floating_islands.append(entry)
-                findings.append({"code": "floating_island", **entry})
-                obj_floating += 1
+                if st["in_neck_band"]:
+                    floating_islands.append(entry)
+                    findings.append({"code": "floating_island", **entry})
+                    obj_floating += 1
+                else:
+                    non_neck_islands.append(entry)
 
         # Combine other objects' vertices near neck band for partner distance.
         other_chunks = [v for oname, v in partner_band_verts.items() if oname != name and len(v)]
@@ -1036,12 +1040,14 @@ def audit_neck_meshes_data(
         },
         "objects": object_summaries,
         "floating_islands": floating_islands,
+        "non_neck_islands": non_neck_islands,
         "neck_open_loops": neck_open_loops,
         "jagged_rims": jagged_rims,
         "findings": findings,
         "mechanical": {
             "finding_count": len(findings),
             "floating_island_count": len(floating_islands),
+            "non_neck_island_count": len(non_neck_islands),
             "neck_open_loop_count": len(neck_open_loops),
             "jagged_rim_count": len(jagged_rims),
         },
@@ -1337,7 +1343,8 @@ def audit_eye_meshes_data(
             )
             f_local = face_verts[fmask]
             if len(f_local):
-                lid_rim_y = float(np.median(f_local[:, 1]))
+                # Use front-biased p20 so inner eye-socket wall vertices (+Y) do not mask excessive recess.
+                lid_rim_y = float(np.percentile(f_local[:, 1], 20))
                 recess_mm = (y_min - lid_rim_y) * 1000.0
                 if recess_mm > max_recess_mm:
                     add_issue(
@@ -1451,7 +1458,8 @@ def audit_eye_meshes_data(
                     flipped_edges=flipped_pairs, shared_edges=shared_pairs,
                     flip_ratio=round(flip_ratio, 5),
                 )
-            # Eyelash-to-lid-rim proximity check (p90 distance in mm).
+            # Eyelash-to-lid-rim proximity check: evaluate root-side p40 so curled/winged tips do not false-positive.
+            lid_gap_root_p40_mm = None
             lid_gap_p90_mm = None
             if face_verts is not None and len(face_verts):
                 lpad = 0.03
@@ -1465,10 +1473,12 @@ def audit_eye_meshes_data(
                 ]
                 ref_face = fnear if len(fnear) else face_verts
                 dists = [math.sqrt(float(np.sum((ref_face - pt) ** 2, axis=1).min())) for pt in verts]
+                lid_gap_root_p40_mm = float(np.percentile(dists, 40)) * 1000.0
                 lid_gap_p90_mm = float(np.percentile(dists, 90)) * 1000.0
-                if lid_gap_p90_mm > max_lash_lid_gap_mm:
+                if lid_gap_root_p40_mm > max_lash_lid_gap_mm:
                     add_issue(
                         eyelash_issues, "eyelash_lid_gap", object=name,
+                        lid_gap_root_p40_mm=round(lid_gap_root_p40_mm, 4),
                         lid_gap_p90_mm=round(lid_gap_p90_mm, 4),
                         threshold_mm=max_lash_lid_gap_mm,
                     )
@@ -1479,17 +1489,27 @@ def audit_eye_meshes_data(
                 "degenerate_faces": degen_count,
                 "inverted_normal_ratio": round(inverted_lash_ratio, 5),
                 "normal_flip_ratio": round(flip_ratio, 5),
+                "lid_gap_root_p40_mm": round(lid_gap_root_p40_mm, 4) if lid_gap_root_p40_mm is not None else None,
                 "lid_gap_p90_mm": round(lid_gap_p90_mm, 4) if lid_gap_p90_mm is not None else None,
             }
 
-    # L1 eyeball material image-texture check (catch procedural solid-color substitutes).
+    # L1 eyeball material image-texture check (catch procedural solid-color or tiny dummy substitutes).
     for mat in (eye_materials or []):
         obj_name = mat.get("object", "")
         mat_name = mat.get("material", "")
-        if not mat.get("has_image_texture"):
+        img_size = mat.get("image_size")
+        tiny_img = (
+            isinstance(img_size, (list, tuple))
+            and len(img_size) >= 2
+            and (int(img_size[0]) < 32 or int(img_size[1]) < 32)
+        )
+        if not mat.get("has_image_texture") or tiny_img:
+            extra = {"image_size": [int(img_size[0]), int(img_size[1])]} if isinstance(img_size, (list, tuple)) and len(img_size) >= 2 else {}
+            if tiny_img:
+                extra["reason"] = "tiny_image_texture"
             add_issue(
                 material_and_layer_issues, "eye_missing_image_texture",
-                layer="eye", object=obj_name, material=mat_name,
+                layer="eye", object=obj_name, material=mat_name, **extra,
             )
 
     # L4 highlight material checks (including glTF/GLB Principled BSDF compatibility).
@@ -1634,7 +1654,7 @@ def _inspect_blender_highlight_material(obj, mat):
         for node in nodes:
             if node.type == "BSDF_PRINCIPLED":
                 alpha_sock = node.inputs.get("Alpha")
-                if alpha_sock is not None and (alpha_sock.is_linked or float(alpha_sock.default_value) < 1.0):
+                if alpha_sock is not None and alpha_sock.is_linked:
                     alpha_linked = True
                 em_str = node.inputs.get("Emission Strength")
                 if em_str is not None and (em_str.is_linked or float(em_str.default_value) > 0.0):
@@ -1663,6 +1683,7 @@ def _inspect_blender_highlight_material(obj, mat):
 
 def _inspect_blender_eye_material(obj, mat):
     has_image = False
+    image_size = None
     if getattr(mat, "use_nodes", False) and mat.node_tree:
         stack = [mat.node_tree]
         seen = set()
@@ -1673,13 +1694,26 @@ def _inspect_blender_eye_material(obj, mat):
             seen.add(id(tree))
             for node in tree.nodes:
                 if node.type == "TEX_IMAGE" and getattr(node, "image", None) is not None:
-                    has_image = True
-                    break
+                    img = node.image
+                    size = getattr(img, "size", None)
+                    w = int(size[0]) if size and len(size) >= 2 else 0
+                    h = int(size[1]) if size and len(size) >= 2 else 0
+                    if w > 0 and h > 0:
+                        image_size = [w, h]
+                        if w >= 32 and h >= 32:
+                            has_image = True
+                            break
+                    else:
+                        has_image = True
+                        break
                 if node.type == "GROUP" and getattr(node, "node_tree", None) is not None:
                     stack.append(node.node_tree)
             if has_image:
                 break
-    return {"object": obj.name, "material": mat.name, "has_image_texture": bool(has_image)}
+    result = {"object": obj.name, "material": mat.name, "has_image_texture": bool(has_image)}
+    if image_size is not None:
+        result["image_size"] = image_size
+    return result
 
 
 def _inspect_blender_cornea_material(obj, mat):
@@ -2000,6 +2034,8 @@ PROTECTED_NAME_TOKENS = (
     "face", "head", "eye", "iris", "cornea", "highlight",
     "eyelash", "lash", "brow", "teeth", "tongue", "mouth",
     "hand", "finger", "nail",
+    "\u9854", "\u982d", "\u76ee", "\u77b3", "\u307e\u3064", "\u776b",
+    "\u7709", "\u53e3", "\u6b6f", "\u820c", "\u624b", "\u6307", "\u722a",
 )
 PLATFORM_BUDGETS = {
     "vrchat-pc": {"label": "VRChat PC (Good)", "max_tris": 70000, "max_materials": 8},

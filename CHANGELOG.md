@@ -4,6 +4,8 @@
 
 次の変更は「何が困ったか・どう直したか・確認範囲」を短く追記する。
 
+- `eye-audit` のまつ毛浮き判定（全頂点 p90）がカール・目尻ウイング先端で偽陽性となり強引な顔押し込みクランプを誘発した問題や、眼窩内壁による過陥没の偽陰性、`neck-audit` の首帯外小パーツ誤爆、`poly-optimize` の日本語パーツ名保護漏れ、`lida_vrm_check.py` のハイライト OPAQUE 黒板化／角膜高 Metallic／感情別 `overrideMouth` 未検出に対処するため、`lida_model_tools.py`（`lid_gap_root_p40_mm` 判定・前面寄り p20 瞼縁基準・`< 32px` 極小ダミー画像検出・L4 `Alpha` 厳密リンク・`non_neck_islands` 分離・日本語保護トークン追加）と `lida_vrm_check.py`（`highlight_opaque`・`cornea_high_metallic`・`override_mouth_closed_emotion`・`--check-override-mouth`）を更新し、`eye-modeling.md`・`model-tools.md`（日英）、`publication-manifest.json`、回帰テストを更新した（確認範囲: `validate.py`・`unittest` 全件・`build_package.py` 合格・ASCII／改行コード維持。実 Blender シーン・外部ビューア実機での再検証は未確認）。
+
 - `lida_model_tools.py eye-audit` で広い白目殻や鼻先の張り出しにより `recess_mm` が誤検出される構造欠陥を「眼球開口周囲のまぶた縁基準（中央値 Y）」へ修正し、さらに新監査 3 項目（①狭い白目球冠 `eye_narrow_sclera_coverage`［既定 `< 70°`］、②睫毛〜まぶた縁の浮き距離 p90 `eyelash_lid_gap`［既定 `> 3.0 mm`］、③L1 眼球マテリアルの画像テクスチャ欠落 `eye_missing_image_texture`）と回帰テスト 3 件を追加、あわせて `eye-modeling.md`・`model-tools.md`（日英）および `publication-manifest.json` の原文 SHA を更新した（確認範囲: `test_model_tools.py` 34 件 PASS・ASCII 検証・日英対応・改行コード維持・`validate.py` 合格）。
 
 - Step 10 の最終出力前に VRChat PC（70,000 三角）や Quest（15,000〜20,000 三角）等の予算へ合わせる際、顔・手・表情シェイプキー・Kanzashi 髪を壊さず非破壊で減面・未使用材質整理できるよう、`lida_model_tools.py` へ `poly-optimize` サブコマンド（純 Python 計画核 `plan_polygon_optimization`＋UV/シーム保持減面＆保護メッシュ 100% 不変検証、終了コード 0/2/1、`unverified` 出力）と単体テスト 5 件を追加し、`model-tools.md`・`visual-handoff.md`（日英）および `publication-manifest.json` の原文 SHA を更新した（確認範囲: `test_model_tools.py` 30 件 PASS・ASCII 検証・日英対応・改行コード維持・`validate.py` 合格。実 Blender シーンでの適用は未確認）。
