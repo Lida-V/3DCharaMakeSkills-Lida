@@ -9,6 +9,9 @@ neck-audit: --input MODEL.blend --objects MeshA MeshB [--rig Rig] [--z-min Z] [-
 eye-audit: --input MODEL.blend --eye-objects EyeL EyeR [--eyelash-objects Lash]
            [--highlight-objects HL] [--shadow-objects Shadow]
            [--cornea-objects Cornea] [--face-object Face] --report NEW.json
+poly-optimize: --input MODEL.blend --objects MeshA MeshB [--platform vrchat-pc|vrchat-quest|vrm-standard|custom]
+               [--target-tris N] [--max-materials M] [--min-ratio 0.35] [--protect-objects ...]
+               [--output-blend NEW.blend] --report NEW.json
 rig-audit: --input MODEL.blend --rig Rig [--objects MeshA MeshB]
            [--human-bones MAP.json] --report NEW.json
 normalize-copy: same, with --rig Rig and --output-blend NEW.blend (both required).
@@ -1139,6 +1142,71 @@ def _estimate_eye_center(verts):
     return center, max(r_xz, 0.5 * float(span[1]), 1e-6)
 
 
+def _face_front_occlusion_ratio(face_verts, face_faces, eye_center, r_est, eye_front_y):
+    """Estimate fraction of central eye-opening rays (-Y) blocked by face mesh triangles in front of eyeball."""
+    import numpy as np
+    if face_verts is None or not len(face_verts) or not face_faces:
+        return 0.0
+    cx, _, cz = float(eye_center[0]), float(eye_center[1]), float(eye_center[2])
+    sample_r = 0.50 * r_est
+    if sample_r <= 1e-6:
+        return 0.0
+    # Build 2D grid points inside circle of radius sample_r in XZ plane.
+    offs = np.linspace(-sample_r, sample_r, 5)
+    samples = []
+    for dx in offs:
+        for dz in offs:
+            if dx * dx + dz * dz <= sample_r * sample_r + 1e-12:
+                samples.append((cx + float(dx), cz + float(dz)))
+    if not samples:
+        return 0.0
+
+    # Filter face triangles whose XZ bbox overlaps the eye sample region and sit in front of eye center.
+    x0, x1 = cx - sample_r, cx + sample_r
+    z0, z1 = cz - sample_r, cz + sample_r
+    tris = []
+    for poly in face_faces:
+        if len(poly) < 3:
+            continue
+        pts = face_verts[list(poly)]
+        if pts[:, 0].max() < x0 or pts[:, 0].min() > x1 or pts[:, 2].max() < z0 or pts[:, 2].min() > z1:
+            continue
+        if pts[:, 1].min() > eye_front_y + 0.002:
+            continue
+        p0 = pts[0]
+        for k in range(1, len(poly) - 1):
+            tris.append((p0, pts[k], pts[k + 1]))
+    if not tris:
+        return 0.0
+
+    blocked = 0
+    for sx, sz in samples:
+        hit_y = None
+        for a, b, c in tris:
+            # 2D barycentric test in XZ plane.
+            v0x, v0z = float(c[0] - a[0]), float(c[2] - a[2])
+            v1x, v1z = float(b[0] - a[0]), float(b[2] - a[2])
+            v2x, v2z = sx - float(a[0]), sz - float(a[2])
+            dot00 = v0x * v0x + v0z * v0z
+            dot01 = v0x * v1x + v0z * v1z
+            dot02 = v0x * v2x + v0z * v2z
+            dot11 = v1x * v1x + v1z * v1z
+            dot12 = v1x * v2x + v1z * v2z
+            denom = dot00 * dot11 - dot01 * dot01
+            if abs(denom) < 1e-18:
+                continue
+            inv = 1.0 / denom
+            u = (dot11 * dot02 - dot01 * dot12) * inv
+            v = (dot00 * dot12 - dot01 * dot02) * inv
+            if u >= -1e-6 and v >= -1e-6 and (u + v) <= 1.0 + 1e-6:
+                y_val = float(a[1]) + u * float(c[1] - a[1]) + v * float(b[1] - a[1])
+                if hit_y is None or y_val < hit_y:
+                    hit_y = y_val
+        if hit_y is not None and hit_y < eye_front_y + 0.0005:
+            blocked += 1
+    return float(blocked) / float(len(samples))
+
+
 def audit_eye_meshes_data(
     eye_meshes,
     *,
@@ -1148,14 +1216,17 @@ def audit_eye_meshes_data(
     cornea_meshes=None,
     face_mesh=None,
     highlight_materials=None,
+    shadow_materials=None,
     cornea_materials=None,
     max_recess_mm=3.5,
     max_concavity_mm=1.5,
     max_inward_normal_ratio=0.05,
+    max_eyelash_inverted_ratio=0.20,
+    max_eye_front_occlusion=0.10,
     min_face_area=1e-10,
     max_cornea_metallic=0.05,
 ):
-    """Pure-numpy audit for eyeball normals/recess, independent eyelashes, L4 highlights, and L2 cornea."""
+    """Pure-numpy audit for eyeball normals/recess/occlusion, independent eyelashes, L4 highlights, and L2/L3 shaders."""
     import numpy as np
 
     if not isinstance(eye_meshes, dict) or not eye_meshes:
@@ -1163,6 +1234,8 @@ def audit_eye_meshes_data(
     _finite_positive(max_recess_mm, "max_recess_mm", allow_zero=True)
     _finite_positive(max_concavity_mm, "max_concavity_mm", allow_zero=True)
     _finite_positive(max_inward_normal_ratio, "max_inward_normal_ratio", allow_zero=True)
+    _finite_positive(max_eyelash_inverted_ratio, "max_eyelash_inverted_ratio", allow_zero=True)
+    _finite_positive(max_eye_front_occlusion, "max_eye_front_occlusion", allow_zero=True)
     _finite_positive(min_face_area, "min_face_area", allow_zero=True)
     _finite_positive(max_cornea_metallic, "max_cornea_metallic", allow_zero=True)
 
@@ -1177,14 +1250,17 @@ def audit_eye_meshes_data(
         findings.append(item)
 
     face_verts = None
+    face_faces = None
     face_name = None
     if face_mesh is not None:
         face_name = face_mesh.get("name")
         face_verts = np.asarray(face_mesh["vertices"], dtype=np.float64)
+        face_faces = [tuple(int(i) for i in f) for f in face_mesh.get("faces", [])]
         if face_verts.ndim != 2 or face_verts.shape[1] != 3:
             raise ValueError("face_mesh vertices must have shape (N, 3)")
 
     eye_summaries = {}
+    eye_centers = []
     for name in sorted(eye_meshes):
         spec = eye_meshes[name]
         verts = np.asarray(spec["vertices"], dtype=np.float64)
@@ -1195,6 +1271,7 @@ def audit_eye_meshes_data(
             continue
         normals, areas, centroids = _face_normals_and_areas(verts, faces)
         center, r_est = _estimate_eye_center(verts)
+        eye_centers.append(center)
         valid_mask = areas > min_face_area
         valid_count = int(valid_mask.sum())
         inward_count = 0
@@ -1256,12 +1333,24 @@ def audit_eye_meshes_data(
                         recess_mm=round(recess_mm, 4), threshold_mm=max_recess_mm,
                     )
 
+        # Front occlusion check (leftover eye-floor faces on face mesh blocking eyeball front).
+        front_occlusion_ratio = None
+        if face_verts is not None and face_faces:
+            front_occlusion_ratio = _face_front_occlusion_ratio(face_verts, face_faces, center, r_est, y_min)
+            if front_occlusion_ratio > max_eye_front_occlusion:
+                add_issue(
+                    eye_issues, "eye_front_occluded_by_face", object=name,
+                    occlusion_ratio=round(front_occlusion_ratio, 5),
+                    threshold=max_eye_front_occlusion,
+                )
+
         eye_summaries[name] = {
             "vertex_count": int(len(verts)),
             "face_count": len(faces),
             "inward_normal_ratio": round(inward_ratio, 5),
             "concavity_mm": round(concavity_mm, 4),
             "recess_mm": round(recess_mm, 4) if recess_mm is not None else None,
+            "front_occlusion_ratio": round(front_occlusion_ratio, 5) if front_occlusion_ratio is not None else None,
         }
 
     eyelash_summaries = {}
@@ -1278,12 +1367,42 @@ def audit_eye_meshes_data(
                 add_issue(eyelash_issues, "eyelash_empty_mesh", object=name)
                 eyelash_summaries[name] = {"vertex_count": int(len(verts)), "face_count": len(faces)}
                 continue
-            normals, areas, _ = _face_normals_and_areas(verts, faces)
+            normals, areas, lash_centroids = _face_normals_and_areas(verts, faces)
             degen_count = int((areas < min_face_area).sum())
             if degen_count > 0:
                 add_issue(
                     eyelash_issues, "eyelash_degenerate_faces", object=name,
                     degenerate_faces=degen_count, total_faces=len(faces),
+                )
+            # Check outward/forward (-Y / away from nearest eyeball center) normal orientation.
+            valid_lash = areas >= min_face_area
+            valid_lash_count = int(valid_lash.sum())
+            inverted_lash = 0
+            if valid_lash_count:
+                v_normals = normals[valid_lash]
+                v_centroids = lash_centroids[valid_lash]
+                if eye_centers:
+                    ec_arr = np.asarray(eye_centers, dtype=np.float64)
+                    for ln, lc in zip(v_normals, v_centroids):
+                        dists2 = np.sum((ec_arr - lc) ** 2, axis=1)
+                        nearest_c = ec_arr[int(np.argmin(dists2))]
+                        out_vec = lc - nearest_c
+                        olen = float(np.linalg.norm(out_vec))
+                        ref_dir = (out_vec / olen) if olen > 1e-12 else np.array([0.0, -1.0, 0.0])
+                        inward_vs_eye = float(np.dot(ln, ref_dir)) < -0.05
+                        upper_downward = (float(lc[2]) > float(nearest_c[2])) and (float(ln[2]) < -0.45)
+                        backward = float(ln[1]) > 0.1
+                        if inward_vs_eye or upper_downward or backward:
+                            inverted_lash += 1
+                else:
+                    inverted_lash = int((v_normals[:, 1] > 0.1).sum())
+            inverted_lash_ratio = float(inverted_lash) / float(valid_lash_count) if valid_lash_count else 0.0
+            if valid_lash_count and inverted_lash_ratio > max_eyelash_inverted_ratio:
+                add_issue(
+                    eyelash_issues, "eyelash_inverted_normals", object=name,
+                    inverted_faces=inverted_lash, valid_faces=valid_lash_count,
+                    inverted_ratio=round(inverted_lash_ratio, 5),
+                    threshold=max_eyelash_inverted_ratio,
                 )
             # Check extreme adjacent face normal flips (>120 deg) as a sign of melted/folded ribbon.
             edge_faces = {}
@@ -1314,13 +1433,21 @@ def audit_eye_meshes_data(
                 "vertex_count": int(len(verts)),
                 "face_count": len(faces),
                 "degenerate_faces": degen_count,
+                "inverted_normal_ratio": round(inverted_lash_ratio, 5),
                 "normal_flip_ratio": round(flip_ratio, 5),
             }
 
-    # L4 highlight material checks.
+    # L4 highlight material checks (including glTF/GLB Principled BSDF compatibility).
     for mat in (highlight_materials or []):
         obj_name = mat.get("object", "")
         mat_name = mat.get("material", "")
+        out_type = str(mat.get("output_shader_type", "")).upper()
+        if mat.get("uses_principled_bsdf") is False or out_type == "MIX_SHADER":
+            add_issue(
+                material_and_layer_issues, "gltf_incompatible_shader",
+                layer="highlight", object=obj_name, material=mat_name,
+                output_shader_type=out_type or "NON_PRINCIPLED",
+            )
         if not mat.get("alpha_linked"):
             add_issue(material_and_layer_issues, "highlight_alpha_unlinked", object=obj_name, material=mat_name)
         blend = str(mat.get("blend_method", "")).upper()
@@ -1333,6 +1460,18 @@ def audit_eye_meshes_data(
             add_issue(
                 material_and_layer_issues, "highlight_missing_emission_or_unlit",
                 object=obj_name, material=mat_name,
+            )
+
+    # L3 shadow material glTF compatibility check (optional).
+    for mat in (shadow_materials or []):
+        obj_name = mat.get("object", "")
+        mat_name = mat.get("material", "")
+        out_type = str(mat.get("output_shader_type", "")).upper()
+        if mat.get("uses_principled_bsdf") is False or out_type == "MIX_SHADER":
+            add_issue(
+                material_and_layer_issues, "gltf_incompatible_shader",
+                layer="shadow", object=obj_name, material=mat_name,
+                output_shader_type=out_type or "NON_PRINCIPLED",
             )
 
     # Layer order check: L4 highlight frontmost (-Y) must be in front of L3 shadow frontmost (-Y).
@@ -1358,10 +1497,17 @@ def audit_eye_meshes_data(
                         recess_behind_shadow_mm=round((hl_front_y - sh_front_y) * 1000.0, 4),
                     )
 
-    # L2 cornea / glass metallic check.
+    # L2 cornea / glass metallic and glTF shader check.
     for mat in (cornea_materials or []):
         obj_name = mat.get("object", "")
         mat_name = mat.get("material", "")
+        out_type = str(mat.get("output_shader_type", "")).upper()
+        if mat.get("uses_principled_bsdf") is False or out_type == "MIX_SHADER":
+            add_issue(
+                material_and_layer_issues, "gltf_incompatible_shader",
+                layer="cornea", object=obj_name, material=mat_name,
+                output_shader_type=out_type or "NON_PRINCIPLED",
+            )
         metallic = float(mat.get("metallic", 0.0))
         if metallic > max_cornea_metallic:
             add_issue(
@@ -1378,6 +1524,8 @@ def audit_eye_meshes_data(
             "max_recess_mm": max_recess_mm,
             "max_concavity_mm": max_concavity_mm,
             "max_inward_normal_ratio": max_inward_normal_ratio,
+            "max_eyelash_inverted_ratio": max_eyelash_inverted_ratio,
+            "max_eye_front_occlusion": max_eye_front_occlusion,
             "min_face_area": min_face_area,
             "max_cornea_metallic": max_cornea_metallic,
         },
@@ -1402,8 +1550,25 @@ def audit_eye_meshes_data(
     }
 
 
+def _material_output_shader_type(mat):
+    if not getattr(mat, "use_nodes", False) or not mat.node_tree:
+        return "NONE", False
+    nodes = mat.node_tree.nodes
+    has_principled = any(n.type == "BSDF_PRINCIPLED" for n in nodes)
+    out_type = "NONE"
+    for node in nodes:
+        if node.type == "OUTPUT_MATERIAL":
+            surf = node.inputs.get("Surface")
+            if surf is not None and surf.is_linked and surf.links:
+                out_type = str(surf.links[0].from_node.type)
+                break
+    uses_principled = (out_type == "BSDF_PRINCIPLED") or (has_principled and out_type != "MIX_SHADER")
+    return out_type, bool(uses_principled)
+
+
 def _inspect_blender_highlight_material(obj, mat):
     blend = getattr(mat, "surface_render_method", None) or getattr(mat, "blend_method", "OPAQUE")
+    out_type, uses_principled = _material_output_shader_type(mat)
     alpha_linked = False
     has_emission_or_unlit = False
     if getattr(mat, "use_nodes", False) and mat.node_tree:
@@ -1412,7 +1577,7 @@ def _inspect_blender_highlight_material(obj, mat):
         for node in nodes:
             if node.type == "BSDF_PRINCIPLED":
                 alpha_sock = node.inputs.get("Alpha")
-                if alpha_sock is not None and alpha_sock.is_linked:
+                if alpha_sock is not None and (alpha_sock.is_linked or float(alpha_sock.default_value) < 1.0):
                     alpha_linked = True
                 em_str = node.inputs.get("Emission Strength")
                 if em_str is not None and (em_str.is_linked or float(em_str.default_value) > 0.0):
@@ -1427,16 +1592,20 @@ def _inspect_blender_highlight_material(obj, mat):
                 gname = node.node_tree.name.lower()
                 if "mtoon" in gname or "unlit" in gname or "toon" in gname:
                     has_emission_or_unlit = True
+                    uses_principled = True
     return {
         "object": obj.name,
         "material": mat.name,
         "alpha_linked": bool(alpha_linked),
         "blend_method": str(blend),
         "has_emission_or_unlit": bool(has_emission_or_unlit),
+        "output_shader_type": out_type,
+        "uses_principled_bsdf": bool(uses_principled),
     }
 
 
 def _inspect_blender_cornea_material(obj, mat):
+    out_type, uses_principled = _material_output_shader_type(mat)
     metallic = 0.0
     if getattr(mat, "use_nodes", False) and mat.node_tree:
         for node in mat.node_tree.nodes:
@@ -1444,7 +1613,13 @@ def _inspect_blender_cornea_material(obj, mat):
                 sock = node.inputs.get("Metallic")
                 if sock is not None:
                     metallic = max(metallic, float(sock.default_value))
-    return {"object": obj.name, "material": mat.name, "metallic": metallic}
+    return {
+        "object": obj.name,
+        "material": mat.name,
+        "metallic": metallic,
+        "output_shader_type": out_type,
+        "uses_principled_bsdf": bool(uses_principled),
+    }
 
 
 def audit_eye_meshes(
@@ -1458,6 +1633,8 @@ def audit_eye_meshes(
     max_recess_mm=3.5,
     max_concavity_mm=1.5,
     max_inward_normal_ratio=0.05,
+    max_eyelash_inverted_ratio=0.20,
+    max_eye_front_occlusion=0.10,
     max_cornea_metallic=0.05,
 ):
     """Inspect explicit Blender eye, eyelash, highlight, shadow, and cornea meshes in world space."""
@@ -1491,6 +1668,17 @@ def audit_eye_meshes(
         for slot in obj.material_slots:
             if slot.material is not None:
                 highlight_materials.append(_inspect_blender_highlight_material(obj, slot.material))
+    shadow_materials = []
+    for obj in (shadow_objects or []):
+        for slot in obj.material_slots:
+            if slot.material is not None:
+                out_type, uses_principled = _material_output_shader_type(slot.material)
+                shadow_materials.append({
+                    "object": obj.name,
+                    "material": slot.material.name,
+                    "output_shader_type": out_type,
+                    "uses_principled_bsdf": bool(uses_principled),
+                })
     cornea_materials = []
     for obj in (cornea_objects or []):
         for slot in obj.material_slots:
@@ -1504,10 +1692,13 @@ def audit_eye_meshes(
         cornea_meshes=cornea_meshes,
         face_mesh=face_mesh,
         highlight_materials=highlight_materials,
+        shadow_materials=shadow_materials,
         cornea_materials=cornea_materials,
         max_recess_mm=max_recess_mm,
         max_concavity_mm=max_concavity_mm,
         max_inward_normal_ratio=max_inward_normal_ratio,
+        max_eyelash_inverted_ratio=max_eyelash_inverted_ratio,
+        max_eye_front_occlusion=max_eye_front_occlusion,
         max_cornea_metallic=max_cornea_metallic,
     )
 
@@ -1713,6 +1904,304 @@ def normalize_weights_copy(objects, armature, *, weight_tolerance=1e-4):
     return copies, report
 
 
+PROTECTED_NAME_TOKENS = (
+    "face", "head", "eye", "iris", "cornea", "highlight",
+    "eyelash", "lash", "brow", "teeth", "tongue", "mouth",
+    "hand", "finger", "nail",
+)
+PLATFORM_BUDGETS = {
+    "vrchat-pc": {"label": "VRChat PC (Good)", "max_tris": 70000, "max_materials": 8},
+    "vrchat-quest": {"label": "VRChat Quest", "max_tris": 20000, "max_materials": 4},
+    "vrm-standard": {"label": "VRM Standard", "max_tris": 70000, "max_materials": 8},
+}
+
+
+def plan_polygon_optimization(
+    mesh_infos,
+    *,
+    target_tris=None,
+    max_materials=None,
+    platform="custom",
+    min_ratio=0.35,
+    protect_objects=(),
+    protect_strand_uv=True,
+):
+    """Pure Python/numpy planner for protected polygon and unused-material optimization.
+
+    Protected meshes (shape keys, face/eye/lash/brow/mouth/hand/finger/nail names,
+    Kanzashi LW_StrandUV, or explicit --protect-objects) are NEVER reduced.
+    """
+    if not isinstance(mesh_infos, dict) or not mesh_infos:
+        raise ValueError("mesh_infos must be a non-empty dict of {name: info}")
+    platform_key = str(platform or "custom").lower()
+    if platform_key != "custom" and platform_key not in PLATFORM_BUDGETS:
+        raise ValueError("Unknown platform: " + platform_key)
+    preset = PLATFORM_BUDGETS.get(platform_key)
+    if target_tris is None and preset is not None:
+        target_tris = preset["max_tris"]
+    if max_materials is None and preset is not None:
+        max_materials = preset["max_materials"]
+    if not isinstance(target_tris, int) or isinstance(target_tris, bool) or target_tris < 1:
+        raise ValueError("target_tris must be a positive integer (or select a platform preset)")
+    if max_materials is not None and (
+        not isinstance(max_materials, int) or isinstance(max_materials, bool) or max_materials < 1
+    ):
+        raise ValueError("max_materials must be a positive integer")
+    _finite_positive(min_ratio, "min_ratio", allow_zero=False)
+    if min_ratio > 1.0:
+        raise ValueError("min_ratio must be <= 1.0")
+    platform_label = preset["label"] if preset is not None else "Custom"
+
+    explicit_protect = set(protect_objects or ())
+    mesh_plans = {}
+    total_tris = 0
+    protected_tris = 0
+    reducible_tris = 0
+    all_used_materials = set()
+    unused_material_cleanup = []
+
+    for name in sorted(mesh_infos):
+        info = mesh_infos[name]
+        tris = int(info.get("triangles", 0))
+        if tris < 0:
+            raise ValueError("triangles must be nonnegative for " + name)
+        has_keys = bool(info.get("has_shape_keys", False))
+        uv_layers = list(info.get("uv_layers", ()))
+        mat_slots = list(info.get("material_slots", ()))
+        unused_slots = list(info.get("unused_material_slots", ()))
+
+        reasons = []
+        if has_keys:
+            reasons.append("has_shape_keys")
+        if name in explicit_protect:
+            reasons.append("explicit_protect")
+        low = name.lower()
+        for tok in PROTECTED_NAME_TOKENS:
+            if tok in low:
+                reasons.append("protected_part_name:" + tok)
+                break
+        if protect_strand_uv and "LW_StrandUV" in uv_layers:
+            reasons.append("kanzashi_strand_uv")
+
+        is_protected = bool(reasons)
+        total_tris += tris
+        if is_protected:
+            protected_tris += tris
+        else:
+            reducible_tris += tris
+
+        unused_set = set(unused_slots)
+        for mname in mat_slots:
+            if mname and mname not in unused_set:
+                all_used_materials.add(mname)
+        if unused_slots:
+            unused_material_cleanup.append({
+                "object": name,
+                "protected": is_protected,
+                "unused_slots": unused_slots,
+                "will_remove": not is_protected,
+            })
+
+        mesh_plans[name] = {
+            "before_triangles": tris,
+            "protected": is_protected,
+            "protection_reasons": reasons,
+            "ratio": 1.0,
+            "estimated_after_triangles": tris,
+            "unused_material_slots": unused_slots,
+        }
+
+    min_achievable_tris = protected_tris + int(math.ceil(reducible_tris * float(min_ratio)))
+    if total_tris <= target_tris:
+        status = "already_within_budget"
+        achievable = True
+        uniform_ratio = 1.0
+        shortfall_tris = 0
+    elif protected_tris >= target_tris or min_achievable_tris > target_tris:
+        status = "budget_unachievable_with_protection"
+        achievable = False
+        uniform_ratio = float(min_ratio)
+        shortfall_tris = max(0, min_achievable_tris - target_tris)
+    else:
+        status = "plan_ready"
+        achievable = True
+        needed_reducible = target_tris - protected_tris
+        uniform_ratio = max(float(min_ratio), min(1.0, float(needed_reducible) / float(reducible_tris)))
+        shortfall_tris = 0
+        for name, item in mesh_plans.items():
+            if not item["protected"] and item["before_triangles"] > 0:
+                item["ratio"] = round(uniform_ratio, 6)
+                item["estimated_after_triangles"] = max(1, int(round(item["before_triangles"] * uniform_ratio)))
+
+    estimated_total = sum(item["estimated_after_triangles"] for item in mesh_plans.values())
+    mat_budget = {
+        "max_materials": max_materials,
+        "unique_used_materials": len(all_used_materials),
+        "unused_slot_objects": unused_material_cleanup,
+        "within_material_budget": (max_materials is None) or (len(all_used_materials) <= max_materials),
+    }
+
+    platform_warnings = []
+    if not achievable:
+        platform_warnings.append({
+            "code": "platform_triangle_budget_unachievable",
+            "platform": platform_key,
+            "platform_label": platform_label,
+            "limit_tris": target_tris,
+            "min_achievable_tris": min_achievable_tris,
+            "over_by_tris": shortfall_tris,
+            "message": (
+                f"[{platform_label}] Triangle budget unachievable while keeping protected parts intact "
+                f"(min achievable {min_achievable_tris} > limit {target_tris}, over by {shortfall_tris} tris)."
+            ),
+        })
+    if max_materials is not None and len(all_used_materials) > max_materials:
+        over_mats = len(all_used_materials) - max_materials
+        platform_warnings.append({
+            "code": "platform_material_budget_exceeded",
+            "platform": platform_key,
+            "platform_label": platform_label,
+            "limit_materials": max_materials,
+            "unique_used_materials": len(all_used_materials),
+            "over_by_materials": over_mats,
+            "message": (
+                f"[{platform_label}] Active materials ({len(all_used_materials)}) exceed platform limit "
+                f"({max_materials}) by {over_mats}."
+            ),
+        })
+
+    return {
+        "schema": REPORT_SCHEMA,
+        "command": "poly-optimize",
+        "status": status,
+        "achievable": achievable,
+        "platform": {"id": platform_key, "label": platform_label},
+        "platform_warnings": platform_warnings,
+        "budget": {
+            "target_tris": target_tris,
+            "min_ratio": float(min_ratio),
+            "before_total_tris": total_tris,
+            "protected_tris": protected_tris,
+            "reducible_tris": reducible_tris,
+            "min_achievable_tris": min_achievable_tris,
+            "shortfall_tris": shortfall_tris,
+            "assigned_reducible_ratio": round(uniform_ratio, 6),
+            "estimated_after_total_tris": estimated_total,
+        },
+        "material_budget": mat_budget,
+        "meshes": mesh_plans,
+        "unverified": [
+            "silhouette, joint bending and shading appearance after decimation",
+            "UV distortion, texture bleeding and seam continuity on decimated garments",
+            "VRM/VRChat runtime performance rank, shader cost and target viewer display",
+        ],
+    }
+
+
+def optimize_polygons_copy(
+    objects,
+    *,
+    target_tris=None,
+    max_materials=None,
+    platform="custom",
+    min_ratio=0.35,
+    protect_objects=(),
+    apply_changes=False,
+):
+    """Plan or apply non-destructive decimation on unprotected meshes only (never saves input)."""
+    bpy = _bpy()
+    objects = _meshes(objects)
+
+    mesh_infos = {}
+    for obj in objects:
+        mesh = obj.data
+        tris = sum(max(0, len(p.vertices) - 2) for p in mesh.polygons)
+        has_keys = bool(mesh.shape_keys and len(mesh.shape_keys.key_blocks) > 0)
+        uv_layers = [layer.name for layer in mesh.uv_layers]
+        used_slot_indices = {int(p.material_index) for p in mesh.polygons}
+        mat_slots = []
+        unused_slots = []
+        for idx, slot in enumerate(obj.material_slots):
+            mname = slot.material.name if slot.material is not None else f"<empty:{idx}>"
+            mat_slots.append(mname)
+            if idx not in used_slot_indices:
+                unused_slots.append(mname)
+        mesh_infos[obj.name] = {
+            "triangles": tris,
+            "has_shape_keys": has_keys,
+            "uv_layers": uv_layers,
+            "material_slots": mat_slots,
+            "unused_material_slots": unused_slots,
+        }
+
+    report = plan_polygon_optimization(
+        mesh_infos,
+        target_tris=target_tris,
+        max_materials=max_materials,
+        platform=platform,
+        min_ratio=min_ratio,
+        protect_objects=protect_objects,
+    )
+    report["mode"] = "apply" if apply_changes else "dry_run"
+
+    if not apply_changes or not report["achievable"]:
+        return report
+
+    # Snapshot protected meshes before any modification.
+    protected_before = {}
+    for obj in objects:
+        if report["meshes"][obj.name]["protected"]:
+            protected_before[obj.name] = (
+                len(obj.data.vertices),
+                _component(_coordinates(obj.data.vertices), len(obj.data.vertices))["sha256"],
+            )
+
+    bpy.ops.object.select_all(action="DESELECT")
+    for obj in objects:
+        plan_item = report["meshes"][obj.name]
+        if plan_item["protected"]:
+            continue
+        ratio = float(plan_item["ratio"])
+        if ratio < 0.9999 and plan_item["before_triangles"] > 0:
+            mod = obj.modifiers.new(name="LidaPolyOptimizeDecimate", type="DECIMATE")
+            mod.decimate_type = "COLLAPSE"
+            mod.ratio = ratio
+            mod.delimit = {"UV", "SEAM"}
+            bpy.context.view_layer.objects.active = obj
+            obj.select_set(True)
+            bpy.ops.object.modifier_apply(modifier=mod.name)
+            obj.select_set(False)
+        # Remove unused material slots (assigned face count == 0) from unprotected mesh only.
+        used_idx = {int(p.material_index) for p in obj.data.polygons}
+        removed_slots = []
+        for idx in range(len(obj.material_slots) - 1, -1, -1):
+            if idx not in used_idx:
+                slot = obj.material_slots[idx]
+                removed_slots.append(slot.material.name if slot.material is not None else f"<empty:{idx}>")
+                obj.active_material_index = idx
+                bpy.context.view_layer.objects.active = obj
+                bpy.ops.object.material_slot_remove()
+        plan_item["after_triangles"] = sum(max(0, len(p.vertices) - 2) for p in obj.data.polygons)
+        plan_item["removed_unused_material_slots"] = list(reversed(removed_slots))
+
+    # Verify protected meshes are 100% unchanged in vertex count and coordinates.
+    for obj in objects:
+        if obj.name in protected_before:
+            after_sig = (
+                len(obj.data.vertices),
+                _component(_coordinates(obj.data.vertices), len(obj.data.vertices))["sha256"],
+            )
+            if after_sig != protected_before[obj.name]:
+                raise RuntimeError("Protected mesh changed unexpectedly: " + obj.name)
+            report["meshes"][obj.name]["after_triangles"] = report["meshes"][obj.name]["before_triangles"]
+
+    report["protection_verified"] = True
+    report["after_total_tris"] = sum(item.get("after_triangles", item["before_triangles"]) for item in report["meshes"].values())
+    if report["status"] == "plan_ready":
+        report["status"] = "optimized"
+    return report
+
+
 def _new_output(path):
     path = Path(path).expanduser()
     if path.exists() or path.is_symlink():
@@ -1793,7 +2282,19 @@ def _parser():
     sub.add_argument("--max-recess-mm", type=float, default=3.5)
     sub.add_argument("--max-concavity-mm", type=float, default=1.5)
     sub.add_argument("--max-inward-normal-ratio", type=float, default=0.05)
+    sub.add_argument("--max-eyelash-inverted-ratio", type=float, default=0.20)
+    sub.add_argument("--max-eye-front-occlusion", type=float, default=0.10)
     sub.add_argument("--max-cornea-metallic", type=float, default=0.05)
+    sub.add_argument("--report", required=True, type=Path)
+    sub = commands.add_parser("poly-optimize")
+    sub.add_argument("--input", required=True, type=Path)
+    sub.add_argument("--objects", nargs="+", required=True)
+    sub.add_argument("--platform", choices=("vrchat-pc", "vrchat-quest", "vrm-standard", "custom"), default="custom")
+    sub.add_argument("--target-tris", type=int)
+    sub.add_argument("--max-materials", type=int)
+    sub.add_argument("--min-ratio", type=float, default=0.35)
+    sub.add_argument("--protect-objects", nargs="+", default=[])
+    sub.add_argument("--output-blend", type=Path)
     sub.add_argument("--report", required=True, type=Path)
     sub = commands.add_parser("rig-audit")
     sub.add_argument("--input", required=True, type=Path)
@@ -1857,7 +2358,7 @@ def main(argv=None):
                 _validate_humanoid_map(human_bones)
                 mapping_source = {"name": mapping_path.name, "sha256": _file_hash(mapping_path)}
             output = None
-            if args.command == "normalize-copy":
+            if args.command == "normalize-copy" or (args.command == "poly-optimize" and args.output_blend is not None):
                 output = _new_output(args.output_blend)
                 if output in (source, report_path) or output.suffix.lower() != ".blend":
                     raise ValueError("Candidate must be a distinct new .blend path")
@@ -1906,6 +2407,8 @@ def main(argv=None):
                     max_recess_mm=args.max_recess_mm,
                     max_concavity_mm=args.max_concavity_mm,
                     max_inward_normal_ratio=args.max_inward_normal_ratio,
+                    max_eyelash_inverted_ratio=args.max_eyelash_inverted_ratio,
+                    max_eye_front_occlusion=args.max_eye_front_occlusion,
                     max_cornea_metallic=args.max_cornea_metallic,
                 )
                 code = 2 if report["mechanical"]["finding_count"] else 0
@@ -1936,6 +2439,20 @@ def main(argv=None):
                 code = 2 if report["mechanical"]["finding_count"] else 0
                 if mapping_source is not None:
                     report["humanoid_mapping"]["source"] = mapping_source
+            elif args.command == "poly-optimize":
+                report = optimize_polygons_copy(
+                    objects,
+                    target_tris=args.target_tris,
+                    max_materials=args.max_materials,
+                    platform=args.platform,
+                    min_ratio=args.min_ratio,
+                    protect_objects=args.protect_objects,
+                    apply_changes=output is not None,
+                )
+                if report["achievable"] and output is not None:
+                    _save_candidate(output)
+                    report["output"] = {"name": output.name, "sha256": _file_hash(output)}
+                code = 2 if (not report["achievable"] or report["platform_warnings"]) else 0
             elif args.command == "snapshot":
                 report = snapshot_meshes(objects, armature, source_path=source)
                 code = 0

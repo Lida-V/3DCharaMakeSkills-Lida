@@ -523,7 +523,7 @@
       {
         "source": "skills/lida-avatar-workflow/references/eye-modeling.md",
         "translation": "skills/lida-avatar-workflow/references/en/eye-modeling.md",
-        "source_sha256": "4349e7e78cb3212d7e55875c10139b36e418aa82587745b3d2d69c9240547249"
+        "source_sha256": "de396322b99bb1c0e87ef0d75a7c38712b618ea5821308dc530eac200b0a18c0"
       },
       {
         "source": "skills/lida-avatar-workflow/references/generation-feedback.md",
@@ -573,7 +573,7 @@
       {
         "source": "skills/lida-avatar-workflow/references/model-tools.md",
         "translation": "skills/lida-avatar-workflow/references/en/model-tools.md",
-        "source_sha256": "d66ea9ad85efd9a3a51faa500089a5e01d9351f42d6e0b6ba4aced53dddadfab"
+        "source_sha256": "e415e9955dfdc897c3f851ccbfd7d4db681c937bd882dcd73024dd3f0c589ea6"
       },
       {
         "source": "skills/lida-avatar-workflow/references/mouth-shapes.md",
@@ -633,7 +633,7 @@
       {
         "source": "skills/lida-avatar-workflow/references/visual-handoff.md",
         "translation": "skills/lida-avatar-workflow/references/en/visual-handoff.md",
-        "source_sha256": "2368a67c31b114a12d14512fc183a2cc3a97ee3ce51420d710ecf998f59d5cf2"
+        "source_sha256": "f50d607d529899b6aad9bfbc1f1ee173150f985360985b291930f43819adbfab"
       },
       {
         "source": "skills/lida-avatar-workflow/references/wing-feather-terms.md",

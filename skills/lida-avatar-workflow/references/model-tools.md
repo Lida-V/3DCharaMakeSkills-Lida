@@ -13,6 +13,7 @@
 | `rig-audit` | オートリグの受領後、骨の修正前後、モーション作成前 | 明示リグの構造、人型割当、中心骨ロールねじれ・左右ペアロール対称性（`bone_axes`）、靴底接地＆足先角（`grounding`）、対象メッシュの機械検査。画像・連続モーションの未確認も明記 |
 | `neck-audit` | 頭と体の首結合（4-1）の前後、襟・首飾りの遮蔽物確認時 | 生メッシュの孤立浮遊片（`floating_islands`）・首帯の露出開境界ループ（`neck_open_loops`）・襟/首縁ギザギザ（`jagged_rims`）を自動検出するJSON（`unverified` 明記） |
 | `eye-audit` | 4層立体眼球・独立睫毛の構築後（4-2） | 眼球の法線反転・過陥没/過凹み（`eye_issues`）、睫毛の独立性・縮退面/法線破綻（`eyelash_issues`）、L4ハイライトのAlpha/透過/発光・L3層順・L2 Metallic（`material_and_layer_issues`）を自動検出するJSON（`unverified` 明記） |
+| `poly-optimize` | 最終出力前（Step 10）に VRChat PC（70,000）や Quest（20,000）等のポリゴン・材質予算へ合わせる時 | 顔・手・シェイプキー・`LW_StrandUV` を完全保護したまま非保護パーツのみの削減計画JSON（ドライラン）または新規 `.blend`（UV/シーム保持減面＋未使用材質スロット整理、`unverified` 明記） |
 | `audit` | 粗い3Dの受領後、網目・UV・ウェイト・表情キーの調整前後 | 明示したメッシュの構造と値を調べたJSON |
 | `snapshot` | 修正前、保存して開き直した後、部位の合流前後 | 基礎座標・接続・UV・変形ウェイト・キー座標と差分・材質スロットと面の割当の項目別ハッシュ、入力ファイルSHA |
 | `compare` | 修正前後のsnapshotがそろった時 | 対象と項目ごとの一致・差分。通常のPythonでも実行可 |
@@ -92,7 +93,15 @@ blender --background --factory-startup --disable-autoexec --python-exit-code 1 -
 blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python lida_model_tools.py -- eye-audit --input source.blend --eye-objects Eye.L Eye.R --eyelash-objects Eyelash --highlight-objects Highlight --shadow-objects LidShadow --cornea-objects Cornea --face-object Face --report eye-audit.json
 ```
 
-Step 4-2 の 4 層立体眼球と独立睫毛について、①眼球中心からの内向き法線比率（`> 5%` で裏返り椀検出）および正面 `-Y` の過凹み（`--max-concavity-mm` 既定 `1.5`）・顔開口縁からの過陥没（`--max-recess-mm` 既定 `3.5`）（`eye_issues`）、②睫毛の独立性・縮退面（`area < 1e-10`）・隣接面法線破綻（`eyelash_issues`）、③L4 ハイライト材質の `Alpha` 接続・`BLENDED`/`BLEND` 透過（`OPAQUE` 禁止）・`Emission`/Unlit 出力、L4 最前面 `-Y` が L3 上まぶた影より手前にあるか、および L2 角膜の `Metallic <= 0.05`（`material_and_layer_issues`）を自動検査します。終了コードは `0`＝検出なし、`2`＝検出ありまたは引数誤り、`1`＝入力・実行エラー。入力 `.blend` は変更せず、既存出力は拒否します。原画再現や表情追従は `unverified` として記録し、[眼球モデリング §12](eye-modeling.md) の近接アップ確認と併用します。
+Step 4-2 の 4 層立体眼球と独立睫毛について、①眼球中心からの内向き法線比率（`> 5%` で裏返り椀検出）、正面 `-Y` の過凹み（`--max-concavity-mm` 既定 `1.5`）・顔開口縁からの過陥没（`--max-recess-mm` 既定 `3.5`）、および顔メッシュによる眼球前面遮蔽（旧目床面の切り残し：`eye_front_occluded_by_face`）（`eye_issues`）、②睫毛の独立性・縮退面（`area < 1e-10`）・隣接面法線破綻・および睫毛法線の裏返り（`> 20%` で `eyelash_inverted_normals`）（`eyelash_issues`）、③L4 ハイライト（および L2/L3 透過層）の `Principled BSDF` 不使用／`Mix Shader` 直結による glTF 黒化リスク（`gltf_incompatible_shader`）、L4 ハイライトの `Alpha` 接続・`BLENDED`/`BLEND` 透過（`OPAQUE` 禁止）・`Emission`/Unlit 出力、L4 最前面 `-Y` が L3 上まぶた影より手前にあるか、および L2 角膜の `Metallic <= 0.05`（`material_and_layer_issues`）を自動検査します。終了コードは `0`＝検出なし、`2`＝検出ありまたは引数誤り、`1`＝入力・実行エラー。入力 `.blend` は変更せず、既存出力は拒否します。原画再現や表情追従は `unverified` として記録し、[眼球モデリング §12](eye-modeling.md) の近接アップ・GLB 実表示確認と併用します。
+
+### 顔・手・シェイプキーを完全保護してポリゴン数と未使用材質を最適化する
+
+```sh
+blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python lida_model_tools.py -- poly-optimize --input source.blend --objects Face Body Dress Boots --platform vrchat-pc --min-ratio 0.35 --output-blend optimized.blend --report poly-opt.json
+```
+
+`--platform`（`vrchat-pc`［70,000面／8材質］・`vrchat-quest`［20,000面／4材質］・`vrm-standard`［70,000面／8材質］・`custom`）または `--target-tris` / `--max-materials` の品質目標に合わせてポリゴン数と未使用マテリアルスロット（割り当て面 0）を非破壊で最適化します。**完全保護ルール**として、①シェイプキーを持つ全メッシュ、②顔・目・睫毛・眉・歯・舌・口・手・指・爪に該当する名前のメッシュ、③Kanzashi 毛束 UV（`LW_StrandUV`）を持つメッシュ、④`--protect-objects` で明示指定したメッシュには一切触れず、実行前後で保護メッシュの頂点数・座標ハッシュが 100% 不変であることを検証します。非保護メッシュ（体・服・靴・飾り等）にのみ `DECIMATE`（`delimit={'UV', 'SEAM'}` で UV・シーム保護）と未使用マテリアルスロット除去を適用し、`--output-blend` 未指定時はドライラン計画 JSON のみ出力します。プラットフォームのポリゴン上限または材質上限に合わない（超過している／保護メッシュだけで収まらない）場合は、具体的な超過数とプラットフォーム名入りの `platform_warnings` を出力して終了コード `2` で明確に警告します（`0`＝予算内または警告なしで最適化完了、`1`＝入力・実行エラー）。入力 `.blend` は変更せず、既存出力は拒否します。シルエット・関節曲げ・VRChat 実機外観は `unverified` として記録し、必ず Before/After 目視比較と `lida_vrm_check.py` を併用します。
 
 ### 骨構成と人型への割当を調べる
 

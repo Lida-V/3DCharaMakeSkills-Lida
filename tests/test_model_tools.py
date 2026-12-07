@@ -345,11 +345,15 @@ class ModelToolChecks(unittest.TestCase):
 
     def test_eye_audit_passes_clean_four_layer_setup(self):
         eye_v, eye_f = self._uv_sphere_mesh(center=(0.03, -0.05, 1.50), radius=0.012)
+        # Open eye-socket frame (no face covering the central opening).
         face_v = [
-            (0.018, -0.063, 1.488), (0.042, -0.063, 1.488),
-            (0.042, -0.063, 1.512), (0.018, -0.063, 1.512),
+            (0.016, -0.063, 1.486), (0.044, -0.063, 1.486),
+            (0.044, -0.063, 1.514), (0.016, -0.063, 1.514),
+            (0.020, -0.063, 1.490), (0.040, -0.063, 1.490),
+            (0.040, -0.063, 1.510), (0.020, -0.063, 1.510),
         ]
-        face_f = [(0, 1, 2, 3)]
+        face_f = [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
+        # Outward (-Y) facing eyelash quad.
         lash_v = [
             (0.020, -0.065, 1.508), (0.040, -0.065, 1.508),
             (0.040, -0.066, 1.511), (0.020, -0.066, 1.511),
@@ -366,8 +370,12 @@ class ModelToolChecks(unittest.TestCase):
             highlight_materials=[{
                 'object': 'Highlight', 'material': 'Mat_HL',
                 'alpha_linked': True, 'blend_method': 'BLENDED', 'has_emission_or_unlit': True,
+                'output_shader_type': 'BSDF_PRINCIPLED', 'uses_principled_bsdf': True,
             }],
-            cornea_materials=[{'object': 'Cornea', 'material': 'Mat_Cornea', 'metallic': 0.0}],
+            cornea_materials=[{
+                'object': 'Cornea', 'material': 'Mat_Cornea', 'metallic': 0.0,
+                'output_shader_type': 'BSDF_PRINCIPLED', 'uses_principled_bsdf': True,
+            }],
         )
         self.assertEqual(rep['status'], 'ok')
         self.assertEqual(rep['mechanical']['finding_count'], 0)
@@ -433,6 +441,173 @@ class ModelToolChecks(unittest.TestCase):
                 'cornea_high_metallic',
             },
         )
+
+    def test_eye_audit_flags_mix_shader_gltf_incompatible(self):
+        eye_v, eye_f = self._uv_sphere_mesh(center=(0.03, -0.05, 1.50), radius=0.012)
+        rep = TOOLS.audit_eye_meshes_data(
+            {'Eye.L': {'vertices': eye_v, 'faces': eye_f}},
+            highlight_materials=[{
+                'object': 'Highlight', 'material': 'Mat_HL_Mix',
+                'alpha_linked': True, 'blend_method': 'BLENDED', 'has_emission_or_unlit': True,
+                'output_shader_type': 'MIX_SHADER', 'uses_principled_bsdf': False,
+            }],
+            shadow_materials=[{
+                'object': 'LidShadow', 'material': 'Mat_Shadow_Mix',
+                'output_shader_type': 'MIX_SHADER', 'uses_principled_bsdf': False,
+            }],
+        )
+        incompat = [f for f in rep['material_and_layer_issues'] if f['code'] == 'gltf_incompatible_shader']
+        self.assertEqual(len(incompat), 2)
+        self.assertEqual({f['layer'] for f in incompat}, {'highlight', 'shadow'})
+
+    def test_eye_audit_flags_inverted_eyelash_normals(self):
+        eye_v, eye_f = self._uv_sphere_mesh(center=(0.03, -0.05, 1.50), radius=0.012)
+        # Reversed winding so normals point inward (+Y).
+        lash_v = [
+            (0.020, -0.065, 1.508), (0.040, -0.065, 1.508),
+            (0.040, -0.066, 1.511), (0.020, -0.066, 1.511),
+        ]
+        lash_f = [(0, 3, 2, 1)]
+        rep = TOOLS.audit_eye_meshes_data(
+            {'Eye.L': {'vertices': eye_v, 'faces': eye_f}},
+            eyelash_meshes={'Eyelash': {'vertices': lash_v, 'faces': lash_f}},
+        )
+        codes = {f['code'] for f in rep['eyelash_issues']}
+        self.assertIn('eyelash_inverted_normals', codes)
+        self.assertGreater(rep['eyelashes']['Eyelash']['inverted_normal_ratio'], 0.2)
+
+        # Also catch an upper eyelash ribbon whose normals face forward-downward (ny < 0, nz < -0.25).
+        down_lash_v = [
+            (0.020, -0.066, 1.508), (0.040, -0.066, 1.508),
+            (0.040, -0.064, 1.5095), (0.020, -0.064, 1.5095),
+        ]
+        down_lash_f = [(0, 3, 2, 1)]
+        rep_down = TOOLS.audit_eye_meshes_data(
+            {'Eye.L': {'vertices': eye_v, 'faces': eye_f}},
+            eyelash_meshes={'UpperLash': {'vertices': down_lash_v, 'faces': down_lash_f}},
+        )
+        self.assertIn('eyelash_inverted_normals', {f['code'] for f in rep_down['eyelash_issues']})
+
+    def test_eye_audit_flags_face_front_occlusion_leftover_eye_floor(self):
+        eye_v, eye_f = self._uv_sphere_mesh(center=(0.03, -0.05, 1.50), radius=0.012)
+        # Leftover uncut eye-floor quad directly in front of the eyeball (-Y).
+        face_v = [
+            (0.016, -0.063, 1.486), (0.044, -0.063, 1.486),
+            (0.044, -0.063, 1.514), (0.016, -0.063, 1.514),
+        ]
+        rep = TOOLS.audit_eye_meshes_data(
+            {'Eye.L': {'vertices': eye_v, 'faces': eye_f}},
+            face_mesh={'name': 'Face', 'vertices': face_v, 'faces': [(0, 1, 2, 3)]},
+        )
+        codes = {f['code'] for f in rep['eye_issues']}
+        self.assertIn('eye_front_occluded_by_face', codes)
+        self.assertGreater(rep['eyes']['Eye.L']['front_occlusion_ratio'], 0.5)
+
+    def test_poly_optimize_already_within_budget(self):
+        infos = {
+            'Face': {'triangles': 15000, 'has_shape_keys': True},
+            'Dress': {'triangles': 30000, 'has_shape_keys': False},
+        }
+        rep = TOOLS.plan_polygon_optimization(infos, target_tris=70000)
+        self.assertEqual(rep['status'], 'already_within_budget')
+        self.assertTrue(rep['achievable'])
+        self.assertEqual(rep['meshes']['Face']['ratio'], 1.0)
+        self.assertEqual(rep['meshes']['Dress']['ratio'], 1.0)
+        self.assertTrue(rep['unverified'])
+
+    def test_poly_optimize_protects_face_hands_shape_keys_for_vrchat_pc(self):
+        infos = {
+            'Face_Mesh': {'triangles': 22000, 'has_shape_keys': True},
+            'Hand_L': {'triangles': 6000, 'has_shape_keys': False},
+            'Skirt_Morph': {'triangles': 10000, 'has_shape_keys': True},
+            'Body_Torso': {'triangles': 20000, 'has_shape_keys': False},
+            'Coat': {'triangles': 40000, 'has_shape_keys': False},
+        }
+        rep = TOOLS.plan_polygon_optimization(infos, target_tris=70000, min_ratio=0.35)
+        self.assertEqual(rep['status'], 'plan_ready')
+        self.assertTrue(rep['achievable'])
+        for pname in ('Face_Mesh', 'Hand_L', 'Skirt_Morph'):
+            self.assertTrue(rep['meshes'][pname]['protected'])
+            self.assertEqual(rep['meshes'][pname]['ratio'], 1.0)
+        for rname in ('Body_Torso', 'Coat'):
+            self.assertFalse(rep['meshes'][rname]['protected'])
+            self.assertGreaterEqual(rep['meshes'][rname]['ratio'], 0.35)
+            self.assertLess(rep['meshes'][rname]['ratio'], 1.0)
+        self.assertLessEqual(rep['budget']['estimated_after_total_tris'], 70000)
+
+    def test_poly_optimize_refuses_to_break_protection_when_unachievable(self):
+        infos = {
+            'Face': {'triangles': 18000, 'has_shape_keys': True},
+            'Hands': {'triangles': 8000, 'has_shape_keys': False},
+            'Dress': {'triangles': 20000, 'has_shape_keys': False},
+        }
+        rep = TOOLS.plan_polygon_optimization(infos, target_tris=20000, min_ratio=0.35)
+        self.assertEqual(rep['status'], 'budget_unachievable_with_protection')
+        self.assertFalse(rep['achievable'])
+        self.assertGreater(rep['budget']['shortfall_tris'], 0)
+        self.assertEqual(rep['meshes']['Face']['ratio'], 1.0)
+        self.assertEqual(rep['meshes']['Hands']['ratio'], 1.0)
+
+    def test_poly_optimize_protects_kanzashi_strand_uv_and_explicit_objects(self):
+        infos = {
+            'Hair_Main': {'triangles': 25000, 'has_shape_keys': False, 'uv_layers': ['UVMap', 'LW_StrandUV']},
+            'Ribbon_Key': {'triangles': 10000, 'has_shape_keys': False},
+            'Boots': {'triangles': 60000, 'has_shape_keys': False},
+        }
+        rep = TOOLS.plan_polygon_optimization(
+            infos, target_tris=70000, min_ratio=0.35, protect_objects=['Ribbon_Key']
+        )
+        self.assertTrue(rep['meshes']['Hair_Main']['protected'])
+        self.assertIn('kanzashi_strand_uv', rep['meshes']['Hair_Main']['protection_reasons'])
+        self.assertTrue(rep['meshes']['Ribbon_Key']['protected'])
+        self.assertIn('explicit_protect', rep['meshes']['Ribbon_Key']['protection_reasons'])
+        self.assertFalse(rep['meshes']['Boots']['protected'])
+        self.assertLess(rep['meshes']['Boots']['ratio'], 1.0)
+
+    def test_poly_optimize_reports_unused_material_slots_and_budget(self):
+        infos = {
+            'Face': {
+                'triangles': 10000, 'has_shape_keys': True,
+                'material_slots': ['Mat_Face', 'Mat_Unused_Face'],
+                'unused_material_slots': ['Mat_Unused_Face'],
+            },
+            'Dress': {
+                'triangles': 20000, 'has_shape_keys': False,
+                'material_slots': ['Mat_Dress', 'Mat_Trim', 'Mat_Unused_Dress'],
+                'unused_material_slots': ['Mat_Unused_Dress'],
+            },
+        }
+        rep = TOOLS.plan_polygon_optimization(infos, target_tris=70000, max_materials=2)
+        self.assertEqual(rep['material_budget']['unique_used_materials'], 3)
+        self.assertFalse(rep['material_budget']['within_material_budget'])
+        cleanup = {item['object']: item for item in rep['material_budget']['unused_slot_objects']}
+        self.assertFalse(cleanup['Face']['will_remove'])
+        self.assertTrue(cleanup['Dress']['will_remove'])
+
+    def test_poly_optimize_platform_mismatch_warnings(self):
+        infos = {
+            'Face': {
+                'triangles': 16000, 'has_shape_keys': True,
+                'material_slots': ['Mat_Face', 'Mat_Eye', 'Mat_Lash'],
+            },
+            'Hands': {
+                'triangles': 6000, 'has_shape_keys': False,
+                'material_slots': ['Mat_Skin'],
+            },
+            'Dress': {
+                'triangles': 20000, 'has_shape_keys': False,
+                'material_slots': ['Mat_Dress', 'Mat_Trim'],
+            },
+        }
+        rep = TOOLS.plan_polygon_optimization(infos, platform='vrchat-quest')
+        self.assertEqual(rep['platform']['id'], 'vrchat-quest')
+        self.assertEqual(rep['budget']['target_tris'], 20000)
+        self.assertEqual(rep['material_budget']['max_materials'], 4)
+        self.assertFalse(rep['achievable'])
+        codes = {w['code'] for w in rep['platform_warnings']}
+        self.assertEqual(codes, {'platform_triangle_budget_unachievable', 'platform_material_budget_exceeded'})
+        for w in rep['platform_warnings']:
+            self.assertIn('VRChat Quest', w['message'])
 
 
 if __name__ == '__main__':
