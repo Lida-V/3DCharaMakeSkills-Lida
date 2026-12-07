@@ -1136,10 +1136,17 @@ def _estimate_eye_center(verts):
     span = vmax - vmin
     center = 0.5 * (vmin + vmax)
     r_xz = 0.5 * max(float(span[0]), float(span[2]))
-    # For front-facing hemisphere eyeballs (-Y front), place center behind the rim.
-    if r_xz > 1e-6 and float(span[1]) < 0.75 * (2.0 * r_xz):
-        center[1] = float(vmax[1]) + max(0.0, r_xz - float(span[1]))
-    return center, max(r_xz, 0.5 * float(span[1]), 1e-6)
+    y_span = float(span[1])
+    # For a front-facing (-Y) spherical cap or hemisphere, recover sphere radius R = (a^2 + h^2) / (2h).
+    if r_xz > 1e-6 and y_span < 1.5 * r_xz:
+        if y_span > 1e-6:
+            r_fit = (r_xz * r_xz + y_span * y_span) / (2.0 * y_span)
+            r_fit = min(max(r_fit, r_xz), 20.0 * r_xz)
+        else:
+            r_fit = r_xz
+        center[1] = float(vmin[1]) + r_fit
+        return center, r_fit
+    return center, max(r_xz, 0.5 * y_span, 1e-6)
 
 
 def _face_front_occlusion_ratio(face_verts, face_faces, eye_center, r_est, eye_front_y):
@@ -1215,6 +1222,7 @@ def audit_eye_meshes_data(
     shadow_meshes=None,
     cornea_meshes=None,
     face_mesh=None,
+    eye_materials=None,
     highlight_materials=None,
     shadow_materials=None,
     cornea_materials=None,
@@ -1223,10 +1231,12 @@ def audit_eye_meshes_data(
     max_inward_normal_ratio=0.05,
     max_eyelash_inverted_ratio=0.20,
     max_eye_front_occlusion=0.10,
+    min_sclera_span_deg=70.0,
+    max_lash_lid_gap_mm=3.0,
     min_face_area=1e-10,
     max_cornea_metallic=0.05,
 ):
-    """Pure-numpy audit for eyeball normals/recess/occlusion, independent eyelashes, L4 highlights, and L2/L3 shaders."""
+    """Pure-numpy audit for eyeball normals/recess/occlusion/coverage, independent eyelashes, L4 highlights, and L1/L2/L3 shaders."""
     import numpy as np
 
     if not isinstance(eye_meshes, dict) or not eye_meshes:
@@ -1236,6 +1246,8 @@ def audit_eye_meshes_data(
     _finite_positive(max_inward_normal_ratio, "max_inward_normal_ratio", allow_zero=True)
     _finite_positive(max_eyelash_inverted_ratio, "max_eyelash_inverted_ratio", allow_zero=True)
     _finite_positive(max_eye_front_occlusion, "max_eye_front_occlusion", allow_zero=True)
+    _finite_positive(min_sclera_span_deg, "min_sclera_span_deg", allow_zero=True)
+    _finite_positive(max_lash_lid_gap_mm, "max_lash_lid_gap_mm", allow_zero=True)
     _finite_positive(min_face_area, "min_face_area", allow_zero=True)
     _finite_positive(max_cornea_metallic, "max_cornea_metallic", allow_zero=True)
 
@@ -1313,25 +1325,34 @@ def audit_eye_meshes_data(
                             concavity_mm=round(concavity_mm, 4), threshold_mm=max_concavity_mm,
                         )
 
-        # Recess behind facial opening rim (-Y front).
+        # Recess behind local eyelid opening rim (-Y front), ignoring distant nose tip / cheeks.
         recess_mm = None
         if face_verts is not None and len(face_verts):
-            pad = 0.012
-            ex0, ex1 = float(verts[:, 0].min()) - pad, float(verts[:, 0].max()) + pad
-            ez0, ez1 = float(verts[:, 2].min()) - pad, float(verts[:, 2].max()) + pad
+            rx = max(1.15 * r_est, 0.012)
+            rz = max(1.15 * r_est, 0.012)
             fmask = (
-                (face_verts[:, 0] >= ex0) & (face_verts[:, 0] <= ex1) &
-                (face_verts[:, 2] >= ez0) & (face_verts[:, 2] <= ez1)
+                (np.abs(face_verts[:, 0] - center[0]) <= rx) &
+                (np.abs(face_verts[:, 2] - center[2]) <= rz) &
+                (face_verts[:, 1] <= center[1] + 0.25 * r_est)
             )
             f_local = face_verts[fmask]
             if len(f_local):
-                face_front_y = float(np.percentile(f_local[:, 1], 10))
-                recess_mm = (y_min - face_front_y) * 1000.0
+                lid_rim_y = float(np.median(f_local[:, 1]))
+                recess_mm = (y_min - lid_rim_y) * 1000.0
                 if recess_mm > max_recess_mm:
                     add_issue(
                         eye_issues, "eye_excessive_recess", object=name,
                         recess_mm=round(recess_mm, 4), threshold_mm=max_recess_mm,
                     )
+
+        # Horizontal angular coverage (sclera span) seen from eyeball center around -Y front.
+        az = np.arctan2(verts[:, 0] - center[0], -(verts[:, 1] - center[1]))
+        sclera_span_deg = float(np.degrees(float(az.max()) - float(az.min()))) if len(az) else 0.0
+        if sclera_span_deg < min_sclera_span_deg:
+            add_issue(
+                eye_issues, "eye_narrow_sclera_coverage", object=name,
+                sclera_span_deg=round(sclera_span_deg, 2), threshold_deg=min_sclera_span_deg,
+            )
 
         # Front occlusion check (leftover eye-floor faces on face mesh blocking eyeball front).
         front_occlusion_ratio = None
@@ -1350,6 +1371,7 @@ def audit_eye_meshes_data(
             "inward_normal_ratio": round(inward_ratio, 5),
             "concavity_mm": round(concavity_mm, 4),
             "recess_mm": round(recess_mm, 4) if recess_mm is not None else None,
+            "sclera_span_deg": round(sclera_span_deg, 2),
             "front_occlusion_ratio": round(front_occlusion_ratio, 5) if front_occlusion_ratio is not None else None,
         }
 
@@ -1429,13 +1451,46 @@ def audit_eye_meshes_data(
                     flipped_edges=flipped_pairs, shared_edges=shared_pairs,
                     flip_ratio=round(flip_ratio, 5),
                 )
+            # Eyelash-to-lid-rim proximity check (p90 distance in mm).
+            lid_gap_p90_mm = None
+            if face_verts is not None and len(face_verts):
+                lpad = 0.03
+                lx0, lx1 = float(verts[:, 0].min()) - lpad, float(verts[:, 0].max()) + lpad
+                ly0, ly1 = float(verts[:, 1].min()) - lpad, float(verts[:, 1].max()) + lpad
+                lz0, lz1 = float(verts[:, 2].min()) - lpad, float(verts[:, 2].max()) + lpad
+                fnear = face_verts[
+                    (face_verts[:, 0] >= lx0) & (face_verts[:, 0] <= lx1) &
+                    (face_verts[:, 1] >= ly0) & (face_verts[:, 1] <= ly1) &
+                    (face_verts[:, 2] >= lz0) & (face_verts[:, 2] <= lz1)
+                ]
+                ref_face = fnear if len(fnear) else face_verts
+                dists = [math.sqrt(float(np.sum((ref_face - pt) ** 2, axis=1).min())) for pt in verts]
+                lid_gap_p90_mm = float(np.percentile(dists, 90)) * 1000.0
+                if lid_gap_p90_mm > max_lash_lid_gap_mm:
+                    add_issue(
+                        eyelash_issues, "eyelash_lid_gap", object=name,
+                        lid_gap_p90_mm=round(lid_gap_p90_mm, 4),
+                        threshold_mm=max_lash_lid_gap_mm,
+                    )
+
             eyelash_summaries[name] = {
                 "vertex_count": int(len(verts)),
                 "face_count": len(faces),
                 "degenerate_faces": degen_count,
                 "inverted_normal_ratio": round(inverted_lash_ratio, 5),
                 "normal_flip_ratio": round(flip_ratio, 5),
+                "lid_gap_p90_mm": round(lid_gap_p90_mm, 4) if lid_gap_p90_mm is not None else None,
             }
+
+    # L1 eyeball material image-texture check (catch procedural solid-color substitutes).
+    for mat in (eye_materials or []):
+        obj_name = mat.get("object", "")
+        mat_name = mat.get("material", "")
+        if not mat.get("has_image_texture"):
+            add_issue(
+                material_and_layer_issues, "eye_missing_image_texture",
+                layer="eye", object=obj_name, material=mat_name,
+            )
 
     # L4 highlight material checks (including glTF/GLB Principled BSDF compatibility).
     for mat in (highlight_materials or []):
@@ -1526,6 +1581,8 @@ def audit_eye_meshes_data(
             "max_inward_normal_ratio": max_inward_normal_ratio,
             "max_eyelash_inverted_ratio": max_eyelash_inverted_ratio,
             "max_eye_front_occlusion": max_eye_front_occlusion,
+            "min_sclera_span_deg": min_sclera_span_deg,
+            "max_lash_lid_gap_mm": max_lash_lid_gap_mm,
             "min_face_area": min_face_area,
             "max_cornea_metallic": max_cornea_metallic,
         },
@@ -1604,6 +1661,27 @@ def _inspect_blender_highlight_material(obj, mat):
     }
 
 
+def _inspect_blender_eye_material(obj, mat):
+    has_image = False
+    if getattr(mat, "use_nodes", False) and mat.node_tree:
+        stack = [mat.node_tree]
+        seen = set()
+        while stack:
+            tree = stack.pop()
+            if id(tree) in seen:
+                continue
+            seen.add(id(tree))
+            for node in tree.nodes:
+                if node.type == "TEX_IMAGE" and getattr(node, "image", None) is not None:
+                    has_image = True
+                    break
+                if node.type == "GROUP" and getattr(node, "node_tree", None) is not None:
+                    stack.append(node.node_tree)
+            if has_image:
+                break
+    return {"object": obj.name, "material": mat.name, "has_image_texture": bool(has_image)}
+
+
 def _inspect_blender_cornea_material(obj, mat):
     out_type, uses_principled = _material_output_shader_type(mat)
     metallic = 0.0
@@ -1635,6 +1713,8 @@ def audit_eye_meshes(
     max_inward_normal_ratio=0.05,
     max_eyelash_inverted_ratio=0.20,
     max_eye_front_occlusion=0.10,
+    min_sclera_span_deg=70.0,
+    max_lash_lid_gap_mm=3.0,
     max_cornea_metallic=0.05,
 ):
     """Inspect explicit Blender eye, eyelash, highlight, shadow, and cornea meshes in world space."""
@@ -1663,6 +1743,15 @@ def audit_eye_meshes(
             "vertices": [tuple(float(c) for c in (mw @ v.co)) for v in fobj.data.vertices],
             "faces": [tuple(int(i) for i in p.vertices) for p in fobj.data.polygons],
         }
+    eye_materials = []
+    for obj in (eye_objects or []):
+        if not obj.material_slots:
+            eye_materials.append({"object": obj.name, "material": "<none>", "has_image_texture": False})
+        for slot in obj.material_slots:
+            if slot.material is not None:
+                eye_materials.append(_inspect_blender_eye_material(obj, slot.material))
+            else:
+                eye_materials.append({"object": obj.name, "material": "<empty>", "has_image_texture": False})
     highlight_materials = []
     for obj in (highlight_objects or []):
         for slot in obj.material_slots:
@@ -1691,6 +1780,7 @@ def audit_eye_meshes(
         shadow_meshes=shadow_meshes,
         cornea_meshes=cornea_meshes,
         face_mesh=face_mesh,
+        eye_materials=eye_materials,
         highlight_materials=highlight_materials,
         shadow_materials=shadow_materials,
         cornea_materials=cornea_materials,
@@ -1699,6 +1789,8 @@ def audit_eye_meshes(
         max_inward_normal_ratio=max_inward_normal_ratio,
         max_eyelash_inverted_ratio=max_eyelash_inverted_ratio,
         max_eye_front_occlusion=max_eye_front_occlusion,
+        min_sclera_span_deg=min_sclera_span_deg,
+        max_lash_lid_gap_mm=max_lash_lid_gap_mm,
         max_cornea_metallic=max_cornea_metallic,
     )
 
@@ -2284,6 +2376,8 @@ def _parser():
     sub.add_argument("--max-inward-normal-ratio", type=float, default=0.05)
     sub.add_argument("--max-eyelash-inverted-ratio", type=float, default=0.20)
     sub.add_argument("--max-eye-front-occlusion", type=float, default=0.10)
+    sub.add_argument("--min-sclera-span-deg", type=float, default=70.0)
+    sub.add_argument("--max-lash-lid-gap-mm", type=float, default=3.0)
     sub.add_argument("--max-cornea-metallic", type=float, default=0.05)
     sub.add_argument("--report", required=True, type=Path)
     sub = commands.add_parser("poly-optimize")
@@ -2409,6 +2503,8 @@ def main(argv=None):
                     max_inward_normal_ratio=args.max_inward_normal_ratio,
                     max_eyelash_inverted_ratio=args.max_eyelash_inverted_ratio,
                     max_eye_front_occlusion=args.max_eye_front_occlusion,
+                    min_sclera_span_deg=args.min_sclera_span_deg,
+                    max_lash_lid_gap_mm=args.max_lash_lid_gap_mm,
                     max_cornea_metallic=args.max_cornea_metallic,
                 )
                 code = 2 if report["mechanical"]["finding_count"] else 0

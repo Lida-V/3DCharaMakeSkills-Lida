@@ -353,10 +353,10 @@ class ModelToolChecks(unittest.TestCase):
             (0.040, -0.063, 1.510), (0.020, -0.063, 1.510),
         ]
         face_f = [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
-        # Outward (-Y) facing eyelash quad.
+        # Outward (-Y) facing eyelash quad close to the upper eyelid rim (gap <= 3mm).
         lash_v = [
-            (0.020, -0.065, 1.508), (0.040, -0.065, 1.508),
-            (0.040, -0.066, 1.511), (0.020, -0.066, 1.511),
+            (0.020, -0.064, 1.5095), (0.040, -0.064, 1.5095),
+            (0.040, -0.0645, 1.511), (0.020, -0.0645, 1.511),
         ]
         lash_f = [(0, 1, 2, 3)]
         shadow_v = [(0.025, -0.0635, 1.505), (0.035, -0.0635, 1.505), (0.030, -0.0635, 1.508)]
@@ -608,6 +608,87 @@ class ModelToolChecks(unittest.TestCase):
         self.assertEqual(codes, {'platform_triangle_budget_unachievable', 'platform_material_budget_exceeded'})
         for w in rep['platform_warnings']:
             self.assertIn('VRChat Quest', w['message'])
+
+    @staticmethod
+    def _spherical_cap_mesh(center=(0.03, -0.05, 1.50), radius=0.012, half_angle_deg=90.0, rings=5, segs=12):
+        import math
+        cx, cy, cz = center
+        max_rad = math.radians(half_angle_deg)
+        verts = [(cx, cy - radius, cz)]
+        faces = []
+        for r_i in range(1, rings + 1):
+            alpha = max_rad * r_i / rings
+            sa = math.sin(alpha)
+            ca = math.cos(alpha)
+            for j in range(segs):
+                phi = 2.0 * math.pi * j / segs
+                x = cx + radius * sa * math.cos(phi)
+                y = cy - radius * ca
+                z = cz + radius * sa * math.sin(phi)
+                verts.append((x, y, z))
+        for j in range(segs):
+            jn = (j + 1) % segs
+            faces.append((0, 1 + j, 1 + jn))
+        for r_i in range(rings - 1):
+            row0 = 1 + r_i * segs
+            row1 = 1 + (r_i + 1) * segs
+            for j in range(segs):
+                jn = (j + 1) % segs
+                faces.append((row0 + j, row1 + j, row1 + jn, row0 + jn))
+        return verts, faces
+
+    def test_eye_audit_wide_sclera_shell_with_nose_tip_no_false_recess(self):
+        eye_v, eye_f = self._spherical_cap_mesh(center=(0.03, -0.05, 1.50), radius=0.012, half_angle_deg=90.0)
+        # Eyelid rim at y=-0.063 plus a far-protruding nose tip at x=0.0, y=-0.095.
+        face_v = [
+            (0.016, -0.063, 1.486), (0.044, -0.063, 1.486),
+            (0.044, -0.063, 1.514), (0.016, -0.063, 1.514),
+            (0.020, -0.063, 1.490), (0.040, -0.063, 1.490),
+            (0.040, -0.063, 1.510), (0.020, -0.063, 1.510),
+            (0.000, -0.095, 1.490),
+        ]
+        face_f = [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
+        rep = TOOLS.audit_eye_meshes_data(
+            {'Eye.L': {'vertices': eye_v, 'faces': eye_f}},
+            face_mesh={'name': 'Face', 'vertices': face_v, 'faces': face_f},
+            eye_materials=[{'object': 'Eye.L', 'material': 'Mat_Eye', 'has_image_texture': True}],
+        )
+        codes = {f['code'] for f in rep['findings']}
+        self.assertNotIn('eye_excessive_recess', codes)
+        self.assertNotIn('eye_narrow_sclera_coverage', codes)
+        self.assertGreaterEqual(rep['eyes']['Eye.L']['sclera_span_deg'], 170.0)
+
+    def test_eye_audit_flags_narrow_sclera_cap(self):
+        # 46-degree horizontal span (+/- 23 deg) should be flagged as too narrow for +/-20 deg gaze.
+        eye_v, eye_f = self._spherical_cap_mesh(center=(0.03, -0.05, 1.50), radius=0.012, half_angle_deg=23.0)
+        rep = TOOLS.audit_eye_meshes_data({'Eye.L': {'vertices': eye_v, 'faces': eye_f}})
+        codes = {f['code'] for f in rep['eye_issues']}
+        self.assertIn('eye_narrow_sclera_coverage', codes)
+        self.assertLess(rep['eyes']['Eye.L']['sclera_span_deg'], 70.0)
+
+    def test_eye_audit_flags_floating_eyelash_lid_gap_and_missing_eye_texture(self):
+        eye_v, eye_f = self._uv_sphere_mesh(center=(0.03, -0.05, 1.50), radius=0.012)
+        face_v = [
+            (0.016, -0.063, 1.486), (0.044, -0.063, 1.486),
+            (0.044, -0.063, 1.514), (0.016, -0.063, 1.514),
+            (0.020, -0.063, 1.490), (0.040, -0.063, 1.490),
+            (0.040, -0.063, 1.510), (0.020, -0.063, 1.510),
+        ]
+        face_f = [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
+        # Eyelash floating 5mm in front of the eyelid rim (-0.068 vs -0.063).
+        lash_v = [
+            (0.022, -0.068, 1.508), (0.038, -0.068, 1.508),
+            (0.038, -0.0685, 1.510), (0.022, -0.0685, 1.510),
+        ]
+        rep = TOOLS.audit_eye_meshes_data(
+            {'Eye.L': {'vertices': eye_v, 'faces': eye_f}},
+            eyelash_meshes={'Eyelash': {'vertices': lash_v, 'faces': [(0, 1, 2, 3)]}},
+            face_mesh={'name': 'Face', 'vertices': face_v, 'faces': face_f},
+            eye_materials=[{'object': 'Eye.L', 'material': 'Mat_ProceduralEye', 'has_image_texture': False}],
+        )
+        self.assertIn('eyelash_lid_gap', {f['code'] for f in rep['eyelash_issues']})
+        self.assertGreater(rep['eyelashes']['Eyelash']['lid_gap_p90_mm'], 3.0)
+        self.assertIn('eye_missing_image_texture', {f['code'] for f in rep['material_and_layer_issues']})
 
 
 if __name__ == '__main__':

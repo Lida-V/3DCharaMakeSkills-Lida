@@ -4,6 +4,8 @@
 
 次の変更は「何が困ったか・どう直したか・確認範囲」を短く追記する。
 
+- `lida_model_tools.py eye-audit` で広い白目殻や鼻先の張り出しにより `recess_mm` が誤検出される構造欠陥を「眼球開口周囲のまぶた縁基準（中央値 Y）」へ修正し、さらに新監査 3 項目（①狭い白目球冠 `eye_narrow_sclera_coverage`［既定 `< 70°`］、②睫毛〜まぶた縁の浮き距離 p90 `eyelash_lid_gap`［既定 `> 3.0 mm`］、③L1 眼球マテリアルの画像テクスチャ欠落 `eye_missing_image_texture`）と回帰テスト 3 件を追加、あわせて `eye-modeling.md`・`model-tools.md`（日英）および `publication-manifest.json` の原文 SHA を更新した（確認範囲: `test_model_tools.py` 34 件 PASS・ASCII 検証・日英対応・改行コード維持・`validate.py` 合格）。
+
 - Step 10 の最終出力前に VRChat PC（70,000 三角）や Quest（15,000〜20,000 三角）等の予算へ合わせる際、顔・手・表情シェイプキー・Kanzashi 髪を壊さず非破壊で減面・未使用材質整理できるよう、`lida_model_tools.py` へ `poly-optimize` サブコマンド（純 Python 計画核 `plan_polygon_optimization`＋UV/シーム保持減面＆保護メッシュ 100% 不変検証、終了コード 0/2/1、`unverified` 出力）と単体テスト 5 件を追加し、`model-tools.md`・`visual-handoff.md`（日英）および `publication-manifest.json` の原文 SHA を更新した（確認範囲: `test_model_tools.py` 30 件 PASS・ASCII 検証・日英対応・改行コード維持・`validate.py` 合格。実 Blender シーンでの適用は未確認）。
 
 - Step 4-2 の実モデル診断で見つかった「L4 ハイライト（および L2/L3 透過層）の `Mix Shader` 直結による GLB 黒化」「新睫毛メッシュの法線裏返り」「顔メッシュの旧目床面残留による眼球前面遮蔽」を機械検出するため、`lida_model_tools.py eye-audit` へ `gltf_incompatible_shader`・`eyelash_inverted_normals`・`eye_front_occluded_by_face` の 3 検出と単体テスト 3 件を追加し、`eye-modeling.md`・`model-tools.md`（日英）および `publication-manifest.json` の原文 SHA を更新した（確認範囲: `test_model_tools.py` 25 件 PASS・ASCII 検証・日英対応・改行コード維持・`validate.py` 合格）。
