@@ -4,6 +4,8 @@
 
 次の変更は「何が困ったか・どう直したか・確認範囲」を短く追記する。
 
+- パーツ未分離の Step 4-2 で睫毛の分離・旧まつ毛削除・3D リボン再構築を行うと前髪の巻き込み変形や目周りの肌色ベタ塗り事故が起きる問題に対処するため、`eye-modeling.md`（§12）・`model-tools.md`（日英）および `publication-manifest.json` を更新し、Step 4-2 は元の睫毛と前髪をロック保護したまま 4 層立体眼球・開口・眼窩内壁と `eye-audit`（`--eyelash-objects` なし）に専念させ、睫毛の分離・対称 3D リボン再構築・`eye-audit --eyelash-objects` は前髪・頭ボーン分離済みの Step 8（8-1 基本表情・瞬き／ウインクと同時）へ集約する役割分担へ改訂した（確認範囲: 日英対応・改行コード維持・`validate.py`・`unittest`・`build_package.py` 合格）。
+
 - `eye-audit` のまつ毛浮き判定（全頂点 p90）がカール・目尻ウイング先端で偽陽性となり強引な顔押し込みクランプを誘発した問題や、眼窩内壁による過陥没の偽陰性、`neck-audit` の首帯外小パーツ誤爆、`poly-optimize` の日本語パーツ名保護漏れ、`lida_vrm_check.py` のハイライト OPAQUE 黒板化／角膜高 Metallic／感情別 `overrideMouth` 未検出に対処するため、`lida_model_tools.py`（`lid_gap_root_p40_mm` 判定・前面寄り p20 瞼縁基準・`< 32px` 極小ダミー画像検出・L4 `Alpha` 厳密リンク・`non_neck_islands` 分離・日本語保護トークン追加）と `lida_vrm_check.py`（`highlight_opaque`・`cornea_high_metallic`・`override_mouth_closed_emotion`・`--check-override-mouth`）を更新し、`eye-modeling.md`・`model-tools.md`（日英）、`publication-manifest.json`、回帰テストを更新した（確認範囲: `validate.py`・`unittest` 全件・`build_package.py` 合格・ASCII／改行コード維持。実 Blender シーン・外部ビューア実機での再検証は未確認）。
 
 - `lida_model_tools.py eye-audit` で広い白目殻や鼻先の張り出しにより `recess_mm` が誤検出される構造欠陥を「眼球開口周囲のまぶた縁基準（中央値 Y）」へ修正し、さらに新監査 3 項目（①狭い白目球冠 `eye_narrow_sclera_coverage`［既定 `< 70°`］、②睫毛〜まぶた縁の浮き距離 p90 `eyelash_lid_gap`［既定 `> 3.0 mm`］、③L1 眼球マテリアルの画像テクスチャ欠落 `eye_missing_image_texture`）と回帰テスト 3 件を追加、あわせて `eye-modeling.md`・`model-tools.md`（日英）および `publication-manifest.json` の原文 SHA を更新した（確認範囲: `test_model_tools.py` 34 件 PASS・ASCII 検証・日英対応・改行コード維持・`validate.py` 合格）。
