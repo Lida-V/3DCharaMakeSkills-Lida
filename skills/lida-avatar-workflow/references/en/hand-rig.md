@@ -98,11 +98,11 @@ If you have measured the hand and head on the design sheet, a table made from th
 
 ### 4 Aim the bend slightly toward the wrist centre
 
-Each bone's roll is set so that bending curls the finger toward the palm and, more toward the fingertip, slightly toward the wrist centre (`--converge`). Too strong pushes the ring finger into the middle finger. The thumb bends across the palm, not into it. Its curl direction sits between "toward the palm" and "toward the little finger" (45°, plus `--thumb-roll` toward the little finger), and the roll is searched so the thumb reaches best in both the fist and the pinch.
+Each bone's roll is set so that bending curls the finger toward the palm and, more toward the fingertip, slightly toward the wrist centre (`--converge`). Too strong pushes the ring finger into the middle finger. `place` aligns the wrist (`Hand`) bone's roll to `--z-toward` (default `palm`) together with all 15 finger bones. The thumb bends across the palm, not into it. Its curl direction sits between "toward the palm" and "toward the little finger" (45°, plus `--thumb-roll` toward the little finger), and the roll is searched so the thumb reaches best in both the fist and the pinch.
 
 ### 5 Rebuild the weights as finger chains
 
-Unless `--keep-weights` is given, `place` rebuilds the hand weights as chains along each finger. At each joint the weights change over a band scaled to the finger's thickness (`--joint-band`), and past the wrist they blend back into the old weights (`--fade-mm`).
+Unless `--keep-weights` is given, `place` rebuilds the hand weights as chains along each finger. At each joint the weights change over a band scaled to the finger's thickness (`--joint-band`), and past the wrist they blend back into the old weights (`--fade-mm`). These automatic weights serve as an initial baseline; if thumb opposition still dents the thumb base or indents the outer edge of the index metacarpal, supplement them per [Building the hand §3](hand-shape.md) with circumferentially symmetric thumb-cylinder weights, a centered palm anchor, and an index-outer-edge protection band.
 
 ### 6 Re-attach nails to the fingertip bone
 
@@ -110,7 +110,7 @@ Meshes named in `--rigid-followers`, such as nails, are re-attached piece by pie
 
 ### 7 Bend and count
 
-`check` bends seven poses — relax, grip, fist, point, pinch, spread, and opposition — including in-between steps. The bend is linear blend skinning computed from the rest shape and weights; for the fist pose only, Blender's own deformation is also compared and the difference reported.
+`check` bends seven poses — relax, grip, fist, point, pinch, spread, and opposition — including in-between steps (`fist` and `point` bend the four fingers to a natural `(68, 76, 40)` = 184° total curl to avoid over-curling fingertips into the palm). The bend is linear blend skinning computed from the rest shape and weights; for the fist pose only, Blender's own deformation is also compared and the difference reported.
 
 The thumb angles are not fixed numbers; they are solved for each hand. In fist, grip, and point the thumb tip aims at the outside of the curled finger; in pinch, at the index fingertip; in opposition, at the little fingertip. Only two numbers are searched: how far the thumb curls (its three joints together, in fixed shares) and how far its base turns toward the palm. Shapes that pass through a finger or the palm are not chosen. The distance left to the goal is reported.
 

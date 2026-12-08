@@ -592,6 +592,23 @@ class HandRigCoreTests(unittest.TestCase):
         self.assertTrue(any('fixed-preset thumb floats' in w for w in warnings), warnings)
         self.assertTrue(any('the thumb stays' in w for w in warnings), warnings)
 
+    def test_fist_and_point_use_natural_184_degree_curl_and_wrist_roll_matches_bend_audit(self):
+        self.assertEqual(HAND.POSES['fist']['fingers'], (68, 76, 40))
+        self.assertEqual(sum(HAND.POSES['fist']['fingers']), 184)
+        self.assertEqual(HAND.POSES['point']['fingers'], (68, 76, 40))
+
+        back = np.array([0.0, 0.0, 1.0])
+        hand = {'back': back}
+        y_axis = np.array([1.0, 0.0, 0.0])
+        for z_toward in ('palm', 'back'):
+            z_target = HAND.wrist_roll_target(back, z_toward)
+            z_axis = z_target / np.linalg.norm(z_target)
+            x_axis = np.cross(y_axis, z_axis)
+            frame = np.column_stack([x_axis, y_axis, z_axis])
+            rep, warns = HAND.audit_bend_direction(hand, [('Hand', 'hand.L', frame)], z_toward=z_toward)
+            self.assertEqual(rep['reversed_count'], 0)
+            self.assertEqual(warns, [])
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -133,8 +133,8 @@ POSES = {   # degrees: fingers (proximal, middle, distal), thumb (metacarpal, pr
             # thumb metacarpal about the hand's long axis toward the palm before it bends
     "relax": {"fingers": (20, 30, 15), "thumb": (10, 15, 10), "oppose": 10},
     "grip": {"fingers": (60, 70, 40), "thumb": (15, 35, 40), "oppose": 10},
-    "fist": {"fingers": (85, 95, 60), "thumb": (20, 45, 50), "oppose": 10},
-    "point": {"fingers": (85, 95, 60), "thumb": (20, 45, 50), "oppose": 10, "Index": (0, 0, 0)},
+    "fist": {"fingers": (68, 76, 40), "thumb": (20, 45, 50), "oppose": 10},
+    "point": {"fingers": (68, 76, 40), "thumb": (20, 45, 50), "oppose": 10, "Index": (0, 0, 0)},
     "pinch": {"fingers": (20, 30, 15), "thumb": (15, 25, 30), "oppose": 45, "Index": (35, 45, 30)},
     "spread": {"fingers": (0, 0, 0), "thumb": (0, 0, 0), "spread": 12.0},
     "opposition": {"fingers": (20, 30, 15), "thumb": (25, 30, 30), "oppose": 70},
@@ -1973,8 +1973,14 @@ def rig_axes(rig, names, hand):
     return axes
 
 
-def write_bones(rig, names, joints, axes, z_toward):
-    """Edit the finger bones of the open file (in memory): heads, tails and rolls."""
+def wrist_roll_target(hand_back, z_toward="palm"):
+    """Target vector for the wrist bone's local +Z axis so positive local +X bends toward z_toward."""
+    back = _unit(hand_back)
+    return -back if z_toward == "palm" else back
+
+
+def write_bones(rig, names, joints, axes, z_toward, hand_back=None):
+    """Edit the wrist roll and finger bones of the open file (in memory): heads, tails and rolls."""
     bpy = _bpy()
     from mathutils import Vector
     for obj in bpy.context.view_layer.objects:
@@ -1984,6 +1990,9 @@ def write_bones(rig, names, joints, axes, z_toward):
     bpy.ops.object.mode_set(mode="EDIT")
     edit = rig.data.edit_bones
     try:
+        if hand_back is not None and names and names[0] in edit:
+            wrist_bone = edit[names[0]]
+            wrist_bone.align_roll(Vector(wrist_roll_target(hand_back, z_toward)))
         for slot, name in enumerate(FINGERS):
             for k in range(3):
                 bone = edit[names[1 + 3 * slot + k]]
@@ -2296,7 +2305,7 @@ def command_place(mesh, rig, mapping, sides, options, keep_weights, thumb_roll, 
             roll = float(thumb_roll)
         axes = hinge_axes(hand, thumb_roll=roll)
         before = current_joints(rig, names)
-        write_bones(rig, names, joints, axes, z_toward)
+        write_bones(rig, names, joints, axes, z_toward, hand_back=hand["back"])
         entry = {"fingers": joint_report(hand, before), "thumb_roll_deg": roll, "z_toward": z_toward,
                  "flex_sign": "positive local X curls the finger" if z_toward == "palm" else "negative local X curls the finger"}
         if roll_rows is not None:
