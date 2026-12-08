@@ -10,7 +10,7 @@
 
 | 機能 | 使う場面 | 出力 |
 | --- | --- | --- |
-| `rig-audit` | オートリグの受領後、骨の修正前後、モーション作成前 | 明示リグの構造、人型割当、中心骨ロールねじれ・左右ペアロール対称性（`bone_axes`）、靴底接地＆足先角（`grounding`）、対象メッシュの機械検査。画像・連続モーションの未確認も明記 |
+| `rig-audit` | オートリグの受領後、骨の修正前後、モーション作成前 | 明示リグの構造、人型割当（`--human-bones` 省略時は `J_Bip_*` / `mixamorig:*` を自動推定）、中心骨ロールねじれ・左右ペアロール対称性（Z軸符号付き 180° 反転検知）・膝ヒンジ方向（`knee_hinge_inverted`）・つま先横倒し（`toe_roll_sideways`）（`bone_axes`）、靴底接地＆足先角（`grounding`）、対象メッシュの機械検査。画像・連続モーションの未確認も明記 |
 | `neck-audit` | 頭と体の首結合（4-1）の前後、襟・首飾りの遮蔽物確認時 | 生メッシュの孤立浮遊片（`floating_islands`）・首帯の露出開境界ループ（`neck_open_loops`）・襟/首縁ギザギザ（`jagged_rims`）を自動検出するJSON（`unverified` 明記） |
 | `eye-audit` | 4層立体眼球の構築後（4-2：`--eyelash-objects` なし）、および睫毛分離・再構築後（Step 8：`--eyelash-objects` あり） | 眼球の法線反転・過陥没/過凹み・前面遮蔽（`eye_issues`）、睫毛の独立性・縮退面/法線破綻・根元密着（`eyelash_issues`）、L4ハイライトのAlpha/透過/発光・L3層順・L2 Metallic（`material_and_layer_issues`）を自動検出するJSON（`unverified` 明記） |
 | `poly-optimize` | 最終出力前（Step 10）に VRChat PC（70,000）や Quest（20,000）等のポリゴン・材質予算へ合わせる時 | 顔・手・シェイプキー・`LW_StrandUV` を完全保護したまま非保護パーツのみの削減計画JSON（ドライラン）または新規 `.blend`（UV/シーム保持減面＋未使用材質スロット整理、`unverified` 明記） |
@@ -109,7 +109,7 @@ blender --background --factory-startup --disable-autoexec --python-exit-code 1 -
 blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python lida_model_tools.py -- rig-audit --input source.blend --rig Rig --objects Body --human-bones human-bones.json --symmetry-axis X --report rig-before.json
 ```
 
-リグ・メッシュの実名を調べて指定します。`--objects`を省くとメッシュ/重みとの対応および靴底左右の接地検査、`--human-bones`を省くとVRM人型割当、中心骨ロールねじれ・左右ペア対称性（`bone_axes`）、および足先ボーン接地/角度（`grounding`）は未検査です。`--symmetry-axis`（`X` または `Y`、モデルの正中面に直交する左右軸）、`--max-center-roll-skew-deg`（既定 `10.0`）、`--max-pair-roll-asymmetry-deg`（既定 `10.0`）に加えて、接地監査用の `--floor-z`（既定 `0.0`）、`--max-sole-offset`（既定 `0.0015`）、`--max-sole-lr-diff`（既定 `0.001`）、`--max-toe-pitch-deg`（既定 `15.0`）を指定すると、体幹・首・頭のロール傾き（`center_bone_roll_skew`）、左右腕脚の鏡映ロール差（`lr_bone_roll_asymmetry`）、足先ボーンの床下貫通／急角度（`toe_bone_below_floor` / `toe_bone_steep_pitch`）、左右靴底の浮き・左右段差（`sole_grounding_offset` / `sole_lr_height_mismatch`）を機械検出し、しきい値超過時は終了コード `2` を返します。骨名から自動推定して合格にはしません。`rig-audit`の0は指定した機械項目に問題を検出しなかったこと、2は機械的な指摘、1は入力/実行エラーです。指摘の理由と観測値を読み、見た目を確かめず一律に修正しません。
+リグ・メッシュの実名を調べて指定します。`--objects`を省くとメッシュ/重みとの対応および靴底左右の接地検査が未検査となります。`--human-bones`を省いた場合でも、VRM 標準（`J_Bip_*`）または Mixamo 標準（`mixamorig:*`）のボーン名が存在すれば自動で人型対応を推定（`humanoid_mapping.status = "inferred"`）し、骨ロール軸（`bone_axes`）と足先接地（`grounding`）を実行します（標準命名に該当しない汎用リグでは未検査）。`--symmetry-axis`（`X` または `Y`、モデルの正中面に直交する左右軸）、`--max-center-roll-skew-deg`（既定 `10.0`）、`--max-pair-roll-asymmetry-deg`（既定 `10.0`）に加えて、接地監査用の `--floor-z`（既定 `0.0`）、`--max-sole-offset`（既定 `0.0015`）、`--max-sole-lr-diff`（既定 `0.001`）、`--max-toe-pitch-deg`（既定 `15.0`）を指定すると、体幹・首・頭のロール傾き（`center_bone_roll_skew`）、左右腕脚の鏡映ロール差（Z 軸符号付き内積による片側 180° 反転を含む `lr_bone_roll_asymmetry`）、膝ヒンジの前後反転（ローカル `+Z` が前方 `-Y` を向き `+X` 回転で鳥足反転する `knee_hinge_inverted`）、つま先の横倒しロール（`toe_roll_sideways`）、足先ボーンの床下貫通／急角度（`toe_bone_below_floor` / `toe_bone_steep_pitch`）、左右靴底の浮き・左右段差（`sole_grounding_offset` / `sole_lr_height_mismatch`）を機械検出し、しきい値超過時は終了コード `2` を返します。骨名から自動推定して合格にはしません（完全な人型階層検証には `--human-bones` を明示指定します）。`rig-audit`の0は指定した機械項目に問題を検出しなかったこと、2は機械的な指摘、1は入力/実行エラーです。指摘の理由と観測値を読み、見た目を確かめず一律に修正しません。
 
 `human-bones.json`は、このツール専用の対応表です。左はVRM 1.0の役割、右は**実際の骨名**。次は必須部分の例で、使用先で必要な眼・顎・指・肩などは実データを調べて加えます。
 

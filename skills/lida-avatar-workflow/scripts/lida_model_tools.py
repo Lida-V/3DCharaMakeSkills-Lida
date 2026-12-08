@@ -315,9 +315,99 @@ def _unit3(vector):
     return tuple(component / length for component in vector)
 
 
+def infer_standard_human_bones(rest_bones):
+    """Infer VRM 1.0 human_bones mapping from standard J_Bip_* or mixamorig:* bone names."""
+    if not rest_bones:
+        return None, None
+    names = set(rest_bones.keys())
+
+    j_bip_map = {
+        "hips": "J_Bip_C_Hips",
+        "spine": "J_Bip_C_Spine",
+        "chest": "J_Bip_C_Chest",
+        "upperChest": "J_Bip_C_UpperChest",
+        "neck": "J_Bip_C_Neck",
+        "head": "J_Bip_C_Head",
+        "jaw": "J_Bip_C_Jaw",
+    }
+    for side_tag, side_prefix in (("L", "left"), ("R", "right")):
+        for suffix, canon in (
+            ("Shoulder", "Shoulder"),
+            ("UpperArm", "UpperArm"),
+            ("LowerArm", "LowerArm"),
+            ("Hand", "Hand"),
+            ("UpperLeg", "UpperLeg"),
+            ("LowerLeg", "LowerLeg"),
+            ("Foot", "Foot"),
+            ("ToeBase", "Toes"),
+            ("Eye", "Eye"),
+            ("Thumb1", "ThumbMetacarpal"),
+            ("Thumb2", "ThumbProximal"),
+            ("Thumb3", "ThumbDistal"),
+            ("Index1", "IndexProximal"),
+            ("Index2", "IndexIntermediate"),
+            ("Index3", "IndexDistal"),
+            ("Middle1", "MiddleProximal"),
+            ("Middle2", "MiddleIntermediate"),
+            ("Middle3", "MiddleDistal"),
+            ("Ring1", "RingProximal"),
+            ("Ring2", "RingIntermediate"),
+            ("Ring3", "RingDistal"),
+            ("Little1", "LittleProximal"),
+            ("Little2", "LittleIntermediate"),
+            ("Little3", "LittleDistal"),
+        ):
+            j_bip_map[side_prefix + canon] = f"J_Bip_{side_tag}_{suffix}"
+
+    found_jbip = {canon: bname for canon, bname in j_bip_map.items() if bname in names}
+    if found_jbip:
+        return found_jbip, "vrm_j_bip"
+
+    mixamo_map = {
+        "hips": "mixamorig:Hips",
+        "spine": "mixamorig:Spine",
+        "chest": "mixamorig:Spine1",
+        "upperChest": "mixamorig:Spine2",
+        "neck": "mixamorig:Neck",
+        "head": "mixamorig:Head",
+    }
+    for side_cap, side_prefix in (("Left", "left"), ("Right", "right")):
+        for suffix, canon in (
+            ("Shoulder", "Shoulder"),
+            ("Arm", "UpperArm"),
+            ("ForeArm", "LowerArm"),
+            ("Hand", "Hand"),
+            ("UpLeg", "UpperLeg"),
+            ("Leg", "LowerLeg"),
+            ("Foot", "Foot"),
+            ("ToeBase", "Toes"),
+            ("HandThumb1", "ThumbMetacarpal"),
+            ("HandThumb2", "ThumbProximal"),
+            ("HandThumb3", "ThumbDistal"),
+            ("HandIndex1", "IndexProximal"),
+            ("HandIndex2", "IndexIntermediate"),
+            ("HandIndex3", "IndexDistal"),
+            ("HandMiddle1", "MiddleProximal"),
+            ("HandMiddle2", "MiddleIntermediate"),
+            ("HandMiddle3", "MiddleDistal"),
+            ("HandRing1", "RingProximal"),
+            ("HandRing2", "RingIntermediate"),
+            ("HandRing3", "RingDistal"),
+            ("HandPinky1", "LittleProximal"),
+            ("HandPinky2", "LittleIntermediate"),
+            ("HandPinky3", "LittleDistal"),
+        ):
+            mixamo_map[side_prefix + canon] = f"mixamorig:{side_cap}{suffix}"
+
+    found_mixamo = {canon: bname for canon, bname in mixamo_map.items() if bname in names}
+    if found_mixamo:
+        return found_mixamo, "mixamo"
+    return None, None
+
+
 def audit_bone_axes(rest_bones, human_bones, *, symmetry_axis="X",
                     max_center_roll_skew_deg=10.0, max_pair_roll_asymmetry_deg=10.0):
-    """Check center-chain roll skew against the sagittal plane and L/R bone-roll mirror symmetry."""
+    """Check center-chain roll skew, L/R bone-roll symmetry (signed Z), knee hinge direction, and toe roll."""
     if symmetry_axis not in ("X", "Y"):
         raise ValueError("symmetry_axis must be 'X' or 'Y'")
     _finite_positive(max_center_roll_skew_deg, "max_center_roll_skew_deg", allow_zero=True)
@@ -325,6 +415,8 @@ def audit_bone_axes(rest_bones, human_bones, *, symmetry_axis="X",
     sym_idx = 0 if symmetry_axis == "X" else 1
     center_report = {}
     pair_report = {}
+    knee_hinges = {}
+    toe_rolls = {}
     axis_findings = []
 
     def axes_of(bone_name):
@@ -376,7 +468,7 @@ def audit_bone_axes(rest_bones, human_bones, *, symmetry_axis="X",
         lz_m = mirror_vec(left_axes[1])
         rx, rz = right_axes
         x_dot = min(1.0, max(0.0, abs(sum(a * b for a, b in zip(lx_m, rx)))))
-        z_dot = min(1.0, max(0.0, abs(sum(a * b for a, b in zip(lz_m, rz)))))
+        z_dot = min(1.0, max(-1.0, sum(a * b for a, b in zip(lz_m, rz))))
         x_asym = math.degrees(math.acos(x_dot))
         z_asym = math.degrees(math.acos(z_dot))
         asym_deg = max(x_asym, z_asym)
@@ -391,6 +483,55 @@ def audit_bone_axes(rest_bones, human_bones, *, symmetry_axis="X",
                 "threshold_deg": max_pair_roll_asymmetry_deg,
             })
 
+    # Knee hinge direction check (Blender/VRM standard: front=-Y, down=-Z; +X bend backward requires local +Z -> +Y).
+    if symmetry_axis == "X":
+        for key in ("leftLowerLeg", "rightLowerLeg"):
+            bone_name = human_bones.get(key)
+            if not bone_name:
+                continue
+            axes = axes_of(bone_name)
+            if axes is None:
+                continue
+            _, z_ax = axes
+            inverted = bool(z_ax[1] < -0.5)
+            knee_hinges[key] = {
+                "bone": bone_name,
+                "z_axis_y": round(z_ax[1], 4),
+                "inverted": inverted,
+            }
+            if inverted:
+                axis_findings.append({
+                    "code": "knee_hinge_inverted",
+                    "human_bone": key,
+                    "bone": bone_name,
+                    "z_axis_y": round(z_ax[1], 4),
+                    "threshold": -0.5,
+                })
+
+    # Toe sideways-roll check: horizontal forward toe bone local +Z should point up/down, not sideways.
+    for key in ("leftToes", "rightToes"):
+        bone_name = human_bones.get(key)
+        if not bone_name:
+            continue
+        axes = axes_of(bone_name)
+        if axes is None:
+            continue
+        _, z_ax = axes
+        sideways = bool(abs(z_ax[2]) < 0.5)
+        toe_rolls[key] = {
+            "bone": bone_name,
+            "z_axis_z": round(z_ax[2], 4),
+            "sideways": sideways,
+        }
+        if sideways:
+            axis_findings.append({
+                "code": "toe_roll_sideways",
+                "human_bone": key,
+                "bone": bone_name,
+                "z_axis_z": round(z_ax[2], 4),
+                "threshold": 0.5,
+            })
+
     return {
         "status": "inspected",
         "symmetry_axis": symmetry_axis,
@@ -398,6 +539,8 @@ def audit_bone_axes(rest_bones, human_bones, *, symmetry_axis="X",
         "max_pair_roll_asymmetry_deg": max_pair_roll_asymmetry_deg,
         "center_bones": center_report,
         "lr_pairs": pair_report,
+        "knee_hinges": knee_hinges,
+        "toe_rolls": toe_rolls,
         "findings": axis_findings,
     }
 
@@ -564,8 +707,10 @@ def audit_rig(armature, objects=(), human_bones=None, *, length_epsilon=1e-8,
         ancestor_names[name] = ancestors
     mapping_report = {"status": "not_verified", "reason": "No explicit humanoid mapping supplied"}
     bone_axes_report = {"status": "not_verified", "reason": "No explicit humanoid mapping supplied"}
+    active_human_bones = None
     if human_bones is not None:
         mapped = _validate_humanoid_map(human_bones)
+        active_human_bones = mapped
         missing_required = sorted(HUMANOID_REQUIRED - mapped.keys())
         for name in missing_required:
             finding("missing_required_humanoid_mapping", human_bone=name)
@@ -605,6 +750,25 @@ def audit_rig(armature, objects=(), human_bones=None, *, length_epsilon=1e-8,
             max_pair_roll_asymmetry_deg=max_pair_roll_asymmetry_deg,
         )
         findings.extend(bone_axes_report["findings"])
+    else:
+        inferred, convention = infer_standard_human_bones(rest_bones)
+        if inferred:
+            active_human_bones = inferred
+            missing_required = sorted(HUMANOID_REQUIRED - inferred.keys())
+            mapping_report = {
+                "status": "inferred",
+                "convention": convention,
+                "human_bones": dict(sorted(inferred.items())),
+                "required": sorted(HUMANOID_REQUIRED),
+                "missing_required": missing_required,
+                "scope": "Auto-inferred from standard bone names for bone-axis and grounding audits; pass --human-bones for full explicit humanoid verification",
+            }
+            bone_axes_report = audit_bone_axes(
+                rest_bones, inferred, symmetry_axis=symmetry_axis,
+                max_center_roll_skew_deg=max_center_roll_skew_deg,
+                max_pair_roll_asymmetry_deg=max_pair_roll_asymmetry_deg,
+            )
+            findings.extend(bone_axes_report["findings"])
     pose = {"pose_position": armature.data.pose_position, "nonidentity_basis_bones": [],
             "active_action": bool(armature.animation_data and armature.animation_data.action),
             "constraints_per_bone": {}}
@@ -658,7 +822,7 @@ def audit_rig(armature, objects=(), human_bones=None, *, length_epsilon=1e-8,
     mesh_sole_z = {"left_min_z": l_min_z, "right_min_z": r_min_z} if objects else None
     grounding_report = audit_grounding(
         rest_bones,
-        mapped if human_bones is not None else None,
+        active_human_bones,
         mesh_sole_z=mesh_sole_z,
         floor_z=floor_z,
         max_sole_offset=max_sole_offset,
@@ -689,8 +853,8 @@ def audit_rig(armature, objects=(), human_bones=None, *, length_epsilon=1e-8,
                       "Finding-free inspected fields are not completion, appearance, motion or full VRM conformance approval."],
             "unverified": [
                 ("anatomical/visual rest pose and model-side left/right visual sign "
-                 "(center roll skew and L/R axis symmetry checked mechanically against symmetry_axis)")
-                if human_bones is not None
+                 "(center roll skew, L/R axis symmetry, knee hinge and toe roll checked mechanically against symmetry_axis)")
+                if active_human_bones is not None
                 else "anatomical/visual rest pose, bone roll and model-side left/right assignment",
                 "constraint/driver/animation correctness, evaluated deformation and mesh contacts",
                 "mapped humanoid transform scale after export, VRM metadata and target limits",

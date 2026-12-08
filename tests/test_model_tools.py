@@ -163,7 +163,7 @@ class ModelToolChecks(unittest.TestCase):
             'Hips': {'matrix_local': self._mat_from_xz((1.0, 0.0, 0.0), (0.0, -1.0, 0.0))},
             'Head': {'matrix_local': self._mat_from_xz((1.0, 0.0, 0.0), (0.0, -1.0, 0.0))},
             'Shoulder.L': {'matrix_local': self._mat_from_xz((math.cos(ang), 0.0, math.sin(ang)), (0.0, 0.2, 0.98))},
-            'Shoulder.R': {'matrix_local': self._mat_from_xz((math.cos(ang), 0.0, math.sin(ang)), (0.0, 0.18, -0.98))},
+            'Shoulder.R': {'matrix_local': self._mat_from_xz((math.cos(ang), 0.0, math.sin(ang)), (0.0, -0.18, 0.98))},
         }
         hmap_y = {'hips': 'Hips', 'head': 'Head', 'leftShoulder': 'Shoulder.L', 'rightShoulder': 'Shoulder.R'}
         rep_y = TOOLS.audit_bone_axes(rest_y, hmap_y, symmetry_axis='Y')
@@ -191,6 +191,68 @@ class ModelToolChecks(unittest.TestCase):
     def test_bone_axes_audit_rejects_invalid_symmetry_axis(self):
         with self.assertRaises(ValueError):
             TOOLS.audit_bone_axes({}, {}, symmetry_axis='Z')
+
+    def test_infer_standard_human_bones_jbip_mixamo_and_generic(self):
+        jbip, conv = TOOLS.infer_standard_human_bones({
+            'J_Bip_C_Hips': {}, 'J_Bip_L_LowerLeg': {}, 'J_Bip_R_LowerLeg': {}, 'J_Bip_L_ToeBase': {},
+        })
+        self.assertEqual(conv, 'vrm_j_bip')
+        self.assertEqual(jbip['leftLowerLeg'], 'J_Bip_L_LowerLeg')
+        self.assertEqual(jbip['leftToes'], 'J_Bip_L_ToeBase')
+
+        mix, conv_m = TOOLS.infer_standard_human_bones({
+            'mixamorig:Hips': {}, 'mixamorig:LeftLeg': {}, 'mixamorig:RightToeBase': {},
+        })
+        self.assertEqual(conv_m, 'mixamo')
+        self.assertEqual(mix['leftLowerLeg'], 'mixamorig:LeftLeg')
+        self.assertEqual(mix['rightToes'], 'mixamorig:RightToeBase')
+
+        none_map, none_conv = TOOLS.infer_standard_human_bones({'CustomBoneA': {}, 'CustomBoneB': {}})
+        self.assertIsNone(none_map)
+        self.assertIsNone(none_conv)
+
+    def test_bone_axes_audit_catches_one_sided_180_degree_roll_flip(self):
+        rest_bones = {
+            'LowerLeg.L': {'matrix_local': self._mat_from_xz((1.0, 0.0, 0.0), (0.0, 1.0, 0.0))},
+            # Right lower leg rolled 180 deg so local +Z points forward (-Y) instead of backward (+Y).
+            'LowerLeg.R': {'matrix_local': self._mat_from_xz((-1.0, 0.0, 0.0), (0.0, -1.0, 0.0))},
+        }
+        hmap = {'leftLowerLeg': 'LowerLeg.L', 'rightLowerLeg': 'LowerLeg.R'}
+        rep = TOOLS.audit_bone_axes(rest_bones, hmap, symmetry_axis='X')
+        codes = {f['code'] for f in rep['findings']}
+        self.assertIn('lr_bone_roll_asymmetry', codes)
+        self.assertGreater(rep['lr_pairs']['leftLowerLeg/rightLowerLeg']['asymmetry_deg'], 170.0)
+        self.assertIn('knee_hinge_inverted', codes)
+
+    def test_bone_axes_audit_flags_knee_hinge_inverted_and_toe_roll_sideways(self):
+        rest_bones = {
+            # Both shins have local +Z pointing forward (-Y) -> bird-leg knee inversion.
+            'J_Bip_L_LowerLeg': {'matrix_local': self._mat_from_xz((-1.0, 0.0, 0.0), (0.0, -1.0, 0.0))},
+            'J_Bip_R_LowerLeg': {'matrix_local': self._mat_from_xz((-1.0, 0.0, 0.0), (0.0, -1.0, 0.0))},
+            # Both toes rolled sideways (local +Z pointing along X, |z_axis[2]| < 0.5).
+            'J_Bip_L_ToeBase': {'matrix_local': self._mat_from_xz((0.0, 0.0, 1.0), (1.0, 0.0, 0.0))},
+            'J_Bip_R_ToeBase': {'matrix_local': self._mat_from_xz((0.0, 0.0, 1.0), (-1.0, 0.0, 0.0))},
+        }
+        hmap, _ = TOOLS.infer_standard_human_bones(rest_bones)
+        rep = TOOLS.audit_bone_axes(rest_bones, hmap, symmetry_axis='X')
+        codes = {f['code'] for f in rep['findings']}
+        self.assertIn('knee_hinge_inverted', codes)
+        self.assertIn('toe_roll_sideways', codes)
+        self.assertTrue(rep['knee_hinges']['leftLowerLeg']['inverted'])
+        self.assertTrue(rep['toe_rolls']['leftToes']['sideways'])
+
+    def test_bone_axes_audit_passes_normal_knee_hinge_and_upright_toe_roll(self):
+        rest_bones = {
+            'J_Bip_L_LowerLeg': {'matrix_local': self._mat_from_xz((1.0, 0.0, 0.0), (0.0, 1.0, 0.0))},
+            'J_Bip_R_LowerLeg': {'matrix_local': self._mat_from_xz((1.0, 0.0, 0.0), (0.0, 1.0, 0.0))},
+            'J_Bip_L_ToeBase': {'matrix_local': self._mat_from_xz((1.0, 0.0, 0.0), (0.0, 0.0, 1.0))},
+            'J_Bip_R_ToeBase': {'matrix_local': self._mat_from_xz((1.0, 0.0, 0.0), (0.0, 0.0, 1.0))},
+        }
+        hmap, _ = TOOLS.infer_standard_human_bones(rest_bones)
+        rep = TOOLS.audit_bone_axes(rest_bones, hmap, symmetry_axis='X')
+        self.assertEqual(rep['findings'], [])
+        self.assertFalse(rep['knee_hinges']['leftLowerLeg']['inverted'])
+        self.assertFalse(rep['toe_rolls']['leftToes']['sideways'])
 
     def test_grounding_audit_passes_level_toes_and_grounded_soles(self):
         rest_bones = {

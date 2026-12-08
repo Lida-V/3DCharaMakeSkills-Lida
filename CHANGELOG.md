@@ -4,6 +4,8 @@
 
 次の変更は「何が困ったか・どう直したか・確認範囲」を短く追記する。
 
+- `lida_model_tools.py rig-audit` で `--human-bones` 省略時に骨ロール監査が丸ごとスキップされる穴と、左右ペア Z 軸の `abs()` による片側 180° 反転の見逃し、および膝ヒンジ前後反転（鳥足）・つま先横倒しロールの未検出を解消するため、VRM 標準（`J_Bip_*`）・Mixamo 標準（`mixamorig:*`）ボーン名の自動推定（`infer_standard_human_bones`）、符号付き Z 内積による 180° 反転検知、`knee_hinge_inverted`・`toe_roll_sideways` 検査、回帰テスト 4 件を追加し、`model-tools.md`（日英）と `publication-manifest.json` を更新した（確認範囲: `validate.py`・`unittest` 全件・`build_package.py` 合格、および実リグ `.blend` への `--human-bones` 省略・読み取り専用実行で `knee_hinge_inverted` / `toe_roll_sideways` 検出を実証）。
+
 - パーツ未分離の Step 4-2 で睫毛の分離・旧まつ毛削除・3D リボン再構築を行うと前髪の巻き込み変形や目周りの肌色ベタ塗り事故が起きる問題に対処するため、`eye-modeling.md`（§12）・`model-tools.md`（日英）および `publication-manifest.json` を更新し、Step 4-2 は元の睫毛と前髪をロック保護したまま 4 層立体眼球・開口・眼窩内壁と `eye-audit`（`--eyelash-objects` なし）に専念させ、睫毛の分離・対称 3D リボン再構築・`eye-audit --eyelash-objects` は前髪・頭ボーン分離済みの Step 8（8-1 基本表情・瞬き／ウインクと同時）へ集約する役割分担へ改訂した（確認範囲: 日英対応・改行コード維持・`validate.py`・`unittest`・`build_package.py` 合格）。
 
 - `eye-audit` のまつ毛浮き判定（全頂点 p90）がカール・目尻ウイング先端で偽陽性となり強引な顔押し込みクランプを誘発した問題や、眼窩内壁による過陥没の偽陰性、`neck-audit` の首帯外小パーツ誤爆、`poly-optimize` の日本語パーツ名保護漏れ、`lida_vrm_check.py` のハイライト OPAQUE 黒板化／角膜高 Metallic／感情別 `overrideMouth` 未検出に対処するため、`lida_model_tools.py`（`lid_gap_root_p40_mm` 判定・前面寄り p20 瞼縁基準・`< 32px` 極小ダミー画像検出・L4 `Alpha` 厳密リンク・`non_neck_islands` 分離・日本語保護トークン追加）と `lida_vrm_check.py`（`highlight_opaque`・`cornea_high_metallic`・`override_mouth_closed_emotion`・`--check-override-mouth`）を更新し、`eye-modeling.md`・`model-tools.md`（日英）、`publication-manifest.json`、回帰テストを更新した（確認範囲: `validate.py`・`unittest` 全件・`build_package.py` 合格・ASCII／改行コード維持。実 Blender シーン・外部ビューア実機での再検証は未確認）。
