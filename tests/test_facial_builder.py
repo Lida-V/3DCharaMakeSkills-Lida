@@ -196,7 +196,7 @@ class FacialBuilderChecks(unittest.TestCase):
         proc = subprocess.run([sys.executable, '-B', str(SCRIPT), '--help'],
                               capture_output=True, text=True, encoding='utf-8', env=env)
         self.assertEqual(proc.returncode, 0, proc.stderr)
-        for sub in ('eyelash-ribbon', 'blink-key', 'mouth-vowels', 'inpaint-skin', 'bleed-alpha'):
+        for sub in ('eyelash-ribbon', 'blink-key', 'mouth-vowels', 'inpaint-skin', 'bleed-alpha', 'smooth-eyelid-depth'):
             self.assertIn(sub, proc.stdout)
 
         with tempfile.TemporaryDirectory(prefix='lida-facial-', dir=TEST_TEMP) as work:
@@ -262,6 +262,72 @@ class FacialBuilderChecks(unittest.TestCase):
         # Transparent pixel immediately adjacent to opaque core now carries lash RGB instead of white.
         self.assertTrue(np.allclose(out[7, 12, :3], (0.12, 0.07, 0.05), atol=1e-4))
         self.assertEqual(float(out[7, 12, 3]), 0.0)
+
+    def test_smooth_eyelid_depth_outward_keeps_xz_exact_and_never_sinks_inward(self):
+        # 5-vertex grid: center vertex (index 0) dented inward (+Y = -0.055), neighbors at front (-0.062),
+        # plus a protruding bump vertex (index 5 at -0.066) that must NOT be pulled inward (+Y).
+        verts = np.array([
+            [0.030, -0.055, 1.515],  # 0: dented center
+            [0.025, -0.062, 1.515],  # 1: left neighbor
+            [0.035, -0.062, 1.515],  # 2: right neighbor
+            [0.030, -0.062, 1.518],  # 3: top neighbor
+            [0.030, -0.062, 1.512],  # 4: bottom neighbor
+            [0.040, -0.066, 1.515],  # 5: protruding bump (must not sink inward)
+        ], dtype=np.float64)
+        adj = {
+            0: [1, 2, 3, 4],
+            1: [0],
+            2: [0, 5],
+            3: [0],
+            4: [0],
+            5: [2],
+        }
+        res = BUILDER.smooth_eyelid_depth_outward(verts, adj, [0, 5], iterations=20, damping=0.5, forward_sign=-1.0)
+        out = res['verts']
+        m = res['metrics']
+        self.assertEqual(m['xz_max_diff_m'], 0.0)
+        self.assertEqual(m['max_inward_move_mm'], 0.0)
+        self.assertGreater(m['max_outward_move_mm'], 5.0)
+        # Dented vertex moved forward (-Y) close to neighbors (-0.062).
+        self.assertAlmostEqual(float(out[0, 1]), -0.062, places=4)
+        # Protruding vertex never sank inward toward +Y.
+        self.assertEqual(float(out[5, 1]), -0.066)
+        self.assertTrue(np.allclose(out[:, [0, 2]], verts[:, [0, 2]], atol=1e-12))
+
+    def test_evaluate_blink_field_syncs_separate_eyelash_without_thickness_collapse(self):
+        upper_rim = np.array([
+            [0.020, -0.062, 1.512],
+            [0.030, -0.063, 1.514],
+            [0.040, -0.061, 1.511],
+        ], dtype=np.float64)
+        lower_rim = np.array([
+            [0.020, -0.062, 1.496],
+            [0.030, -0.063, 1.496],
+            [0.040, -0.061, 1.496],
+        ], dtype=np.float64)
+        # Face vertices include upper rim and lower rim.
+        face_verts = np.vstack([upper_rim, lower_rim])
+        face_res = BUILDER.compute_blink_displacements(
+            face_verts, [0, 1, 2], [3, 4, 5], [0, 1, 2, 3, 4, 5],
+            eye_center={'left': (0.030, -0.052, 1.504)}, eye_radius=0.012, clearance_m=0.0012,
+        )
+        # Separate eyelash object: root row coincides with upper_rim, tip row sits 2mm forward (-Y) and 1mm up (+Z).
+        lash_root = upper_rim.copy()
+        lash_tip = upper_rim + np.array([0.0, -0.002, 0.001], dtype=np.float64)
+        lash_verts = np.vstack([lash_root, lash_tip])
+        lash_res = BUILDER.evaluate_blink_field_on_points(
+            lash_verts, upper_rim, lower_rim,
+            eye_center={'left': (0.030, -0.052, 1.504)}, eye_radius=0.012, clearance_m=0.0012,
+        )
+        # Root points at identical coordinates receive identical displacements to face upper rim.
+        for key in ('blink', 'blinkLeft', 'blinkRight'):
+            self.assertTrue(np.allclose(lash_res[key][:3], face_res[key][:3], atol=1e-12))
+        # Eyelash thickness (root-to-tip distance) is preserved without collapsing to 0.
+        rest_thick = np.linalg.norm(lash_tip - lash_root, axis=1)
+        posed_root = lash_root + lash_res['blink'][:3]
+        posed_tip = lash_tip + lash_res['blink'][3:]
+        posed_thick = np.linalg.norm(posed_tip - posed_root, axis=1)
+        self.assertTrue(np.all(posed_thick >= rest_thick * 0.7))
 
     def test_script_declares_gpl_is_ascii_and_has_no_destructive_calls(self):
         text = SCRIPT.read_text(encoding='utf-8')

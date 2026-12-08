@@ -33,6 +33,7 @@ Dark lines and blotches can come from shape (grooves, steps), normals, outlines,
 - **When padding island edges, paint by slightly expanding the island's own triangles, not from neighboring pixels.** Padding from the nearest pixel lets a neighboring island's color leak in.
 - **Keep shadow colors from turning gray.** When matching skin medians, shift the shadow side toward warm colors, or it looks dull.
 - **Automated touch-up via bundled CLI (`lida_facial_builder.py`)**: To avoid flat solid fills and leftover white fringes, use `inpaint-skin` (multiscale normalized Gaussian convolution excluding dark strokes to remove baked eyelash/mouth lines while preserving cheek and skin gradients) and `bleed-alpha` (iterative RGB bleeding from opaque pixels into transparent neighbors while keeping alpha unchanged to eliminate white fringes on transparent lashes, hair, and highlights) in [lida_facial_builder.py](../../scripts/lida_facial_builder.py); inputs remain read-only and outputs go only to new paths.
+- **Separate lower-eyelash materials before UV inpainting and feather-neutralize lower-lid blue-gray smudges**: Before UV-inpainting eye-area skin on the facial texture, isolate intentional dark details sharing the face mesh (such as lower eyelashes) onto their own material slot so skin inpainting never erases them. Where blue-gray shadow smudges remain along the lower lid, neutralize them into surrounding clean skin with soft feathered blending rather than flat paint.
 
 ## 4. Notes on handling images (Blender)
 

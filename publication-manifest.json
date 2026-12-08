@@ -516,7 +516,7 @@
       {
         "source": "skills/lida-avatar-workflow/references/expression-adjustment.md",
         "translation": "skills/lida-avatar-workflow/references/en/expression-adjustment.md",
-        "source_sha256": "d01dc7f96026eef23e14f5c7cd82bf40de99388a891b37ea2318395d38db4490"
+        "source_sha256": "ad0d8a7bafefa3b647ebc884d38b373b3f2daee0131bfb77f86a1e20d004331d"
       },
       {
         "source": "skills/lida-avatar-workflow/references/expression-sheets.md",
@@ -526,7 +526,7 @@
       {
         "source": "skills/lida-avatar-workflow/references/eye-modeling.md",
         "translation": "skills/lida-avatar-workflow/references/en/eye-modeling.md",
-        "source_sha256": "cfa06df4cf25711c13a72983137add9d0a75fdb606ad1f1e1ee3ae6a81818b69"
+        "source_sha256": "1bfbb2e677a7c001a95eaf496725ef9a01ba4111a89a2c0a074cac9980eedcb4"
       },
       {
         "source": "skills/lida-avatar-workflow/references/generation-feedback.md",
@@ -576,7 +576,7 @@
       {
         "source": "skills/lida-avatar-workflow/references/model-tools.md",
         "translation": "skills/lida-avatar-workflow/references/en/model-tools.md",
-        "source_sha256": "2bbc46c252617ef83fca13f4a944b327222e63f1e930b4525814e928ea440eb1"
+        "source_sha256": "268c91525ca8655ca5a6cba77ae0772e7a753dc588ef834baba336b24e33d531"
       },
       {
         "source": "skills/lida-avatar-workflow/references/mouth-shapes.md",
@@ -721,7 +721,7 @@
       {
         "source": "skills/lida-avatar-workflow/references/texture-touchup.md",
         "translation": "skills/lida-avatar-workflow/references/en/texture-touchup.md",
-        "source_sha256": "72f0e7ffc816fec9c83db3ed890f2e91b4acf432855ac279d7a705bc74ff38be"
+        "source_sha256": "d9806f10ef0d46bc0d729e5fbd35aa347d9be0e65d6979778cb6dc69a6dcab34"
       },
       {
         "source": "skills/lida-avatar-workflow/references/ik-fk-switch.md",

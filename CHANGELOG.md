@@ -4,6 +4,8 @@
 
 次の変更は「何が困ったか・どう直したか・確認範囲」を短く追記する。
 
+- 目元・まぶたの形状修正と閉眼同期でのつまずき（3 軸平滑化や Taubin 逆膨張による折れ・戻り、別オブジェクト睫毛の固定座標移動による二重睫毛・厚み潰れ、UV インペイント時の下睫毛巻き込み、眼窩裏壁削除後の浮遊片残り等）を防ぐため、`lida_facial_builder.py` へ `smooth-eyelid-depth`（X/Z 厳密不変・奥行き Y 軸のみ外側方向限定の純 Laplacian 平滑化）および `blink-key --sync-eyelash-objects`（共通変位場 `evaluate_blink_field_on_points` による別オブジェクト睫毛同期）と回帰テスト 2 件を追加し、`eye-modeling.md`・`expression-adjustment.md`・`texture-touchup.md`・`model-tools.md`（日英）および `publication-manifest.json` を更新した（確認範囲: `validate.py`・`unittest` 全件・`build_package.py` 合格・純 ASCII・改行コード維持。実 Blender シーンでの適用は未確認）。
+
 - `lida_facial_builder.py eyelash-ribbon` でクワッド単位の個別反転や曲率のある目尻ウイングの接線回り込みにより一部面が裏返り `eye-audit` で `eyelash_inverted_normals` が出る不具合を修正し、入力開口縁の単調整列・目尻接線の前向き安全クランプ・上下 2 段の統一巻き順（隣接フリップ 0）により左右鏡映を含めて全クワッド法線が前向き外向きになるよう改善、`tests/test_facial_builder.py` へ `lida_model_tools.audit_eye_meshes_data` との結合回帰テスト（`eyelash_issues == []`・`inverted_normal_ratio == 0.0`・`normal_flip_ratio == 0.0`）を追加した（確認範囲: `validate.py`・`unittest` 全件・`build_package.py` 合格）。
 
 - Step 8（表情・睫毛・閉眼・5母音・テクスチャ補修）の手書きスクリプトで起きやすい前髪巻き込み・まぶた溶け・唇メッシュ欠け・下唇不動・睫毛裏返り・単色肌ベタ塗り・透過白フリンジを防ぐため、numpy 計算核＋非破壊 CLI の新規補助スクリプト `skills/lida-avatar-workflow/scripts/lida_facial_builder.py`（`eyelash-ribbon`：開口縁 Catmull-Rom 3列クワッド・完全 X 鏡映・前向き外向き法線、`blink-key`：顔マスク限定・C² 五次減衰・眼球球面クリアランス・`WL+WR=1`、`mouth-vowels`：トポロジ非破壊・上下唇両側連動・顎固定域変位 0、`inpaint-skin`：暗線除外＋多段ガウス正規化畳み込みによるチーク保持肌埋め、`bleed-alpha`：アルファ不変の透過エッジ RGB ブリード白フリンジ除去）および単体テスト `tests/test_facial_builder.py`（7件）を追加し、`model-tools.md`・`texture-touchup.md`（日英）と `publication-manifest.json` を更新した（確認範囲: `validate.py`・`unittest` 全件・`build_package.py` 合格・純 ASCII・`save_mainfile`/`unlink(` 非含有。実 Blender シーンでの適用は未確認）。

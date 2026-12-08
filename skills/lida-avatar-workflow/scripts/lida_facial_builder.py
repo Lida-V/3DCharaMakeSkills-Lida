@@ -8,10 +8,13 @@ eyelash-ribbon: --input MODEL.blend --face-object Face --output-blend NEW.blend 
                 [--upper-rim-group GROUP] [--samples 24] [--eye-center X Y Z]
 blink-key:      --input MODEL.blend --face-object Face --output-blend NEW.blend --report NEW.json
                 [--mask-group GROUP] [--upper-rim-group GROUP] [--lower-rim-group GROUP]
+                [--sync-eyelash-objects Eyelash_L Eyelash_R ...]
                 [--eye-center-l X Y Z] [--eye-center-r X Y Z] [--eye-radius R] [--clearance-mm 1.2]
 mouth-vowels:   --input MODEL.blend --face-object Face --output-blend NEW.blend --report NEW.json
                 --mouth-center X Y Z --mouth-half-width W [--jaw-fixed-z Z]
                 [--upper-lip-group GROUP] [--lower-lip-group GROUP]
+smooth-eyelid-depth: --input MODEL.blend --face-object Face --target-group GROUP --output-blend NEW.blend --report NEW.json
+                [--iterations 20] [--damping 0.5] [--forward-sign -1.0]
 inpaint-skin:   --input-image IN.png --mask-image MASK.png --output-image NEW.png --report NEW.json
                 [--dark-luma-threshold 0.72] [--sigmas 4 12 32]
 bleed-alpha:    --input-image IN.png --output-image NEW.png --report NEW.json
@@ -286,12 +289,12 @@ def build_eyelash_ribbon_mesh(
     return result
 
 
-def compute_blink_displacements(
-    verts,
-    upper_rim_indices,
-    lower_rim_indices,
-    mask_indices,
+def evaluate_blink_field_on_points(
+    query_pts,
+    upper_rim_pts,
+    lower_rim_pts,
     *,
+    mask_indices=None,
     eye_center=None,
     eye_radius=None,
     clearance_m=0.0012,
@@ -299,29 +302,32 @@ def compute_blink_displacements(
     center_band_half_width_m=0.008,
     close_ratio=0.92,
 ):
-    """Compute strictly masked blink, blinkLeft, and blinkRight displacements with C2 falloff and WL+WR=1.
+    """Evaluate the shared blink/blinkLeft/blinkRight C2 displacement field on arbitrary 3D points.
 
-    Vertices outside ``mask_indices`` have strictly zero displacement (bangs/hair/other parts untouched).
-    ``eye_center`` may be a single (3,) point or a dict ``{"left": (3,), "right": (3,)}``.
+    Used identically on the face mesh and separate eyelash objects so eyelashes follow the exact same
+    displacement field without double lashes or thickness collapse.
     """
-    pts = np.asarray(verts, dtype=np.float64)
+    pts = np.asarray(query_pts, dtype=np.float64)
     if pts.ndim != 2 or pts.shape[1] != 3 or not len(pts):
-        raise ValueError("verts must have shape (N, 3)")
-    n_verts = len(pts)
-    upper_idx = np.asarray(list(upper_rim_indices), dtype=np.int64)
-    lower_idx = np.asarray(list(lower_rim_indices), dtype=np.int64)
-    mask_idx = np.unique(np.asarray(list(mask_indices), dtype=np.int64))
-    if not len(upper_idx) or not len(lower_idx) or not len(mask_idx):
-        raise ValueError("upper_rim_indices, lower_rim_indices, and mask_indices must be non-empty")
+        raise ValueError("query_pts must have shape (N, 3)")
+    upper_pts = np.asarray(upper_rim_pts, dtype=np.float64)
+    lower_pts = np.asarray(lower_rim_pts, dtype=np.float64)
+    if upper_pts.ndim != 2 or upper_pts.shape[1] != 3 or not len(upper_pts):
+        raise ValueError("upper_rim_pts must have shape (U, 3)")
+    if lower_pts.ndim != 2 or lower_pts.shape[1] != 3 or not len(lower_pts):
+        raise ValueError("lower_rim_pts must have shape (L, 3)")
 
+    n_verts = len(pts)
+    if mask_indices is None:
+        mask_idx = np.arange(n_verts, dtype=np.int64)
+    else:
+        mask_idx = np.unique(np.asarray(list(mask_indices), dtype=np.int64))
+        if not len(mask_idx):
+            raise ValueError("mask_indices must be non-empty when supplied")
     mask_bool = np.zeros(n_verts, dtype=bool)
     mask_bool[mask_idx] = True
 
-    upper_pts = pts[upper_idx]
-    lower_pts = pts[lower_idx]
-
-    # Target Z for each upper rim vertex: interpolate closest lower rim vertex in X on the same side.
-    upper_drop = np.zeros(len(upper_idx), dtype=np.float64)
+    upper_drop = np.zeros(len(upper_pts), dtype=np.float64)
     for i, up_pt in enumerate(upper_pts):
         same_side = (lower_pts[:, 0] * up_pt[0]) >= 0.0
         cand = lower_pts[same_side] if np.any(same_side) else lower_pts
@@ -339,18 +345,15 @@ def compute_blink_displacements(
         if d >= falloff:
             continue
         w = float(quintic_smoothstep(1.0 - d / falloff))
-        # Only pull downward for vertices at or above the lower rim so lower lid does not sag.
         same_side = (lower_pts[:, 0] * p[0]) >= 0.0
         cand = lower_pts[same_side] if np.any(same_side) else lower_pts
         low_z = float(cand[int(np.argmin(np.abs(cand[:, 0] - p[0]))), 2])
         if float(p[2]) >= low_z - 0.001:
             dz = upper_drop[nearest] * w
-            # Prevent overshooting past lower rim.
             if float(p[2]) + dz < low_z:
                 dz = low_z - float(p[2])
             disp[vi, 2] = dz
 
-    # Guarantee eyeball spherical clearance on masked vertices when eye center/radius are given.
     eye_centers = []
     if eye_center is not None and eye_radius is not None and float(eye_radius) > 0.0:
         if isinstance(eye_center, dict):
@@ -375,7 +378,6 @@ def compute_blink_displacements(
             dist = float(np.linalg.norm(vec))
             if dist < req_r:
                 out_dir = vec / dist if dist > 1e-12 else np.array([0.0, -1.0, 0.0], dtype=np.float64)
-                # Keep push forward (-Y) so skin clears the eyeball without collapsing backward.
                 if out_dir[1] > -0.2:
                     out_dir = np.array([out_dir[0], -0.8, out_dir[2]], dtype=np.float64)
                     out_dir = out_dir / float(np.linalg.norm(out_dir))
@@ -385,7 +387,6 @@ def compute_blink_displacements(
             clr = dist - float(eye_radius)
             min_clearance = clr if min_clearance is None else min(min_clearance, clr)
 
-    # Exact WL + WR = 1 partition across the central transition band.
     band = max(float(center_band_half_width_m), 1e-6)
     t_left = (pts[:, 0] + band) / (2.0 * band)
     w_left = quintic_smoothstep(t_left)
@@ -394,7 +395,6 @@ def compute_blink_displacements(
     disp_left = disp * w_left[:, None]
     disp_right = disp * w_right[:, None]
 
-    # Enforce strict zero outside mask.
     disp[~mask_bool] = 0.0
     disp_left[~mask_bool] = 0.0
     disp_right[~mask_bool] = 0.0
@@ -411,6 +411,105 @@ def compute_blink_displacements(
             "outside_mask_max_disp_m": round(outside_max, 9),
             "lr_sum_max_error_m": round(lr_sum_err, 9),
             "min_eye_clearance_m": round(min_clearance, 6) if min_clearance is not None else None,
+        },
+    }
+
+
+def compute_blink_displacements(
+    verts,
+    upper_rim_indices,
+    lower_rim_indices,
+    mask_indices,
+    *,
+    eye_center=None,
+    eye_radius=None,
+    clearance_m=0.0012,
+    falloff_m=0.018,
+    center_band_half_width_m=0.008,
+    close_ratio=0.92,
+):
+    """Compute strictly masked blink, blinkLeft, and blinkRight displacements with C2 falloff and WL+WR=1.
+
+    Vertices outside ``mask_indices`` have strictly zero displacement (bangs/hair/other parts untouched).
+    ``eye_center`` may be a single (3,) point or a dict ``{"left": (3,), "right": (3,)}``.
+    """
+    pts = np.asarray(verts, dtype=np.float64)
+    if pts.ndim != 2 or pts.shape[1] != 3 or not len(pts):
+        raise ValueError("verts must have shape (N, 3)")
+    upper_idx = np.asarray(list(upper_rim_indices), dtype=np.int64)
+    lower_idx = np.asarray(list(lower_rim_indices), dtype=np.int64)
+    mask_idx = np.unique(np.asarray(list(mask_indices), dtype=np.int64))
+    if not len(upper_idx) or not len(lower_idx) or not len(mask_idx):
+        raise ValueError("upper_rim_indices, lower_rim_indices, and mask_indices must be non-empty")
+    return evaluate_blink_field_on_points(
+        pts,
+        pts[upper_idx],
+        pts[lower_idx],
+        mask_indices=mask_idx,
+        eye_center=eye_center,
+        eye_radius=eye_radius,
+        clearance_m=clearance_m,
+        falloff_m=falloff_m,
+        center_band_half_width_m=center_band_half_width_m,
+        close_ratio=close_ratio,
+    )
+
+
+def smooth_eyelid_depth_outward(
+    verts,
+    adj,
+    target_indices,
+    *,
+    iterations=20,
+    damping=0.5,
+    forward_sign=-1.0,
+):
+    """Pure-numpy Y-only outward-only Laplacian smoothing for eyelid dents.
+
+    Never modifies X or Z coordinates, and never pushes vertices inward toward the eyeball (+Y when
+    ``forward_sign=-1.0``), avoiding Taubin rebound and 3-axis fold/ripple artifacts.
+    """
+    pts = np.asarray(verts, dtype=np.float64)
+    if pts.ndim != 2 or pts.shape[1] != 3 or not len(pts):
+        raise ValueError("verts must have shape (N, 3)")
+    iters = max(1, int(iterations))
+    damp = float(damping)
+    if not (0.0 < damp <= 1.0):
+        raise ValueError("damping must be in (0, 1]")
+    sign = 1.0 if float(forward_sign) >= 0.0 else -1.0
+    targets = sorted({int(i) for i in target_indices})
+    if not targets:
+        raise ValueError("target_indices must be non-empty")
+
+    cur = pts.copy()
+    for _ in range(iters):
+        nxt_y = cur[:, 1].copy()
+        for vi in targets:
+            nbs = adj[vi] if isinstance(adj, (list, tuple)) else adj.get(vi, ())
+            if not len(nbs):
+                continue
+            avg_y = float(np.mean(cur[list(nbs), 1]))
+            delta_y = (avg_y - float(cur[vi, 1])) * damp
+            # Only move outward (forward_sign direction); never sink inward toward the eyeball.
+            if delta_y * sign > 0.0:
+                nxt_y[vi] = float(cur[vi, 1]) + delta_y
+        cur[:, 1] = nxt_y
+
+    dy = cur[:, 1] - pts[:, 1]
+    outward_mm = np.maximum(dy * sign, 0.0) * 1000.0
+    inward_mm = np.maximum(-dy * sign, 0.0) * 1000.0
+    xz_diff = float(np.max(np.abs(cur[:, [0, 2]] - pts[:, [0, 2]])))
+    return {
+        "verts": cur,
+        "metrics": {
+            "target_vertices": len(targets),
+            "moved_vertices": int((outward_mm > 1e-6).sum()),
+            "max_outward_move_mm": round(float(outward_mm.max()), 5),
+            "max_inward_move_mm": round(float(inward_mm.max()), 9),
+            "xz_max_diff_m": round(xz_diff, 12),
+            "iterations": iters,
+            "damping": damp,
+            "forward_sign": sign,
         },
     }
 
@@ -923,7 +1022,60 @@ def _cmd_blink_key(args):
         "blinkLeft": res["blinkLeft"],
         "blinkRight": res["blinkRight"],
     })
-    return {"created_keys": created, "metrics": res["metrics"], "warnings": []}
+    synced = {}
+    upper_pts = verts[upper_idx]
+    lower_pts = verts[lower_idx]
+    for lash_name in (args.sync_eyelash_objects or []):
+        lash_obj = bpy.data.objects.get(lash_name)
+        if lash_obj is None or lash_obj.type != "MESH":
+            raise ValueError("Eyelash mesh not found: " + lash_name)
+        lash_verts, _, _ = _world_verts_and_normals(lash_obj)
+        lash_res = evaluate_blink_field_on_points(
+            lash_verts,
+            upper_pts,
+            lower_pts,
+            eye_center=eye_center,
+            eye_radius=args.eye_radius,
+            clearance_m=args.clearance_mm / 1000.0,
+        )
+        _apply_shape_keys_to_object(lash_obj, {
+            "blink": lash_res["blink"],
+            "blinkLeft": lash_res["blinkLeft"],
+            "blinkRight": lash_res["blinkRight"],
+        })
+        synced[lash_name] = lash_res["metrics"]
+    return {"created_keys": created, "metrics": res["metrics"], "synced_eyelash_objects": synced, "warnings": []}
+
+
+def _cmd_smooth_eyelid_depth(args):
+    bpy = _bpy()
+    face_obj = bpy.data.objects.get(args.face_object)
+    if face_obj is None or face_obj.type != "MESH":
+        raise ValueError("Face mesh not found: " + args.face_object)
+    verts, _, mw = _world_verts_and_normals(face_obj)
+    target_idx = _group_vertex_indices(face_obj, args.target_group)
+    n = len(verts)
+    adj = [[] for _ in range(n)]
+    for edge in face_obj.data.edges:
+        a, b = int(edge.vertices[0]), int(edge.vertices[1])
+        adj[a].append(b)
+        adj[b].append(a)
+    res = smooth_eyelid_depth_outward(
+        verts,
+        adj,
+        target_idx,
+        iterations=args.iterations,
+        damping=args.damping,
+        forward_sign=args.forward_sign,
+    )
+    mw_inv = np.linalg.inv(mw)
+    local_pts = res["verts"] @ mw_inv[:3, :3].T + mw_inv[:3, 3]
+    mesh = face_obj.data
+    if mesh.shape_keys is not None and mesh.shape_keys.reference_key is not None:
+        mesh.shape_keys.reference_key.data.foreach_set("co", local_pts.ravel())
+    mesh.vertices.foreach_set("co", local_pts.ravel())
+    mesh.update()
+    return {"metrics": res["metrics"], "warnings": []}
 
 
 def _cmd_mouth_vowels(args):
@@ -975,6 +1127,7 @@ def _parser():
     sub.add_argument("--mask-group")
     sub.add_argument("--upper-rim-group")
     sub.add_argument("--lower-rim-group")
+    sub.add_argument("--sync-eyelash-objects", nargs="+", default=[])
     sub.add_argument("--eye-center-l", nargs=3, type=float)
     sub.add_argument("--eye-center-r", nargs=3, type=float)
     sub.add_argument("--eye-radius", type=float)
@@ -1006,6 +1159,16 @@ def _parser():
     sub.add_argument("--report", required=True, type=Path)
     sub.add_argument("--alpha-threshold", type=float, default=0.05)
     sub.add_argument("--iterations", type=int, default=8)
+
+    sub = commands.add_parser("smooth-eyelid-depth")
+    sub.add_argument("--input", required=True, type=Path)
+    sub.add_argument("--face-object", required=True)
+    sub.add_argument("--target-group", required=True)
+    sub.add_argument("--output-blend", required=True, type=Path)
+    sub.add_argument("--report", required=True, type=Path)
+    sub.add_argument("--iterations", type=int, default=20)
+    sub.add_argument("--damping", type=float, default=0.5)
+    sub.add_argument("--forward-sign", type=float, default=-1.0)
     return parser
 
 
@@ -1082,6 +1245,8 @@ def main(argv=None):
             body = _cmd_eyelash_ribbon(args)
         elif args.command == "blink-key":
             body = _cmd_blink_key(args)
+        elif args.command == "smooth-eyelid-depth":
+            body = _cmd_smooth_eyelid_depth(args)
         else:
             body = _cmd_mouth_vowels(args)
 
