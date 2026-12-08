@@ -42,6 +42,77 @@ class FacialBuilderChecks(unittest.TestCase):
             self.assertGreaterEqual(min(u_coords), 0.0)
             self.assertLessEqual(max(u_coords), 1.0)
 
+    def test_eyelash_ribbon_passes_eye_audit_with_zero_inverted_and_zero_flip_on_curved_lid(self):
+        tools_path = ROOT / 'skills/lida-avatar-workflow/scripts/lida_model_tools.py'
+        tools_spec = importlib.util.spec_from_file_location('portable_model_tools_for_facial', tools_path)
+        tools = importlib.util.module_from_spec(tools_spec)
+        tools_spec.loader.exec_module(tools)
+
+        # Realistic strongly curved upper eyelid rim wrapping around the outer corner (+Y wrap).
+        u = np.linspace(0.0, 1.0, 11)
+        xs = 0.016 + 0.032 * u
+        ys = -0.068 + 0.016 * (u ** 2.2)
+        zs = 1.503 + 0.008 * np.sin(np.pi * u) - 0.002 * u
+        rim_pts = np.column_stack([xs, ys, zs])
+        # Simulate slightly noisy face normals around the curved lid rim.
+        face_normals = np.column_stack([0.15 + 0.35 * u, -0.90 + 0.25 * u, 0.05 - 0.15 * u])
+
+        built = BUILDER.build_eyelash_ribbon_mesh(rim_pts, face_normals=face_normals, samples=24, mirror_x=True)
+
+        # Build spherical eyeballs matching left and right eye centers.
+        def uv_sphere(center, radius=0.012, lat=8, lon=12):
+            cx, cy, cz = center
+            verts = [(cx, cy, cz + radius)]
+            faces = []
+            for i in range(1, lat):
+                th = np.pi * i / lat
+                for j in range(lon):
+                    ph = 2.0 * np.pi * j / lon
+                    verts.append((cx + radius * np.sin(th) * np.cos(ph),
+                                  cy + radius * np.sin(th) * np.sin(ph),
+                                  cz + radius * np.cos(th)))
+            verts.append((cx, cy, cz - radius))
+            south = len(verts) - 1
+            for j in range(lon):
+                jn = (j + 1) % lon
+                faces.append((0, 1 + j, 1 + jn))
+            for i in range(lat - 2):
+                r0, r1 = 1 + i * lon, 1 + (i + 1) * lon
+                for j in range(lon):
+                    jn = (j + 1) % lon
+                    faces.append((r0 + j, r1 + j, r1 + jn, r0 + jn))
+            last = 1 + (lat - 2) * lon
+            for j in range(lon):
+                jn = (j + 1) % lon
+                faces.append((last + j, south, last + jn))
+            return verts, faces
+
+        eye_l_v, eye_l_f = uv_sphere((0.031, -0.052, 1.501))
+        eye_r_v, eye_r_f = uv_sphere((-0.031, -0.052, 1.501))
+        # Face rim vertices on both sides so lid_gap_root_p40_mm is also audited.
+        rim_r = rim_pts.copy()
+        rim_r[:, 0] = -rim_r[:, 0]
+        face_v = [tuple(float(c) for c in pt) for pt in np.vstack([rim_pts, rim_r])]
+
+        rep = tools.audit_eye_meshes_data(
+            {
+                'Eye_L': {'vertices': eye_l_v, 'faces': eye_l_f},
+                'Eye_R': {'vertices': eye_r_v, 'faces': eye_r_f},
+            },
+            eyelash_meshes={
+                'Eyelash_L': {'vertices': built['primary']['vertices'], 'faces': built['primary']['faces']},
+                'Eyelash_R': {'vertices': built['mirrored']['vertices'], 'faces': built['mirrored']['faces']},
+            },
+            face_mesh={'name': 'Face', 'vertices': face_v, 'faces': []},
+        )
+        self.assertEqual(rep['eyelash_issues'], [], rep['eyelash_issues'])
+        for name in ('Eyelash_L', 'Eyelash_R'):
+            summary = rep['eyelashes'][name]
+            self.assertEqual(summary['inverted_normal_ratio'], 0.0, f'{name} had inverted normals: {summary}')
+            self.assertEqual(summary['normal_flip_ratio'], 0.0, f'{name} had normal flips: {summary}')
+            self.assertEqual(summary['degenerate_faces'], 0)
+            self.assertLessEqual(summary['lid_gap_root_p40_mm'], 3.0)
+
     def test_blink_key_zero_outside_mask_exact_lr_sum_and_eye_clearance(self):
         # Build synthetic face lid grid (left + right) plus unmasked bangs vertices directly in front.
         pts = []

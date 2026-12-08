@@ -160,23 +160,35 @@ def build_eyelash_ribbon_mesh(
     if pts.ndim != 2 or pts.shape[1] != 3 or len(pts) < 3:
         raise ValueError("upper_rim_pts must have shape (M, 3) with M >= 3")
 
-    # Ensure ordering from inner corner (smaller |x|) to outer corner (larger |x|).
-    if abs(float(pts[0, 0])) > abs(float(pts[-1, 0])):
-        pts = pts[::-1].copy()
-        if face_normals is not None:
-            face_normals = np.asarray(face_normals, dtype=np.float64)[::-1].copy()
+    # Ensure strictly monotonic ordering from inner corner (smaller |x|) to outer corner (larger |x|).
+    order = np.argsort(np.abs(pts[:, 0]), kind="stable")
+    pts = pts[order].copy()
+    if face_normals is not None:
+        face_normals = np.asarray(face_normals, dtype=np.float64)[order].copy()
+    # Deduplicate points that are nearly coincident to prevent zero-length segments or backtracks.
+    keep = [0]
+    for i in range(1, len(pts)):
+        if float(np.linalg.norm(pts[i] - pts[keep[-1]])) > 1e-6:
+            keep.append(i)
+    pts = pts[keep]
+    if face_normals is not None and len(face_normals) > max(keep):
+        face_normals = face_normals[keep]
+    if len(pts) < 3:
+        raise ValueError("upper_rim_pts must contain at least 3 distinct points")
 
     side_sign = 1.0 if float(pts[:, 0].mean()) >= 0.0 else -1.0
     curve_pts, tangents = catmull_rom_chain(pts, samples=samples)
 
-    # Append 2 C1-continuous outer-corner wing control samples along the end tangent.
+    # Append 2 C1-continuous outer-corner wing control samples with forward-safe outward tangent.
     if wing_extend_m > 0.0:
         end_p = curve_pts[-1]
         end_t = tangents[-1].copy()
-        # Keep tangent heading outward along X and slightly back/up for natural wing.
         if end_t[0] * side_sign < 0.0:
             end_t = -end_t
-        end_t = _unit_rows(end_t[None, :])[0]
+        # Ensure wing extends outward in X without curling sharply backward (+Y) where normals would flip.
+        end_t[0] = side_sign * max(abs(float(end_t[0])), 0.65)
+        end_t[1] = min(float(end_t[1]), 0.55)
+        end_t = _unit_rows(end_t[None, :], fallback=(side_sign, 0.2, 0.0))[0]
         up_vec = np.array([0.0, 0.0, 1.0], dtype=np.float64)
         w1 = end_p + end_t * (0.5 * wing_extend_m) + up_vec * (0.4 * wing_lift_m)
         w2 = end_p + end_t * wing_extend_m + up_vec * wing_lift_m
@@ -186,7 +198,7 @@ def build_eyelash_ribbon_mesh(
     n_cols = len(curve_pts)
     u_vals = np.linspace(0.0, 1.0, n_cols)
 
-    # Compute outward forward (-Y) reference directions per column.
+    # Compute smooth outward forward (-Y) reference directions per column.
     if face_normals is not None and len(face_normals) >= 2:
         fn_arr = np.asarray(face_normals, dtype=np.float64)
         fn_u = np.linspace(0.0, 1.0, len(fn_arr))
@@ -194,12 +206,12 @@ def build_eyelash_ribbon_mesh(
             np.interp(np.clip(u_vals, 0.0, 1.0), fn_u, fn_arr[:, k]) for k in range(3)
         ])
         fwd = _unit_rows(fwd, fallback=(0.0, -1.0, 0.0))
-        # Ensure forward bias toward -Y so ribbon never flips behind the lid.
-        fwd[:, 1] = np.minimum(fwd[:, 1], -0.35)
+        # Clamp strong forward (-Y) component and outward X bias so ribbon never tilts backward.
+        fwd[:, 1] = np.minimum(fwd[:, 1], -0.75)
+        fwd[:, 2] = np.clip(fwd[:, 2], -0.15, 0.25)
         fwd = _unit_rows(fwd, fallback=(0.0, -1.0, 0.0))
     else:
         fwd = np.tile(np.array([0.0, -1.0, 0.0], dtype=np.float64), (n_cols, 1))
-        # Gently follow eye curvature outward in X.
         fwd[:, 0] = side_sign * (0.12 + 0.18 * u_vals)
         fwd = _unit_rows(fwd, fallback=(0.0, -1.0, 0.0))
 
@@ -208,10 +220,11 @@ def build_eyelash_ribbon_mesh(
     taper = 0.45 + 0.55 * np.sin(np.pi * np.clip(u_vals, 0.05, 0.95))
     taper[-1] = 0.35
 
-    # Rise upward along the lid and curl slightly back at the tip so front-facing normals point -Y and +Z.
+    # Both lower strip (row0->row1) and upper strip (row1->row2) rise upward and curl slightly back
+    # so every quad normal points strictly forward (-Y) and slightly upward (+Z), never downward or +Y.
     row0 = curve_pts + fwd * float(root_offset_m)
-    row1 = row0 + up * (0.50 * float(curl_up_m) * taper[:, None]) + fwd * (0.10 * float(mid_length_m) * taper[:, None])
-    row2 = row0 + up * (float(curl_up_m) * taper[:, None]) - fwd * (0.12 * float(tip_length_m) * taper[:, None])
+    row1 = row0 + up * (0.50 * float(curl_up_m) * taper[:, None]) - fwd * (0.04 * float(mid_length_m) * taper[:, None])
+    row2 = row0 + up * (float(curl_up_m) * taper[:, None]) - fwd * (0.14 * float(tip_length_m) * taper[:, None])
 
     verts = np.vstack([row0, row1, row2])
     uvs = (
@@ -220,20 +233,23 @@ def build_eyelash_ribbon_mesh(
         + [(round(float(u), 5), 1.0) for u in u_vals]
     )
 
+    # Use one consistent winding across the entire structured grid so adjacent faces never flip.
     faces = []
     for r in range(2):
         base0 = r * n_cols
         base1 = (r + 1) * n_cols
         for c in range(n_cols - 1):
-            poly = (base0 + c, base0 + c + 1, base1 + c + 1, base1 + c)
-            # Orient quad so its face normal faces forward (-Y).
-            p0, p1, p2 = verts[poly[0]], verts[poly[1]], verts[poly[2]]
-            n = np.cross(p1 - p0, p2 - p0)
-            if float(np.dot(n, fwd[c])) < 0.0:
-                poly = (poly[0], poly[3], poly[2], poly[1])
+            if side_sign >= 0.0:
+                poly = (base0 + c, base0 + c + 1, base1 + c + 1, base1 + c)
+            else:
+                poly = (base0 + c, base1 + c, base1 + c + 1, base0 + c + 1)
             faces.append(poly)
 
     normals, areas = _quad_normals_and_areas(verts, faces)
+    # Only flip the entire ribbon uniformly if mean normal somehow points backward (+Y).
+    if len(normals) and float(normals[:, 1].mean()) > 0.0:
+        faces = [(p[0], p[3], p[2], p[1]) for p in faces]
+        normals, areas = _quad_normals_and_areas(verts, faces)
     degen = int((areas < 1e-10).sum())
     inward = int((normals[:, 1] > 0.1).sum())
 
