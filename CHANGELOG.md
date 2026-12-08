@@ -4,6 +4,8 @@
 
 次の変更は「何が困ったか・どう直したか・確認範囲」を短く追記する。
 
+- Step 8（表情・睫毛・閉眼・5母音・テクスチャ補修）の手書きスクリプトで起きやすい前髪巻き込み・まぶた溶け・唇メッシュ欠け・下唇不動・睫毛裏返り・単色肌ベタ塗り・透過白フリンジを防ぐため、numpy 計算核＋非破壊 CLI の新規補助スクリプト `skills/lida-avatar-workflow/scripts/lida_facial_builder.py`（`eyelash-ribbon`：開口縁 Catmull-Rom 3列クワッド・完全 X 鏡映・前向き外向き法線、`blink-key`：顔マスク限定・C² 五次減衰・眼球球面クリアランス・`WL+WR=1`、`mouth-vowels`：トポロジ非破壊・上下唇両側連動・顎固定域変位 0、`inpaint-skin`：暗線除外＋多段ガウス正規化畳み込みによるチーク保持肌埋め、`bleed-alpha`：アルファ不変の透過エッジ RGB ブリード白フリンジ除去）および単体テスト `tests/test_facial_builder.py`（7件）を追加し、`model-tools.md`・`texture-touchup.md`（日英）と `publication-manifest.json` を更新した（確認範囲: `validate.py`・`unittest` 全件・`build_package.py` 合格・純 ASCII・`save_mainfile`/`unlink(` 非含有。実 Blender シーンでの適用は未確認）。
+
 - `lida_hand_rig.py` の `fist`・`point` が 4 指合計 240° の過度な内曲げになっていた問題と、`place` が指 15 本のみロールを揃えて手首ボーン（`Hand`）を更新しないため `check` の `audit_bend_direction` と矛盾していた問題を解消するため、`POSES["fist"]` / `POSES["point"]` を自然な握り角 `(68, 76, 40)`（計 184°）へ改訂し、`write_bones()`（`wrist_roll_target`）で手首ボーンも含めて `--z-toward palm|back` へロール統一するよう修正、あわせて `hand-rig.md`（日英）・`publication-manifest.json`・`test_hand_rig.py`（回帰テスト追加）を更新した（確認範囲: `validate.py`・`unittest` 全件・`build_package.py` 合格・ASCII／改行コード維持。実 Blender シーンでの適用は未確認）。
 
 - `lida_model_tools.py rig-audit` で `--human-bones` 省略時に骨ロール監査が丸ごとスキップされる穴と、左右ペア Z 軸の `abs()` による片側 180° 反転の見逃し、および膝ヒンジ前後反転（鳥足）・つま先横倒しロールの未検出を解消するため、VRM 標準（`J_Bip_*`）・Mixamo 標準（`mixamorig:*`）ボーン名の自動推定（`infer_standard_human_bones`）、符号付き Z 内積による 180° 反転検知、`knee_hinge_inverted`・`toe_roll_sideways` 検査、回帰テスト 4 件を追加し、`model-tools.md`（日英）と `publication-manifest.json` を更新した（確認範囲: `validate.py`・`unittest` 全件・`build_package.py` 合格、および実リグ `.blend` への `--human-bones` 省略・読み取り専用実行で `knee_hinge_inverted` / `toe_roll_sideways` 検出を実証）。

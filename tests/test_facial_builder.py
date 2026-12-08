@@ -1,0 +1,205 @@
+"""Portable regression checks for lida_facial_builder.py; runs in plain Python with numpy only."""
+import importlib.util
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPT = ROOT / 'skills/lida-avatar-workflow/scripts/lida_facial_builder.py'
+TEST_TEMP = Path(os.environ.get('LIDA_DISTRIBUTION_TEST_TEMP', str(Path(tempfile.gettempdir()) / 'lida-distribution-tests')))
+spec = importlib.util.spec_from_file_location('portable_facial_builder', SCRIPT)
+BUILDER = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(BUILDER)
+
+
+class FacialBuilderChecks(unittest.TestCase):
+    def setUp(self):
+        TEST_TEMP.mkdir(parents=True, exist_ok=True)
+
+    def test_eyelash_ribbon_is_exact_x_symmetric_outward_and_non_degenerate(self):
+        # Curved left upper eyelid opening rim (inner corner x=0.015 to outer corner x=0.045).
+        xs = np.linspace(0.015, 0.045, 7)
+        u = np.linspace(0.0, 1.0, 7)
+        ys = -0.068 + 0.008 * (u ** 2)
+        zs = 1.505 + 0.004 * np.sin(np.pi * u)
+        rim_pts = np.column_stack([xs, ys, zs])
+
+        built = BUILDER.build_eyelash_ribbon_mesh(rim_pts, samples=16, mirror_x=True)
+        self.assertEqual(built['symmetry_max_error_m'], 0.0)
+        self.assertIsNotNone(built['mirrored'])
+        for part in (built['primary'], built['mirrored']):
+            self.assertEqual(part['degenerate_faces'], 0)
+            self.assertEqual(part['inward_faces'], 0)
+            self.assertGreater(len(part['faces']), 20)
+            v_coords = {round(uv[1], 3) for uv in part['uvs']}
+            self.assertEqual(v_coords, {0.0, 0.5, 1.0})
+            u_coords = [uv[0] for uv in part['uvs']]
+            self.assertGreaterEqual(min(u_coords), 0.0)
+            self.assertLessEqual(max(u_coords), 1.0)
+
+    def test_blink_key_zero_outside_mask_exact_lr_sum_and_eye_clearance(self):
+        # Build synthetic face lid grid (left + right) plus unmasked bangs vertices directly in front.
+        pts = []
+        upper_idx = []
+        lower_idx = []
+        mask_idx = []
+        for sign in (1.0, -1.0):
+            for x_abs in np.linspace(0.015, 0.045, 5):
+                x = sign * float(x_abs)
+                # Upper rim vertex (z=1.512)
+                upper_idx.append(len(pts))
+                mask_idx.append(len(pts))
+                pts.append((x, -0.062, 1.512))
+                # Mid upper lid vertex (z=1.516)
+                mask_idx.append(len(pts))
+                pts.append((x, -0.063, 1.516))
+                # Lower rim vertex (z=1.496)
+                lower_idx.append(len(pts))
+                mask_idx.append(len(pts))
+                pts.append((x, -0.062, 1.496))
+        # Unmasked bangs vertices sitting right over the upper eyelids.
+        bangs_start = len(pts)
+        for x in np.linspace(-0.04, 0.04, 6):
+            pts.append((float(x), -0.072, 1.514))
+        verts = np.asarray(pts, dtype=np.float64)
+
+        eye_center = {'left': (0.030, -0.052, 1.504), 'right': (-0.030, -0.052, 1.504)}
+        eye_radius = 0.012
+        clearance = 0.0015
+        res = BUILDER.compute_blink_displacements(
+            verts, upper_idx, lower_idx, mask_idx,
+            eye_center=eye_center, eye_radius=eye_radius, clearance_m=clearance,
+        )
+        m = res['metrics']
+        self.assertEqual(m['outside_mask_max_disp_m'], 0.0)
+        self.assertEqual(m['lr_sum_max_error_m'], 0.0)
+        self.assertGreater(m['moved_vertices'], 0)
+        self.assertIsNotNone(m['min_eye_clearance_m'])
+        self.assertGreaterEqual(m['min_eye_clearance_m'], clearance - 1e-5)
+
+        # Verify bangs vertices strictly untouched across all 3 keys.
+        for key_name in ('blink', 'blinkLeft', 'blinkRight'):
+            self.assertTrue(np.all(res[key_name][bangs_start:] == 0.0))
+        # Verify exact WL + WR = 1.
+        self.assertTrue(np.allclose(res['blinkLeft'] + res['blinkRight'], res['blink'], atol=1e-12))
+
+    def test_mouth_vowels_move_both_upper_and_lower_lips_and_freeze_jaw(self):
+        center = np.array([0.0, -0.070, 1.430], dtype=np.float64)
+        hw = 0.022
+        jaw_fixed_z = 1.400
+        pts = []
+        up_mask = []
+        lo_mask = []
+        for x in np.linspace(-0.020, 0.020, 7):
+            # Upper lip vertices
+            up_mask.append(len(pts))
+            pts.append((float(x), -0.070, 1.433))
+            # Lower lip vertices
+            lo_mask.append(len(pts))
+            pts.append((float(x), -0.070, 1.427))
+        # Jaw-fixed vertices below jaw_fixed_z (also placed in lo_mask to test strict clamping).
+        jaw_start = len(pts)
+        for x in np.linspace(-0.015, 0.015, 4):
+            lo_mask.append(len(pts))
+            pts.append((float(x), -0.068, 1.395))
+        verts = np.asarray(pts, dtype=np.float64)
+
+        res = BUILDER.compute_vowel_displacements(
+            verts, center, hw, up_mask, lo_mask, jaw_fixed_z=jaw_fixed_z,
+        )
+        self.assertEqual(tuple(res['vowels'].keys()), BUILDER.VOWEL_NAMES)
+        for vname in BUILDER.VOWEL_NAMES:
+            met = res['metrics'][vname]
+            self.assertGreater(met['upper_lip_max_mm'], 0.5, f'{vname} upper lip did not move')
+            self.assertGreater(met['lower_lip_max_mm'], 0.5, f'{vname} lower lip did not move')
+            self.assertEqual(met['jaw_fixed_max_mm'], 0.0, f'{vname} leaked into jaw-fixed region')
+            self.assertTrue(np.all(res['vowels'][vname][jaw_start:] == 0.0))
+
+    def test_refuses_existing_outputs_and_cli_help_needs_no_blender(self):
+        env = {**os.environ, 'PYTHONDONTWRITEBYTECODE': '1', 'PYTHONUTF8': '1'}
+        proc = subprocess.run([sys.executable, '-B', str(SCRIPT), '--help'],
+                              capture_output=True, text=True, encoding='utf-8', env=env)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        for sub in ('eyelash-ribbon', 'blink-key', 'mouth-vowels', 'inpaint-skin', 'bleed-alpha'):
+            self.assertIn(sub, proc.stdout)
+
+        with tempfile.TemporaryDirectory(prefix='lida-facial-', dir=TEST_TEMP) as work:
+            work = Path(work)
+            existing = work / 'exists.json'
+            existing.write_text('{}', encoding='utf-8')
+            with self.assertRaises(ValueError):
+                BUILDER._new_output(existing)
+            dummy_in = work / 'in.blend'
+            dummy_in.write_bytes(b'BLENDER-v300')
+            out_blend = work / 'out.blend'
+            out_blend.write_bytes(b'already')
+            rep = work / 'rep.json'
+            run = subprocess.run(
+                [sys.executable, '-B', str(SCRIPT), 'eyelash-ribbon',
+                 '--input', str(dummy_in), '--face-object', 'Face',
+                 '--output-blend', str(out_blend), '--report', str(rep)],
+                capture_output=True, text=True, encoding='utf-8', env=env,
+            )
+            self.assertEqual(run.returncode, 1)
+            self.assertEqual(out_blend.read_bytes(), b'already')
+
+    def test_inpaint_skin_multiscale_preserves_gradient_and_excludes_dark_lines(self):
+        h, w = 40, 48
+        xs = np.linspace(0.0, 1.0, w)[None, :]
+        grad_r = np.broadcast_to(0.84 + 0.14 * xs, (h, w))
+        grad_g = np.broadcast_to(0.74 + 0.08 * xs, (h, w))
+        grad_b = np.broadcast_to(0.70 + 0.08 * xs, (h, w))
+        clean = np.stack([grad_r, grad_g, grad_b, np.ones((h, w))], axis=-1).astype(np.float32)
+
+        rgba = clean.copy()
+        # Place a dark stroke right next to the mask (must be excluded from skin sampling).
+        rgba[12:14, 14:34, :3] = (0.08, 0.04, 0.04)
+        # Mask over a baked lash/mouth stain in the middle.
+        mask = np.zeros((h, w), dtype=bool)
+        mask[15:23, 16:32] = True
+        rgba[mask, :3] = (0.15, 0.08, 0.08)
+
+        res = BUILDER.inpaint_skin_multiscale(rgba, mask, dark_luma_threshold=0.72, sigmas=(3.0, 8.0, 16.0))
+        out = res['rgba']
+        self.assertGreater(res['metrics']['excluded_dark_pixels'], 0)
+        self.assertEqual(res['metrics']['masked_pixels'], int(mask.sum()))
+        # Outside mask and alpha must remain strictly identical.
+        self.assertTrue(np.allclose(out[~mask], rgba[~mask], atol=1e-6))
+        self.assertTrue(np.allclose(out[..., 3], rgba[..., 3], atol=1e-6))
+        # Filled region must stay close to clean skin gradient (no dark-line bleed) and preserve left->right trend.
+        max_err = float(np.max(np.abs(out[mask, :3] - clean[mask, :3])))
+        self.assertLess(max_err, 0.06)
+        self.assertGreater(float(out[19, 30, 0]), float(out[19, 17, 0]) + 0.02)
+
+    def test_bleed_transparent_edges_removes_white_fringe_and_keeps_alpha_exact(self):
+        h, w = 24, 24
+        rgba = np.ones((h, w, 4), dtype=np.float32)
+        rgba[..., 3] = 0.0                              # white transparent background (typical fringe source)
+        rgba[8:16, 8:16, :3] = (0.12, 0.07, 0.05)       # opaque dark-brown eyelash core
+        rgba[8:16, 8:16, 3] = 1.0
+
+        res = BUILDER.bleed_transparent_edges(rgba, alpha_threshold=0.05, iterations=4)
+        out = res['rgba']
+        self.assertEqual(res['metrics']['alpha_max_diff'], 0.0)
+        self.assertGreater(res['metrics']['bled_pixels'], 0)
+        self.assertTrue(np.allclose(out[..., 3], rgba[..., 3], atol=1e-7))
+        # Transparent pixel immediately adjacent to opaque core now carries lash RGB instead of white.
+        self.assertTrue(np.allclose(out[7, 12, :3], (0.12, 0.07, 0.05), atol=1e-4))
+        self.assertEqual(float(out[7, 12, 3]), 0.0)
+
+    def test_script_declares_gpl_is_ascii_and_has_no_destructive_calls(self):
+        text = SCRIPT.read_text(encoding='utf-8')
+        self.assertTrue(text.startswith('# SPDX-License-Identifier: GPL-3.0-or-later\n'))
+        self.assertIn('Copyright (C) 2026 Lida', text)
+        text.encode('ascii')
+        for forbidden in ('save_mainfile', 'unlink(', 'register_class', 'bpy.app.handlers', 'rmtree'):
+            self.assertNotIn(forbidden, text)
+
+
+if __name__ == '__main__':
+    unittest.main()

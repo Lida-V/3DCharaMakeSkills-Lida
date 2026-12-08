@@ -287,7 +287,9 @@
     "model-reference/fighter/README.md",
     "skills/lida-avatar-workflow/assets/model-reference/fighter/MODEL-TERMS.en.md",
     "skills/lida-avatar-workflow/assets/model-reference/fighter/MODEL-TERMS.md",
-    "skills/lida-avatar-workflow/assets/model-reference/fighter/reference-manifest.json"
+    "skills/lida-avatar-workflow/assets/model-reference/fighter/reference-manifest.json",
+    "skills/lida-avatar-workflow/scripts/lida_facial_builder.py",
+    "tests/test_facial_builder.py"
   ],
   "asset_sha256": {
     "skills/lida-avatar-workflow/assets/actual-knee-bend.png": "bab57a7ad833fadea8c9154e9cd6ed4692d911e8c70a9c66d24feac4538ef5e4",
@@ -403,7 +405,8 @@
     "skills/lida-avatar-workflow/scripts/lida_spring_build.py": "GPL-3.0-or-later",
     "skills/lida-avatar-workflow/scripts/lida_pose_stretch.py": "GPL-3.0-or-later",
     "skills/lida-avatar-workflow/scripts/lida_retexture_kit.py": "GPL-3.0-or-later",
-    "skills/lida-avatar-workflow/scripts/lida_cloth_fit.py": "GPL-3.0-or-later"
+    "skills/lida-avatar-workflow/scripts/lida_cloth_fit.py": "GPL-3.0-or-later",
+    "skills/lida-avatar-workflow/scripts/lida_facial_builder.py": "GPL-3.0-or-later"
   },
   "visible_provenance": {
     "name": "Lida",
@@ -573,7 +576,7 @@
       {
         "source": "skills/lida-avatar-workflow/references/model-tools.md",
         "translation": "skills/lida-avatar-workflow/references/en/model-tools.md",
-        "source_sha256": "9e52908ea3b44b6ba5716b06139c75825e32d5e1fb59d67261dd2e1256bb7c47"
+        "source_sha256": "2bbc46c252617ef83fca13f4a944b327222e63f1e930b4525814e928ea440eb1"
       },
       {
         "source": "skills/lida-avatar-workflow/references/mouth-shapes.md",
@@ -718,7 +721,7 @@
       {
         "source": "skills/lida-avatar-workflow/references/texture-touchup.md",
         "translation": "skills/lida-avatar-workflow/references/en/texture-touchup.md",
-        "source_sha256": "32d8dd61e0e9b0931e6ddb5bd67aedf7bdbecc3d71901d31dd209a389888838b"
+        "source_sha256": "72f0e7ffc816fec9c83db3ed890f2e91b4acf432855ac279d7a705bc74ff38be"
       },
       {
         "source": "skills/lida-avatar-workflow/references/ik-fk-switch.md",

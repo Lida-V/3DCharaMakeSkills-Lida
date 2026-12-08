@@ -29,6 +29,7 @@
 | [全身のポーズの伸び](mesh-weight.md#全身のポーズで伸びた辺を数えその周りだけ重みをならすlida_pose_stretchpy)の`check`／`smooth`（別ファイル `lida_pose_stretch.py`） | リグを受け取った時、揺れ物を足した時、重みを直した時に、全身のポーズで伸びた辺を物体ごとに数える。伸びた辺の周りだけ重みをならす | ポーズ・物体ごとの本数、集まる場所と両端の骨、前・横・後ろの図（新しいフォルダ）のJSON。`smooth`は新しいblendへ書き、全部のポーズで数え直す。入力は保存しない |
 | [再テクスチャの道具](tripo-retexture.md#道具で行うlida_retexture_kitpy)の`export`／`fit-refs`／`import`（別ファイル `lida_retexture_kit.py`） | 形を直した部品をサービスで貼り直す時。組ごとの1物体・1材質のファイルとガイド、参照画像の外枠の合わせ、返却のUVと画像の取り込み | 組ごとの数・読み戻し・図、合わせた倍率と重なり、返却の枠・点のずれ・UVが送ったままか・対応した面の割合のJSON。入力は保存しない |
 | [服・飾りの肌沿わせの道具](part-generation.md#道具で行うlida_cloth_fitpy)の`inspect`／`push-out`／`conform`（別ファイル `lida_cloth_fit.py`） | 服やインナーの食い込み・隙間の点検、必要量保護平滑付き BVH 外向き押し出し（シェイプキー同期込み）、飾りパーツの格子光線による下層曲面沿わせ | 前後の隙間統計・押し出し／曲げ頂点数・シェイプキー同期・`unverified` を含む JSON と新しい `.blend`。入力は保存しない |
+| 表情・睫毛・テクスチャ補修の非破壊ビルダー `eyelash-ribbon`／`blink-key`／`mouth-vowels`／`inpaint-skin`／`bleed-alpha`（別ファイル [lida_facial_builder.py](../scripts/lida_facial_builder.py)） | Step 8 の左右対称3D睫毛リボン構築、顔マスク限定の瞬き・ウインク、上下唇連動5母音、および暗線除外多段ガウス肌埋め（チーク保持）・透過エッジ白フリンジ除去を行う時 | 左右対称誤差・外向き法線・マスク外変位0・`WL+WR=1`・上下唇変位・顎固定域変位0・肌補完/白フリンジ除去統計・`unverified` を含む JSON と新規 `.blend`/画像。入力は保存しない |
 
 ウェイト検査は変形に使う骨のグループを対象にし、単なるマスクを総和へ混ぜません。正規化はロックとマスクを保持し、未ロックの変形ウェイトの合計を調整します。未割当・負値・非有限値・ロック条件の矛盾は、勝手に補完骨へ割り当てず未解決として扱います。
 
@@ -102,6 +103,18 @@ blender --background --factory-startup --disable-autoexec --python-exit-code 1 -
 ```
 
 `--platform`（`vrchat-pc`［70,000面／8材質］・`vrchat-quest`［20,000面／4材質］・`vrm-standard`［70,000面／8材質］・`custom`）または `--target-tris` / `--max-materials` の品質目標に合わせてポリゴン数と未使用マテリアルスロット（割り当て面 0）を非破壊で最適化します。**完全保護ルール**として、①シェイプキーを持つ全メッシュ、②顔・頭・目・瞳・睫毛・まつ毛・眉・歯・舌・口・手・指・爪に該当する名前（英語・日本語トークン両対応）のメッシュ、③Kanzashi 毛束 UV（`LW_StrandUV`）を持つメッシュ、④`--protect-objects` で明示指定したメッシュには一切触れず、実行前後で保護メッシュの頂点数・座標ハッシュが 100% 不変であることを検証します。非保護メッシュ（体・服・靴・飾り等）にのみ `DECIMATE`（`delimit={'UV', 'SEAM'}` で UV・シーム保護）と未使用マテリアルスロット除去を適用し、`--output-blend` 未指定時はドライラン計画 JSON のみ出力します。プラットフォームのポリゴン上限または材質上限に合わない（超過している／保護メッシュだけで収まらない）場合は、具体的な超過数とプラットフォーム名入りの `platform_warnings` を出力して終了コード `2` で明確に警告します（`0`＝予算内または警告なしで最適化完了、`1`＝入力・実行エラー）。入力 `.blend` は変更せず、既存出力は拒否します。シルエット・関節曲げ・VRChat 実機外観は `unverified` として記録し、必ず Before/After 目視比較と `lida_vrm_check.py` を併用します。
+
+### Step 8 の睫毛リボン・マスク限定閉眼・5母音を非破壊で構築する
+
+別ファイル [lida_facial_builder.py](../scripts/lida_facial_builder.py) は、Step 8 で起きやすい「前髪巻き込み・まぶた溶け・唇メッシュ欠け・下唇不動・睫毛裏返り」を防ぐための非破壊ビルダーです（計算核は numpy のみで動作、入力 `.blend` は変更せず新規パスへ出力）。
+
+- **`eyelash-ribbon`**：顔メッシュの実際の瞼開口縁頂点列から Catmull-Rom スプライン＋3 列クワッドリボン（C¹ 目尻ウイング付き）を生成し、片側から完全 X 鏡映（対称誤差 `0`・前向き外向き法線・UV `u=目頭→目尻, v=根元→先端`・Solidify なし・`visible_shadow = False`・Principled マテリアル）で `Eyelash_L` / `Eyelash_R` を新規 `.blend` へ作成します。
+- **`blink-key`**：指定マスク頂点（顔メッシュの目周り）以外の変位を厳密に `0` に保ちつつ、C² 五次スムースステップ減衰＋眼球球面クリアランス保証＋中央遷移帯 `WL + WR = 1` で `blink` / `blinkLeft` / `blinkRight` シェイプキーを非破壊生成します。
+- **`mouth-vowels`**：唇ポリゴンを一切削除せず（トポロジ非破壊）、上唇（約 30〜35%）＋下唇（約 65〜70%）の上下両側連動・釣り鐘曲線・C² 五次スムースステップ減衰・顎固定域変位 `0` で 5 母音（`aa`/`ih`/`ou`/`ee`/`oh`）シェイプキーを非破壊生成します。
+- **`inpaint-skin`**：純 numpy の 1D 分離多段ガウス正規化畳み込みにより、マスク外から暗線（`luma < 0.72`）を除外してマスク内を補完し、チーク・肌グラデーションを保ったまま旧まつ毛・口線焼き付きを除去します（入力画像は非破壊で新規 PNG へ出力）。
+- **`bleed-alpha`**：不透明画素（`alpha >= 0.05`）の RGB を透明画素へ反復ブリードさせ、アルファチャンネルを不変に保ったまま透過まつ毛・髪・ハイライトの白フリンジを除去します（新規 PNG へ出力）。
+
+出力後は必ず `lida_shape_key_sweep.py`・`lida_model_tools.py eye-audit --eyelash-objects` および 1:1 マクロ・90° 真横で見た目を確認します。
 
 ### 骨構成と人型への割当を調べる
 
@@ -177,6 +190,6 @@ FBX条件CLIは合成ヘッダ・容量境界・既存出力の保持など19テ
 
 このBlender用スクリプトは **GPL-3.0-or-later**。適用範囲はファイル冒頭と[同梱GPL本文](../scripts/LICENSE-GPL-3.0-or-later.txt)を確認します。文書・図解の条件とは分け、GPLコードへ独自の出典条件を上乗せしません。元の著作者表示と適用ライセンスを保持します。
 
-[飾り合わせ](accessory-fit.md)の `lida_accessory_fit.py` と任意パネル `lida_accessory_fit_panel.py` も同じ GPL-3.0-or-later です。パネルはそのセッションだけ登録するスクリプトで、導入や設定の保存は行いません。 [貫通の検査](penetration-check.md)の `lida_penetration_check.py` も同じ GPL-3.0-or-later です。 [5つの検査](automated-checks.md)の `lida_vrm_check.py`・`lida_rigid_group_check.py`・`lida_shape_key_sweep.py`・`lida_evidence_manifest.py`・`lida_reference_check.py` も同じです。 [手の関節の配置](hand-rig.md)の `lida_hand_rig.py` も同じ GPL-3.0-or-later です。 [肘・膝の補助の骨](mesh-weight.md)の `lida_joint_check.py` と[二次揺れ](secondary-motion.md)の `lida_spring_check.py` も同じ GPL-3.0-or-later です。 [オートリグの返却の取り込み](tripo-autorig.md)の `lida_rig_return.py` も同じ GPL-3.0-or-later です。 [二次揺れ](secondary-motion.md)の `lida_spring_build.py` も同じ GPL-3.0-or-later です。 [曲がるメッシュ](mesh-weight.md)の `lida_pose_stretch.py` も同じ GPL-3.0-or-later です。 [Tripoでの再テクスチャ](tripo-retexture.md)の `lida_retexture_kit.py` も同じ GPL-3.0-or-later です。
+[飾り合わせ](accessory-fit.md)の `lida_accessory_fit.py` と任意パネル `lida_accessory_fit_panel.py` も同じ GPL-3.0-or-later です。パネルはそのセッションだけ登録するスクリプトで、導入や設定の保存は行いません。 [貫通の検査](penetration-check.md)の `lida_penetration_check.py` も同じ GPL-3.0-or-later です。 [5つの検査](automated-checks.md)の `lida_vrm_check.py`・`lida_rigid_group_check.py`・`lida_shape_key_sweep.py`・`lida_evidence_manifest.py`・`lida_reference_check.py` も同じです。 [手の関節の配置](hand-rig.md)の `lida_hand_rig.py` も同じ GPL-3.0-or-later です。 [肘・膝の補助の骨](mesh-weight.md)の `lida_joint_check.py` と[二次揺れ](secondary-motion.md)の `lida_spring_check.py` も同じ GPL-3.0-or-later です。 [オートリグの返却の取り込み](tripo-autorig.md)の `lida_rig_return.py` も同じ GPL-3.0-or-later です。 [二次揺れ](secondary-motion.md)の `lida_spring_build.py` も同じ GPL-3.0-or-later です。 [曲がるメッシュ](mesh-weight.md)の `lida_pose_stretch.py` も同じ GPL-3.0-or-later です。 [Tripoでの再テクスチャ](tripo-retexture.md)の `lida_retexture_kit.py` も同じ GPL-3.0-or-later です。Step 8 用の `lida_facial_builder.py` も同じ GPL-3.0-or-later です。
 
 モデル・画像・動画を制作するだけなら、その成果物へのクレジットは不要です。文書や指示を組み込む公開アプリ・新Skillsの出典は[利用区分](usage-and-attribution.md)を引き継ぎます。
