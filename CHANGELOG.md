@@ -4,6 +4,10 @@
 
 次の変更は「何が困ったか・どう直したか・確認範囲」を短く追記する。
 
+- TripoMCP の Smartmesh P2.0（`quad=true`）生成時に `face_limit` を省略すると既定 `5,000` クワッドで目・口・指・服の細部が粗くなる問題を防ぐため、`input-materials.md`・`part-generation.md`・`ai-instructions.md`（日英）へ部位別の標準目安（頭部［髪あり］`20,000〜25,000`・全身［体＋衣装］`20,000〜25,000`・小物/下着単体 `3,000〜8,000` クワッド、最終予算超過時は仕上げ前の `poly-optimize` で非保護部位を減面）を明記し、`publication-manifest.json` を更新した（確認範囲: 日英対応・改行コード維持・`validate.py`・`unittest` 全件・`build_package.py` 合格）。
+
+- 2D イラスト調のハードセルルック（暖色シフト 2 段ハードセル影・髪/小物の帯状セルハイライト・シャープリム・AO クリース暗化・顔/目/睫毛/透過を除外した色付きインク輪郭線）を Blender で非破壊構築できる同梱スクリプト `skills/lida-avatar-workflow/scripts/lida_cel_toon.py`（GPL-3.0-or-later・numpy 計算核）と回帰テスト `tests/test_cel_toon.py`（5 件）を追加し、`shader-setup.md`・`model-tools.md`（日英）および `publication-manifest.json` を更新した（確認範囲: `validate.py`・`unittest` 全件・`build_package.py` 合格・純 ASCII・`save_mainfile`/`unlink(` 非含有。実 Blender シーンでの描画比較は未確認）。
+
 ## 1.17.0 — 2026-12-09
 
 - Studio `v1.5.0`〜`v1.5.5` で導入した工程を Skills 本体へ同期するため、`expression-sheets.md`（日英）へ Step 8 での「2D アニメ風 3D キャラクターベース＋多角度（正面・斜め 45°・真横 90°）表情シート」と任意のノーマル／デプス視覚ガイド（視覚参照専用・数値マップ直接適用禁止）を追記し、`part-generation.md`（日英）へ Smartmesh 投入用のグレースケール 3D クレイ三面図（形と色の分離）および任意の下着 3D 生成・着せ付け（単体 3D アセット三面図 → Tripo 3D 化・既定下のみ／任意上下両方）と 4 監査ゲート（`lida_cloth_fit.py inspect`・外衣装貫通 0・2 モード多視点＆裏面非表示・リグ後股関節曲げ）を追記、あわせて配布版を `1.17.0` へ更新した（確認範囲: 日英対応・改行コード維持・`validate.py`・`unittest` 全件・`build_package.py` 合格）。

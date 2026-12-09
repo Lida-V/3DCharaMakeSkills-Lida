@@ -23,7 +23,7 @@ Add this even to local corrections:
 At production start, put the [quality proposal/reasons](quality-goals.md), stage order, five-area diagnosis and necessary corrections, permitted changes, exit conditions, and deliverables into the [production plan](production-plan.md). At each stage, briefly state the target, how to assess it, and conditions for proceeding, carrying forward existing direction.
 
 - Accepted reference mesh and art. The newest candidate is not necessarily the reference.
-- When generating a new 3D model with TripoMCP, always generate it with **Smartmesh P2.0** in a **T-pose**.
+- When generating a new 3D model with TripoMCP, always generate it with **Smartmesh P2.0** in a **T-pose**, and explicitly set `face_limit` (`quad=true`) instead of leaving the 5,000-quad default (baseline: head `20,000–25,000`, full body `20,000–25,000`, standalone accessories/underwear `3,000–8,000` quads).
 - For a new moving humanoid, [FBX/Tripo auto-rigging](tripo-autorig.md): actual upload FBX within 150 MB, VRM 1.0 skeleton setting, input/received versions, preservation results, and subsequent rig adjustment.
 - [Expression sheets and individual images](expression-sheets.md): match neutral-face version, required patterns, and character's left/right; generate/compare missing images within the initial plan.
 - Front/side/oblique images under matching conditions, plus close-ups/wireframes of the issue.

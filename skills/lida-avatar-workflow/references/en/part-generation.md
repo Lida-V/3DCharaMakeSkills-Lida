@@ -97,6 +97,7 @@ Keep the T-pose (palms down), and do not change the shape, colors, or patterns.
 ## 4. Generate in 3D
 
 - For new generation, follow the required conditions in [inputs](input-materials.md) (Smartmesh P2.0, T-pose → Smart UV → 2K texture).
+- **Per-part `face_limit` targets for Smartmesh P2.0 (`quad=true`)**: omitting `face_limit` defaults to `5,000` quads, which leaves eyes, mouth, fingers, and outfit details too coarse. Specify `face_limit` explicitly using these baselines unless the user requests different values: **head with hair: `20,000–25,000` quads**, **full body (body + outfit): `20,000–25,000` quads**, and **standalone accessories / underwear: `3,000–8,000` quads**. If the assembled model exceeds the final triangle budget (e.g., VRChat PC 70,000 / Quest 20,000), run `lida_model_tools.py poly-optimize` before export to decimate unprotected parts while strictly preserving face, hands, shape keys, and `LW_StrandUV`.
 - Before generating, tell the user the number of items and the cost estimate. The cost per item changes with settings, so base the estimate on actual values rather than a low guess. There is a limit on how many can be sent at once.
 - Store received files as originals, and record which input images and settings produced them.
 

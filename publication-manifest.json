@@ -289,7 +289,9 @@
     "skills/lida-avatar-workflow/assets/model-reference/fighter/MODEL-TERMS.md",
     "skills/lida-avatar-workflow/assets/model-reference/fighter/reference-manifest.json",
     "skills/lida-avatar-workflow/scripts/lida_facial_builder.py",
-    "tests/test_facial_builder.py"
+    "tests/test_facial_builder.py",
+    "skills/lida-avatar-workflow/scripts/lida_cel_toon.py",
+    "tests/test_cel_toon.py"
   ],
   "asset_sha256": {
     "skills/lida-avatar-workflow/assets/actual-knee-bend.png": "bab57a7ad833fadea8c9154e9cd6ed4692d911e8c70a9c66d24feac4538ef5e4",
@@ -406,7 +408,8 @@
     "skills/lida-avatar-workflow/scripts/lida_pose_stretch.py": "GPL-3.0-or-later",
     "skills/lida-avatar-workflow/scripts/lida_retexture_kit.py": "GPL-3.0-or-later",
     "skills/lida-avatar-workflow/scripts/lida_cloth_fit.py": "GPL-3.0-or-later",
-    "skills/lida-avatar-workflow/scripts/lida_facial_builder.py": "GPL-3.0-or-later"
+    "skills/lida-avatar-workflow/scripts/lida_facial_builder.py": "GPL-3.0-or-later",
+    "skills/lida-avatar-workflow/scripts/lida_cel_toon.py": "GPL-3.0-or-later"
   },
   "visible_provenance": {
     "name": "Lida",
@@ -501,7 +504,7 @@
       {
         "source": "skills/lida-avatar-workflow/references/ai-instructions.md",
         "translation": "skills/lida-avatar-workflow/references/en/ai-instructions.md",
-        "source_sha256": "44daf0cbf67f1ff989f5f0de68dc8ea0554373eb5e0de65e019c47f9ea5ad304"
+        "source_sha256": "d672c69ffe1aef16476913bd1b5dfef090c1851748e51e3e02571cf9c446e152"
       },
       {
         "source": "skills/lida-avatar-workflow/references/cross-engine-look.md",
@@ -546,7 +549,7 @@
       {
         "source": "skills/lida-avatar-workflow/references/input-materials.md",
         "translation": "skills/lida-avatar-workflow/references/en/input-materials.md",
-        "source_sha256": "f164e203073ae11af63e5f60fb9f85c87966e4feabcb1de13c82d8c0f3bf2731"
+        "source_sha256": "8dc2c602bf2a62c4931b1ff1a556d9503889037c9ab3bc5c7cfd867a176f9ec1"
       },
       {
         "source": "skills/lida-avatar-workflow/references/knee-edge-placement.md",
@@ -576,7 +579,7 @@
       {
         "source": "skills/lida-avatar-workflow/references/model-tools.md",
         "translation": "skills/lida-avatar-workflow/references/en/model-tools.md",
-        "source_sha256": "268c91525ca8655ca5a6cba77ae0772e7a753dc588ef834baba336b24e33d531"
+        "source_sha256": "a60f742c263fa8735dd0d15d4bbbb2a8ac7ea1bcbba2a581a5f04b82c3ce407a"
       },
       {
         "source": "skills/lida-avatar-workflow/references/mouth-shapes.md",
@@ -611,7 +614,7 @@
       {
         "source": "skills/lida-avatar-workflow/references/shader-setup.md",
         "translation": "skills/lida-avatar-workflow/references/en/shader-setup.md",
-        "source_sha256": "395cece0ea6c2ba9a79cd5b6f788fc6e7f4e5ab6a151e475fcf1d456cffca770"
+        "source_sha256": "dc5f1530f80fc1f7b664b85ffb4a8deca8a23f4f8131322c94ce15cec3e47064"
       },
       {
         "source": "skills/lida-avatar-workflow/references/skirt-hidden-modeling.md",
@@ -706,7 +709,7 @@
       {
         "source": "skills/lida-avatar-workflow/references/part-generation.md",
         "translation": "skills/lida-avatar-workflow/references/en/part-generation.md",
-        "source_sha256": "d7d3d1777bfc918862a098d24c7cefd35449bcbabfb5020e0aa6b661c07d9e16"
+        "source_sha256": "4fa96d9bad8495e39cfb3bd0e0eadd2edf66f55d09e623727bf62747604b57e5"
       },
       {
         "source": "skills/lida-avatar-workflow/references/tripo-retexture.md",

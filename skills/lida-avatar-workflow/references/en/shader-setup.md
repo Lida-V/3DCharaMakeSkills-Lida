@@ -45,6 +45,10 @@ For differences, use [appearance adjustment by destination](cross-engine-look.md
 - See the shader's README for usage, the list of inputs, and its LICENSE. No rights to the character images are granted.
 - **Replace the glow colors for each character.** The colors of the hair outline glow and the aurora come from color ramps inside the node group (`GlintRamp`, `AuroraRamp`), and the defaults are one particular character's palette. For another character, replace the ramps in the Blend after applying the shader with colors taken from its outfit, eyes and accessories (the shader code is not changed). When the colors do not fit, do not escape by raising whiteness to wash them out. To spread the light, raising only the bloom strength blows it out to white, so give the bloom itself a color (`Tint` and `Saturation` of the Glare node). The hair can look a different color only in frames where an aurora band passes; then list the material inputs and lower the band strength for the shot only.
 
+## Bundled illustration hard-cel toon builder (`lida_cel_toon.py`, optional)
+
+When you want a crisp 2D illustration cel look in Blender—warm-shifted 2-band hard-cel shadows, stepped ribbon specular highlights on hair and props, sharp rim lighting, subtle AO crease darkening, and color-tinted inverted-hull ink outlines—use the bundled `lida_cel_toon.py` ([model tools](model-tools.md)). It automatically classifies material roles (`face`, `hair`, `cloth`, `prop`, `eye`, `eyelash`), excludes Solidify outlines from face/eye/eyelash/transparent layers, and writes a new `.blend` non-destructively (optional alongside `LidaAngelToon` and standard PBR).
+
 ## Updates and attribution
 
 Record the version, presets, and your material changes, and update a recoverable copy. Check primitives → model comparisons under matching conditions → save and reopen. Do not reuse an old-version video as verification of a new version.
