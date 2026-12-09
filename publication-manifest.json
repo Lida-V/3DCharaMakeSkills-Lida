@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "version": "1.16.0",
+  "version": "1.17.0",
   "status": "distribution-ready",
   "scope": "Production skill, methods, diagrams, helpers, and a reference-model component included in the official complete distribution ZIP. Source checkout stores pinned acquisition metadata; reference dance and other models are excluded.",
   "visual_review_required": true,
@@ -446,7 +446,7 @@
       {
         "source": "README.md",
         "translation": "README.en.md",
-        "source_sha256": "a2bcf33178a30c65403afb94bf33c1746c0584ef6d01d9ba54e20558a03daf54"
+        "source_sha256": "cc4a81fb128b8bed2136f7447b16a8f752b2c8c77985fb2bb37d0193f61ff0ff"
       },
       {
         "source": "UPDATING.md",
@@ -521,7 +521,7 @@
       {
         "source": "skills/lida-avatar-workflow/references/expression-sheets.md",
         "translation": "skills/lida-avatar-workflow/references/en/expression-sheets.md",
-        "source_sha256": "cb31608c314f316312c50e39f4a3e6fff271cf11f4912c2251faf9325c400256"
+        "source_sha256": "96f5d0bd694307a5d1b8356f0964b9ec4fcab7f8f4d3ccbaac4d0e4b75151c2f"
       },
       {
         "source": "skills/lida-avatar-workflow/references/eye-modeling.md",
@@ -706,7 +706,7 @@
       {
         "source": "skills/lida-avatar-workflow/references/part-generation.md",
         "translation": "skills/lida-avatar-workflow/references/en/part-generation.md",
-        "source_sha256": "c7ecca7c9a5e08e466ec1c28729dc5863083152ce649c1966f287f2c044560d5"
+        "source_sha256": "d7d3d1777bfc918862a098d24c7cefd35449bcbabfb5020e0aa6b661c07d9e16"
       },
       {
         "source": "skills/lida-avatar-workflow/references/tripo-retexture.md",

@@ -4,6 +4,10 @@
 
 次の変更は「何が困ったか・どう直したか・確認範囲」を短く追記する。
 
+## 1.17.0 — 2026-12-09
+
+- Studio `v1.5.0`〜`v1.5.5` で導入した工程を Skills 本体へ同期するため、`expression-sheets.md`（日英）へ Step 8 での「2D アニメ風 3D キャラクターベース＋多角度（正面・斜め 45°・真横 90°）表情シート」と任意のノーマル／デプス視覚ガイド（視覚参照専用・数値マップ直接適用禁止）を追記し、`part-generation.md`（日英）へ Smartmesh 投入用のグレースケール 3D クレイ三面図（形と色の分離）および任意の下着 3D 生成・着せ付け（単体 3D アセット三面図 → Tripo 3D 化・既定下のみ／任意上下両方）と 4 監査ゲート（`lida_cloth_fit.py inspect`・外衣装貫通 0・2 モード多視点＆裏面非表示・リグ後股関節曲げ）を追記、あわせて配布版を `1.17.0` へ更新した（確認範囲: 日英対応・改行コード維持・`validate.py`・`unittest` 全件・`build_package.py` 合格）。
+
 - 目元・まぶたの形状修正と閉眼同期でのつまずき（3 軸平滑化や Taubin 逆膨張による折れ・戻り、別オブジェクト睫毛の固定座標移動による二重睫毛・厚み潰れ、UV インペイント時の下睫毛巻き込み、眼窩裏壁削除後の浮遊片残り等）を防ぐため、`lida_facial_builder.py` へ `smooth-eyelid-depth`（X/Z 厳密不変・奥行き Y 軸のみ外側方向限定の純 Laplacian 平滑化）および `blink-key --sync-eyelash-objects`（共通変位場 `evaluate_blink_field_on_points` による別オブジェクト睫毛同期）と回帰テスト 2 件を追加し、`eye-modeling.md`・`expression-adjustment.md`・`texture-touchup.md`・`model-tools.md`（日英）および `publication-manifest.json` を更新した（確認範囲: `validate.py`・`unittest` 全件・`build_package.py` 合格・純 ASCII・改行コード維持。実 Blender シーンでの適用は未確認）。
 
 - `lida_facial_builder.py eyelash-ribbon` でクワッド単位の個別反転や曲率のある目尻ウイングの接線回り込みにより一部面が裏返り `eye-audit` で `eyelash_inverted_normals` が出る不具合を修正し、入力開口縁の単調整列・目尻接線の前向き安全クランプ・上下 2 段の統一巻き順（隣接フリップ 0）により左右鏡映を含めて全クワッド法線が前向き外向きになるよう改善、`tests/test_facial_builder.py` へ `lida_model_tools.audit_eye_meshes_data` との結合回帰テスト（`eyelash_issues == []`・`inverted_normal_ratio == 0.0`・`normal_flip_ratio == 0.0`）を追加した（確認範囲: `validate.py`・`unittest` 全件・`build_package.py` 合格）。

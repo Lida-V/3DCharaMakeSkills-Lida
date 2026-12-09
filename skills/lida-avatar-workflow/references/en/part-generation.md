@@ -31,7 +31,7 @@ The goal of this stage is that **every part sits at the same scale, position, an
 | Head | Generate a with-hair head separately (part segmentation is optional: when used, split into hair, face, and hair ornaments) and fill in the hidden scalp. Make a without-hair head when skipping part segmentation or when a separate reference for the face or skull shape is needed ([three-view and head/hair composition](multiangle-threeview.md)) |
 | Long or tied hair | Separate from the head. Decide first where it joins the head hair. Finish splitting hair into parts before [splitting it into strands with Kanzashi](hair-workflow.md#split-generated-one-piece-hair-into-strands-with-kanzashi) (do not split or join after per-strand UVs are made) |
 | Large clothing parts (sleeves, hems, outerwear) | Make them with the body first; generate separately only what does not fit. See also [base body, clothing, outerwear stages](input-materials.md#materials-to-prepare) |
-| Accessories | Generate each from a single standalone reference image. When the same accessory was also generated fused into the body, remove it from the body when attaching. When there are many, generate them together on one sheet and split them by cluster after receiving |
+| Accessories | For hair ornaments, large ribbons, dangling items, and other ornaments that need to be separate, generate each from a single standalone reference image. When the same accessory was also generated fused into the body, remove it from the body when attaching. When there are many, generate them together on one sheet and split them by cluster after receiving. **Tight skin-hugging slim accessories such as chokers may be generated already attached to the body or neck** to avoid post-fit floating or sinking (still verify zero hollows behind them during the neck-join audit) |
 | Weapons and props | Manage in a folder and version separate from the character |
 
 - When retexturing, rigging, or outfit swaps refer to a "part", they mean **an object**. Clothing generated as one with the body is not a part just because its material is separate. Show in a list whether it was split into its own object.
@@ -59,6 +59,7 @@ The goal of this stage is that **every part sits at the same scale, position, an
 - Put every view in the T-pose (palms down). Even head-only views keep the same face direction and expression as the full-body view.
 - Do not make expression references as three-views; make them separately with [expression sheets and individual images](expression-sheets.md).
 - Both the full body and the head include a neck, so decide which neck to keep before assembly ([joining head and body](head-neck-join.md)).
+- **Grayscale 3D clay three-view for Smartmesh input (shape/color separation, recommended)**: Alongside the color three-view (canonical design and palette reference), edit-generate a matched-scale, matched-position **smooth grayscale 3D clay-render three-view** (plain light background, no surface prints, baked shadows, or 2D highlights) and feed the grayscale 3D view into Smartmesh P2.0 3D mesh generation. This avoids carving 2D patterns or shading into the mesh geometry; use the original color three-view later when texturing (`tripo-retexture.md`).
 
 ## 3. Generate the parts
 
@@ -153,6 +154,19 @@ blender --background --factory-startup --disable-autoexec --python lida_cloth_fi
 - Tabulate not only penetration but also **floating** (distance to the partner) for each part. Zero penetration does not mean the part is attached.
 - Render close-ups from the front, side, top, bottom, and back, with views that hide foreground parts as well.
 - List whether clothing and accessories are separate objects from the body, and which parts will be retextured.
+
+## 8. Optional: Generating, fitting, and auditing underwear in 3D
+
+When adding separate underwear (shorts, spats, innerwear, etc.) under skirts or dynamic outfits, run this optional workflow together with all four audits:
+
+1. **Standalone 3D-asset three-view -> 3D generation**: Generate a standalone 3D-asset three-view of underwear matching the character's palette and outfit design (FRONT / 3/4 or SIDE / BACK, no human body, plain light background, with color and texture) using a supported image model, then generate the 3D mesh with Tripo.
+2. **Wear scope (bottom-only by default)**: Even when a top-and-bottom set is generated in the three-view, when the top is hidden by outer clothing, convert and fit **only the bottom** by default (fit both top and bottom only when explicitly needed).
+3. **Body fitting**: Align to the base body and use `lida_cloth_fit.py` (`push-out` / `conform` / `inspect`) to eliminate penetration and excessive floating across the waist, hips, groin, and thighs.
+4. **Four audit gates**:
+   - Mechanical body-fit check (`lida_cloth_fit.py inspect`: zero penetration, zero excessive floating).
+   - Zero penetration of underwear through outer clothing (`lida_penetration_check.py`).
+   - Two-mode multi-angle visual check—both outer-clothing hidden (body + underwear only) and clothed—including low upward angles under backface culling (zero inverted normals, zero rim floating at waist/leg openings, zero crotch hollows).
+   - After rigging (Step 5 / 7), match `Hips` / `UpperLeg` weights to the base body and confirm zero penetration or tearing in hip-bend poses (leg raise, spread, crouch).
 
 ## Troubleshooting
 

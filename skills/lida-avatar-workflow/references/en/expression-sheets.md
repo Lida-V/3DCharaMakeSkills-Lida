@@ -51,6 +51,13 @@ Provide a mapping of baseline version, ID, angle, changed regions, and fixed reg
 
 For fixed-jaw mouth shapes, add “Change only the mouth region; preserve the jaw bone, jaw outline, and everything outside the mouth.” If a full-emotion target moves mouth/brows, do not mix those changes into the fixed-region conditions of a wink-only key.
 
+## Optional: 2D anime-style 3D-based multi-angle expression sheets and depth/normal visual guides in Step 8
+
+Exaggerated 2D illustration expressions (extreme eye scaling, mouths floating past the face contour, or inconsistent side profiles) are prone to break when reproduced as 3D shape keys. Creating expression sheets in **Step 8** after the 3D base head is ready is an effective optional workflow (enable selectively due to generation cost):
+
+- **2D anime-style 3D character base + multi-angle views (front, 45° diagonal, 90° side)**: Generate expression sheets in a consistent 2D anime-style 3D render style grounded in the actual 3D base head across front, 45° diagonal, and 90° side angles. Having side and diagonal views stabilizes upper-lip lead, chin profiles, cheek indentation in pursed mouths, and closed-eyelid curvature.
+- **Optional normal / depth visual guide sheets**: When using a supported image model (such as Nanobanana3), you may optionally generate normal/depth-style guide sheets to inspect volume and curvature (cheeks, eyelids, lip contour). Because AI-generated maps are not exact geometric normal vectors or metric depth values, **never apply or bake them directly into Blender Normal Maps or Displace modifiers—use them strictly as visual sculpting references**.
+
 ## Request for full production
 
 > Include baseline neutral-face selection, a required-expression list, and expression-sheet/individual-image generation and review in the initial production plan. Select mouth shapes, ordinary blink, left/right winks, and required emotions from the use case, and map baseline version, ID, angle, moving regions, and fixed regions. Once images are ready, make 3D references only for needed patterns and local keys on one baseline face. Reuse adequate references/keys. Report approval of the image sheet separately from acceptance of 3D, intermediate motion, saved files, and the destination.
