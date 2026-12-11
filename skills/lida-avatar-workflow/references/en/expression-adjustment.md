@@ -8,6 +8,8 @@ Complete eyeball geometry (sphere, iris, sclera, fixed line layers, gaze) and **
 
 ## Choosing the expression level (settled in the expression stage)
 
+When building a new rig under the built-in-driver policy below, check that the new drivers meet its `SCRIPTED = 0` target. When inspecting an existing model, inventory its driver types and test what they control before editing. Studio’s Elyse reference r2 has 242 expression drivers of type `SCRIPTED`. Preserve those drivers and verify the expressions they drive when reopening the model.
+
 Choose how far to build expressions in this stage to match the use and destination. The default is **standard expressions**; do not apply a heavier setup than needed automatically.
 
 | Expression level | Use | Setup and approach |
@@ -36,12 +38,16 @@ If images are missing, start with [expression sheets and individual images](expr
 
 ## Separate problems before editing
 
+Before locking the basic expressions, match the neutral model and approved face reference in angle and scale. Compare the nose, mouth and chin spacing from the front, then the cheek contour from each mouth corner to the jaw in three-quarter view. If the neutral shape needs correction, check it again before building the vowels and smile.
+
 1. If the neutral face lacks the intended roundness, diagnose the baseline instead of hiding it with expressions. Fix it first when it falls within the full-production scope. For a local request such as a wink with a fixed baseline, preserve the neutral face and show local options and their limits.
 2. Distinguish folded faces, painted lines, normal artifacts, and exposed cavity interiors using plain color, part colors, and backface views.
 3. Build keys on one baseline mesh. Do not transfer vertex indices or whole-face deltas from independently generated faces.
 4. Specify the changing region and the band where displacement fades to zero. Revalidate old keys transferred to a new baseline face.
 
 ## Eye closure
+
+For rigs with eyelid bones, test the bones alone first, then the finished blink through its normal control. At half and full closure, inspect the skin rims, lash roots and visible eyeball separately from the front, 45° and 90°. Hide the lashes briefly and measure any gap between the upper and lower skin rims at the inner, middle and outer lid. Record which control and side produced a gap, a fold or exposed eyeball.
 
 Ordinary blinking and a smiling one-eye closure serve different purposes. The [wink workflow](wink-closure.md) splits only the eye region of a smiling closure from the same baseline into left/right keys, preserving the mouth, brows, opposite eye, and ordinary blink. Repair the source smiling closure line and intermediate motion before splitting if needed.
 
@@ -75,6 +81,8 @@ The shared Japanese diagram illustrates a possible white-band cause: mismatched 
 - A “no holes” finding depends on sampling detail. Reinspect suspicious intervals with close-ups and finer intermediate values.
 
 ## Sad and gentle eyes
+
+For each emotion, compare the neutral face with the expression at 50% and 100% using the same full-face framing. Record which emotion you read at each strength, then inspect the eyes close up. For sadness, check how far the outer corners drop, how much iris the lower lids cover and whether the gaze shifts as intended.
 
 - Specify inner corner, center, outer corner, and a smooth curve between them instead of deriving height only from a fixed fraction of available closure.
 - Lowering only the outer corner often makes the contour unnatural. Preserve the original curvature and adjust its height relative to the inner region.
