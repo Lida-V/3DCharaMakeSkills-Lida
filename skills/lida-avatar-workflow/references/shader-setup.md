@@ -1,5 +1,7 @@
 # LidaAngelToonの取得と使い分け
 
+[モデル専用トゥーンの新規構築](model-toon.md)が通常の制作手順です。以下の別配布版は比較や明示指定の際に参照します。
+
 [日本語](shader-setup.md) · [English](en/shader-setup.md)
 
 [LidaAngelToon](https://github.com/Lida-V/LidaAngelToon)はシェーダーの別リポジトリです。モデル制作の方法を使うだけなら取得は不要。使う見た目とソフトに合わせて選びます。

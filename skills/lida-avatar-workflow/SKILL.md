@@ -21,7 +21,7 @@ Lida制作の試行錯誤から、再利用できる判断と具体的な指示�
 
 [利用区分・表記例・補助ツール](references/usage-and-attribution.md)と同梱[LICENSE](LICENSE)・[NOTICE](NOTICE.md)を使う。読むだけで別プロジェクトへ自動書込みせず、公開物を作る依頼の範囲で出典を保持する。参考ダンスFBXや変換参考モーションは配布物へ含めない。
 
-シェーダーが必要な時だけ[別配布のLidaAngelToon](references/shader-setup.md)を確認する。Skillsの利用に必須化せず、未実装のUnity／UE対応を約束しない。
+材質仕上げでは原画、UV、使用先から[モデル専用のトゥーンシェーダー](references/model-toon.md)を新規構築する。既存プリセットは比較用とし、[別配布のシェーダー](references/shader-setup.md)は指定時だけ確認する。[口周りの頂点補正](references/mouth-topology.md)は選択時だけリグ前に行う。
 
 [完成モデルの参照手順](references/model-reference.md)に従い、同梱のチャイナ和服新キャラr35を、形・骨・ウェイト・材質・表情・揺れの関係を読む構成要素として使う。保存場所は`assets/model-reference/china-wafuku/ChinaWafuku-Reference-r35.vrm`。必要な部位の制作依頼で構造を観察し、読むだけでモデル処理や環境変更を始めない。モデル本体の再配布・改変による販売は禁止なので、モデルを含む一式ZIPは再配布しない。資料・コードだけを分けた利用・配布は従来の各条件に従う。[モデル専用条件](assets/model-reference/china-wafuku/MODEL-TERMS.md)を確認する。 フェイシャルリグ（操作用の骨・ドライバー・シェイプキー）を読むときは、同梱のエリースのBlend（`assets/model-reference/elyse/Elyse-Reference-r1.blend`）を使う。条件は同じ内容の[専用条件](assets/model-reference/elyse/MODEL-TERMS.md)。
 

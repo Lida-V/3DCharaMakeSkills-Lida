@@ -1,5 +1,7 @@
 # Getting and choosing LidaAngelToon
 
+[Build a custom toon shader](model-toon.md) for a new model. The following package is optional for comparison or explicit requests.
+
 [Japanese original](../shader-setup.md)
 
 [LidaAngelToon](https://github.com/Lida-V/LidaAngelToon) is a separate shader repository. You do not need it to use this model-making workflow. Choose it for the appearance and software you need.

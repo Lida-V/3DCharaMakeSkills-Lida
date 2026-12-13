@@ -83,7 +83,7 @@ This production started from a sphere, recessed only the iris center, and blende
 
 Separate **recess depth, width, and return width to the sclera**. If the profile looks like a sudden step or thin plate, check transition width and sectional curvature as well as depth. Compare while preserving front iris position, UVs, rotation center, and lid clearance.
 
-The cornea is optional. A Blender prototype placed a thin transparent reflective surface only over the iris; it was not a thick refractive volume. Adjust reflection strength, roughness, and mask extent separately. Compare with no cornea to ensure original iris color/highlights do not change too much.
+When building the transparent lens (L2), cover the **entire globe including the sclera** with one continuous thin surface. Keep the rim hidden throughout the gaze range. Disable outlines and shadows and compare with L2 hidden. See [eye corners, jaw width and lens checks](face-form.md).
 
 **The Elyse example (a setup taken through to VRM)**: the iris was recessed, and a transparent lens dome floating 0.35 mm off the sclera and +0.5 mm over the iris was layered wide enough to cover the sclera and iris. Generated eyeballs are not always spheres (18-22 mm from the center), so the dome was not built as a sphere but as the eyeball surface offset outward (a sphere cut into the face). A closed eyelid sits only 0-0.4 mm from the sclera, so the dome was built in the open-eye shape and collapsed by a flattening key (`Lens_Flat`) linked to the eye-closing keys. In VRM it was set to MToon transparent (opacity 0.07) and exported without becoming a white disk. As an alternative when the destination cannot reproduce the cornea's look, another production **excluded the cornea and let the eye image supply the visible iris/pupil** (it appeared as a white disk in VRM). In either setup, record how the working model and the export model differ.
 
@@ -131,8 +131,8 @@ The shared Japanese diagram is an original schematic, not a real mesh or finishe
 
 | Layer | Construction | Attached to |
 | --- | --- | --- |
-| L1 Eyeball | Front part of a sphere only. The sphere passes slightly behind the floor; its center is the eye bone. Project the eye image from the front | Eye bone |
-| L2 Glass sphere | Same center, slightly larger radius. Transparent with a weak gloss | Eye bone |
+| L1 Eyeball | Closed globe including the sclera. Center on the eye bone and project the eye image from the front | Eye bone |
+| L2 Transparent lens | Continuous shell over all of L1 with soft gloss and no outline | Eye bone |
 | L3 Upper-lid shadow | A dark band fading downward from the lid line, placed at a radius between L2 and L4 | Head |
 | L4 Highlights | The outermost white surface: a large ellipse and a small dot. Opacity falls toward the edge | Eye bone |
 
@@ -182,7 +182,7 @@ Findings:
 
 Constructions used in another production. All optional. The indentation and transparent dome are the setup taken through to VRM in the Elyse example (section 3).
 
-- **Indentation and transparent dome**: indent the iris region (section 3) and add a transparent dome slightly wider than the opening, covering out to the sclera and bulging slightly around the iris. It takes the place of the L2 glass sphere.
+- **Recessed iris and lens**. Shape the dome as a smooth bulge in the full L2 shell. Keep the surface continuous across the iris boundary.
 - **Gap-closing surfaces**: the inside of the head or background can show through the gap between lid edge and eyeball as a hole (especially on large-eyed models, where this is a standard safeguard in sections 1 and 7 rather than purely optional). Add an inner wall on the head side from the lid edge to the eyeball, and a sclera-colored shell around the sides and back of the eyeball. Seen from straight to the side, the view can cross the head and exit through the other eye's gap, so stand a sclera-colored partition on the nasal side of the eyeball. For the inner-wall color, see the "Eyeball looks set back when seen from the side" row in the failure table.
 - **Eyes that glow in dark scenes**: inside the material, add emission to the iris only, according to scene darkness. Read darkness from the key-light strength and the background brightness. The eye sits in the shadow of bangs and the dome, so do not measure light arriving at the surface. Separate the iris by image saturation and leave the sclera unlit. Expose strength, the brightness where glow begins, and an overall multiplier as adjustable values. This is an authoring-software material; rebuild it in the destination.
 
@@ -252,7 +252,7 @@ To prevent bangs-dragging and flat-skin-color paint-over accidents when parts ar
 
 When rebuilding a generated flat-plate eye, add the following.
 
-> Check with a front-depth cross-section whether the eye is a painted plate. If it is, select only the sclera floor and the iris plate by step depth and remove them, then rebuild the eye as layers: eyeball (front part of a sphere wide enough for the opening and max gaze, centered on the eye bone), glass sphere, upper-lid shadow (fixed to the head), and highlights (separate parts with faded edges). For large eyes, also build the inner socket wall, sclera-colored shell, and nasal partition if needed so no hole appears in oblique, side, gaze, or surprise views under backface culling. Keep the eye image exactly as it looks now and repair only the missing parts. If iris size should change with expressions or highlights should tremble with emotion, show the proposed factors and tremble patterns in a table and confirm in images that the highlight is visible in each expression. Report separately what works only in the authoring software (glass material, driver expressions) and what carries to the destination (keys, expression bindings).
+> Check with a front-depth cross-section whether the eye is a painted plate. If it is, select only the sclera floor and the iris plate by step depth and remove them, then rebuild the eye as layers: eyeball (closed globe with sufficient sclera for maximum gaze, centered on the eye bone), a continuous lens over the whole globe, upper-lid shadow (fixed to the head), and highlights (separate parts with faded edges). For large eyes, also build the inner socket wall, sclera-colored shell, and nasal partition if needed so no hole appears in oblique, side, gaze, or surprise views under backface culling. Keep the eye image exactly as it looks now and repair only the missing parts. If iris size should change with expressions or highlights should tremble with emotion, show the proposed factors and tremble patterns in a table and confirm in images that the highlight is visible in each expression. Report separately what works only in the authoring software (glass material, driver expressions) and what carries to the destination (keys, expression bindings).
 
 ## Production history and tool limits
 

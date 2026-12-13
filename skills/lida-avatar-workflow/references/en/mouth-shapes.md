@@ -1,5 +1,7 @@
 # Mouth shape keys with a fixed jaw
 
+[Optional mouth mesh simplification](mouth-topology.md)
+
 [日本語 / Japanese](../mouth-shapes.md)
 
 Use this procedure to preserve the face/jaw shape and create mouth shapes only around the mouth. If choosing jaw-driven motion, define its preservation conditions separately. See [expression meshes](expression-adjustment.md) for eyes/emotions and [adjustment methods](adjustment-methods.md) for displacement instructions.

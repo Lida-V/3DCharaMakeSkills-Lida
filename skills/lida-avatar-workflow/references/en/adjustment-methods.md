@@ -6,6 +6,8 @@
 
 Separate causes before choosing displacement, reference axes, and fixed regions. Work on a duplicate that can return to the good original, with comparisons using identical camera, pose, and lighting.
 
+[Three-quarter eye and jaw adjustments and full lens coverage](face-form.md)
+
 ## First six steps
 
 1. Fix the input version, affected region, view, and motion.
