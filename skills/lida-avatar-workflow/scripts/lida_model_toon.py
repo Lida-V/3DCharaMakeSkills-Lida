@@ -4,6 +4,7 @@
 import json
 import math
 import re
+from contextlib import contextmanager
 
 
 def _color(value):
@@ -169,3 +170,60 @@ def toon_candidate(obj, model, profiles):
     return {"source": obj.name, "candidate": copy.name, "materials": built,
             "unverified": ["portrait and silhouette", "lighting sweep", "expressions",
                            "outline masks", "destination shader recreation"]}
+
+def _review_material(mode):
+    import bpy
+    material = bpy.data.materials.new("Expression review " + mode)
+    tree = material.node_tree
+    surface = tree.get_output_node("EEVEE").inputs["Surface"]
+    if mode == "clay":
+        shader = tree.nodes.new("ShaderNodeBsdfDiffuse")
+        shader.inputs["Color"].default_value = (.55, .55, .55, 1)
+    else:
+        shader = tree.nodes.new("ShaderNodeEmission")
+        wire = tree.nodes.new("ShaderNodeWireframe")
+        wire.use_pixel_size = True
+        wire.inputs["Size"].default_value = 1
+        mix = tree.nodes.new("ShaderNodeMixRGB")
+        mix.inputs[1].default_value = (.8, .8, .8, 1)
+        mix.inputs[2].default_value = (.02, .02, .02, 1)
+        tree.links.new(wire.outputs[0], mix.inputs[0])
+        tree.links.new(mix.outputs[0], shader.inputs["Color"])
+    tree.links.new(shader.outputs[0], surface)
+    return material
+
+
+@contextmanager
+def expression_view(obj, mode, slots=None, cache=None):
+    """Temporarily override only the candidate's opaque face slots during review.
+
+    By default use slots with a toon recipe. For hand-built graphs specify
+    opaque slot indices explicitly. Reuse a cache within one Blender session.
+    """
+    if obj.type != "MESH" or obj.mode != "OBJECT" or mode not in ("clay", "wire", "toon"):
+        raise ValueError("Need Object Mode mesh and clay, wire or toon")
+    if slots is None:
+        slots = [i for i, s in enumerate(obj.material_slots)
+                 if s.material and "toon_recipe" in s.material]
+    ids = list(slots)
+    if not ids or any(type(i) is not int or not 0 <= i < len(obj.material_slots)
+                      or not obj.material_slots[i].material for i in ids):
+        raise ValueError("Choose assigned opaque shader slots")
+    if mode == "toon":
+        yield
+        return
+    cache = {} if cache is None else cache
+    if mode not in cache:
+        cache[mode] = _review_material(mode)
+    saved = []
+    try:
+        for i in dict.fromkeys(ids):
+            slot = obj.material_slots[i]
+            saved.append((slot, slot.link, slot.material))
+            slot.link = "OBJECT"
+            slot.material = cache[mode]
+        yield
+    finally:
+        for slot, link, material in reversed(saved):
+            slot.material = material if link == "OBJECT" else None
+            slot.link = link

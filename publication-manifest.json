@@ -493,7 +493,7 @@
       {
         "source": "skills/lida-avatar-workflow/SKILL.md",
         "translation": "skills/lida-avatar-workflow/SKILL.en.md",
-        "source_sha256": "a4a57f19e3547574291a0f39d90401848812304c476bfbf8dcf1e3398cca3076"
+        "source_sha256": "4f352d5967221152d8edf5b39f95a1ab5df6cbbbf959fd4acb6cba4cac0b693c"
       },
       {
         "source": "skills/lida-avatar-workflow/assets/README.md",
@@ -533,7 +533,7 @@
       {
         "source": "skills/lida-avatar-workflow/references/expression-adjustment.md",
         "translation": "skills/lida-avatar-workflow/references/en/expression-adjustment.md",
-        "source_sha256": "5e14af15d64d0ab84a32c37c881824924ad81b9e05f2cd49e06a8862100991cd"
+        "source_sha256": "09852b3d3e18d17fad4ef82bee4844e9407245fbb890007c5e91c24442cb0792"
       },
       {
         "source": "skills/lida-avatar-workflow/references/expression-sheets.md",
@@ -608,12 +608,12 @@
       {
         "source": "skills/lida-avatar-workflow/references/process-index.md",
         "translation": "skills/lida-avatar-workflow/references/en/process-index.md",
-        "source_sha256": "a72f347f51bb446ea3902dd4ac7e3b1da8d682fa31586e743fc2542bbd3ace8e"
+        "source_sha256": "14693bd55f6695ddbf7d31b0780d503c92089642031de146d78487479f2683c3"
       },
       {
         "source": "skills/lida-avatar-workflow/references/production-plan.md",
         "translation": "skills/lida-avatar-workflow/references/en/production-plan.md",
-        "source_sha256": "8473886816fb788b83ddf5f1d92b4cfbee8f9ad7a080c73bec76e67f817b605b"
+        "source_sha256": "106652ac830ff45bb04c90cc0a277813ba1072dbc3c8d3cd7b721948d5dcbae6"
       },
       {
         "source": "skills/lida-avatar-workflow/references/quality-goals.md",
@@ -788,12 +788,12 @@
       {
         "source": "skills/lida-avatar-workflow/references/mouth-topology.md",
         "translation": "skills/lida-avatar-workflow/references/en/mouth-topology.md",
-        "source_sha256": "81aa686cff5bb6dcaf04c38ab1cf7091363c3a494b48dbbd70208ba0bede6f2e"
+        "source_sha256": "233a1a1a4b9c024f42b9866bbb1570c243448c4500f6c7e44c4f62e8ff4b0797"
       },
       {
         "source": "skills/lida-avatar-workflow/references/model-toon.md",
         "translation": "skills/lida-avatar-workflow/references/en/model-toon.md",
-        "source_sha256": "70b4d60d436ac7091f835d1594ddb146de356730fba5868801778242da2896b0"
+        "source_sha256": "e06ebecb426ffef1650cf90cd284e9bf4f891b4b1418ddc51530c7f505f9ee67"
       }
     ]
   },

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Lida
-"""Simplify explicitly marked interiors between lips and cheeks on an unrigged copy."""
+"""Adjust explicitly marked interiors between lips and cheeks on an unrigged copy."""
 
 import math
 
@@ -43,16 +43,21 @@ def _quadrangulate(bm, polygon):
     return result + [polygon]
 
 
-def mouth_candidate(face, region="Mouth_Field", locked="Mouth_Lock",
-                    quads_only=True, max_angle=12):
-    """One conservative pass on a painted patch. Never edit the source or save."""
-    import bpy
-    import bmesh
+def _pre_rig_mesh(face):
     if face.type != "MESH" or face.mode != "OBJECT" or face.data.is_editmode:
         raise ValueError("Expected an Object Mode face mesh")
     mesh = face.data
     if mesh.shape_keys or face.find_armature() or face.modifiers or face.parent_type == "BONE":
         raise ValueError("Inspect only. Use the pre-rig, pre-key base without modifiers")
+    return mesh
+
+
+def mouth_candidate(face, region="Mouth_Field", locked="Mouth_Lock",
+                    quads_only=True, max_angle=12):
+    """One conservative pass on a painted patch. Never edit the source or save."""
+    import bpy
+    import bmesh
+    mesh = _pre_rig_mesh(face)
     if not 0 < max_angle < 90:
         raise ValueError("Invalid local normal tolerance")
     field, fixed = _group(face, region), _group(face, locked)
@@ -151,5 +156,87 @@ def mouth_candidate(face, region="Mouth_Field", locked="Mouth_Lock",
                 "after": len(out.vertices), "removed": len(targets), "protected": len(fixed),
                 "unverified": ["silhouette and UV appearance", "opening and weights",
                                "toon lighting", "target playback"]}
+    finally:
+        bm.free()
+
+
+def support_candidate(face, edge_indices, region="Mouth_Field", locked="Mouth_Lock"):
+    """Insert a midpoint loop through a selected ring of opposite quad edges."""
+    import bpy
+    import bmesh
+    mesh = _pre_rig_mesh(face)
+    field, fixed = _group(face, region), _group(face, locked)
+    if field & fixed:
+        raise ValueError("Protected vertices in the support field")
+    ids = list(edge_indices)
+    if not ids or any(type(i) is not int or not 0 <= i < len(mesh.edges) for i in ids):
+        raise ValueError("Select a complete edge ring")
+    bm = bmesh.new()
+    try:
+        bm.from_mesh(mesh)
+        bm.edges.ensure_lookup_table()
+        edges = {bm.edges[i] for i in ids}
+        if any(not e.is_manifold or e.seam or not e.smooth or e.calc_length() < 1e-8
+               or any(v.index not in field for v in e.verts) for e in edges):
+            raise ValueError("Ring crosses a field boundary, seam or crease")
+        faces = {f for e in edges for f in e.link_faces}
+        pairs = {}
+        for f in faces:
+            cut = [e for e in f.edges if e in edges]
+            if (len(f.verts) != 4 or len(cut) != 2 or not f.smooth
+                    or len({v for e in cut for v in e.verts}) != 4):
+                raise ValueError("Require opposite edges on every smooth quad of a closed ring")
+            pairs[f] = cut
+        # Reject unrelated strips and accidental multi-ring selections.
+        pending = [next(iter(faces))]
+        seen = set()
+        while pending:
+            f = pending.pop()
+            if f not in seen:
+                seen.add(f)
+                pending.extend(other for e in pairs[f] for other in e.link_faces)
+        if seen != faces or len({f.material_index for f in faces}) != 1:
+            raise ValueError("Select one continuous ring on one material")
+        # Interpolate per face so existing split normals elsewhere stay intact.
+        corners = {(poly.index, mesh.loops[i].vertex_index): mesh.corner_normals[i].vector.copy()
+                   for poly in mesh.polygons for i in poly.loop_indices}
+        sources = {v: (v.index,) for v in bm.verts}
+        polygons = {f: f.index for f in bm.faces}
+        mid = {}
+        for edge in sorted(edges, key=lambda e: e.index):
+            ends = tuple(v.index for v in edge.verts)
+            _, v = bmesh.utils.edge_split(edge, edge.verts[0], .5)
+            sources[v] = ends
+            mid[edge] = v
+        for f, (a, b) in pairs.items():
+            new, _ = bmesh.utils.face_split(f, mid[a], mid[b])
+            polygons[new] = polygons[f]
+            if any(len(q.verts) != 4 or q.calc_area() < 1e-14 for q in (f, new)):
+                raise ValueError("Invalid support quad")
+        bm.verts.index_update()
+        bm.faces.index_update()
+        verts = [sources[v] for v in bm.verts]
+        parents = [polygons[f] for f in bm.faces]
+        out = mesh.copy()
+        bm.to_mesh(out)
+        out.update()
+        restored = []
+        for poly in out.polygons:
+            fi = parents[poly.index]
+            for vi in poly.vertices:
+                ends = verts[vi]
+                normal = corners[fi, ends[0]]
+                if len(ends) == 2:
+                    normal = (normal + corners[fi, ends[1]]).normalized()
+                restored.append(normal)
+        out.normals_split_custom_set(restored)
+        candidate = face.copy()
+        candidate.data = out
+        candidate.name = face.name + "_MouthSupport"
+        bpy.context.collection.objects.link(candidate)
+        return {"source": face.name, "candidate": candidate.name, "before": len(mesh.vertices),
+                "after": len(out.vertices), "added": len(mid), "protected": len(fixed),
+                "unverified": ["loop placement and lip volume", "opening and weights",
+                               "UV and toon appearance", "target playback"]}
     finally:
         bm.free()

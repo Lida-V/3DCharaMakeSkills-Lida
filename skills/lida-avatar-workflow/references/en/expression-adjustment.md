@@ -6,6 +6,8 @@ Adjust contour lines, neighboring faces, and the motion between expression value
 
 Complete eyeball geometry (sphere, iris, sclera, fixed line layers, gaze) and **eyelash separation plus symmetric 3D ribbon reconstruction** in Step 4-2 ([eye modeling](eye-modeling.md)). This stage (Step 8) focuses on lid-closure and smile tracking plus 1:1 full-scale uncropped macro zero-bleed and zero-white-fringe tuning. Use the [bundled tools](model-tools.md) to inspect key structure and values; judge eyelid appearance, contact, and intermediate motion here.
 
+Before posing, restore the [model shader and edited normals](model-toon.md) and match the neutral reference after rigging. Compare clay, wireframe and toon for both basic and extended expressions. Keep connectivity and vertex order fixed.
+
 ## Choosing the expression level (settled in the expression stage)
 
 When building a new rig under the built-in-driver policy below, check that the new drivers meet its `SCRIPTED = 0` target. When inspecting an existing model, inventory its driver types and test what they control before editing. Studio’s Elyse reference r2 has 242 expression drivers of type `SCRIPTED`. Preserve those drivers and verify the expressions they drive when reopening the model.

@@ -8,6 +8,8 @@ Reading the skill alone does not begin environment changes or model processing. 
 
 [Quality proposal and stage goals](quality-goals.md) · [Process index](process-index.md) · [Concrete AI requests](ai-instructions.md)
 
+Choose an expression style independently of the expression set. Record whether [mouth topology adjustment](mouth-topology.md) is enabled. Plan base retexturing, [custom shading and normals](model-toon.md), rigging, expression review and final material adjustments in that order.
+
 ## 1. Align completion conditions and permitted changes
 
 | Plan item | Record briefly |
