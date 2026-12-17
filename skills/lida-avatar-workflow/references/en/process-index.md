@@ -2,6 +2,9 @@
 
 [Japanese source](../process-index.md) · Source baseline: 2026-10-21.
 
+See [knee loops and paired sections](knee-edge-placement.md) for a rear groove or leg dents, and [face angles](face-form.md) for a stepped inner corner or iris dropout.
+
+
 Start with required materials, execution order, common difficulties, and adjustment methods, then open the chapter for the part you are working on. The official finished distribution ZIP includes the methods and reference model r35, but not the original editable Blend or production environment.
 
 [Use the included finished r35 model as a reference](model-reference.md): observe the VRM inside the skill to study face, hands/fingers, joints, sleeves, materials, secondary motion, and expressions, informing decisions in stages 3–7. Read the model-specific terms and distinguish VRM triangles from original editing topology. Load the relevant parts within the production request.
@@ -9,6 +12,12 @@ Start with required materials, execution order, common difficulties, and adjustm
 [Practical feedback from another new character](generation-feedback.md): diagnose hands, the mouth interior, FBX display, donor rigs, and long sleeves. Include these lessons in the initial plan when relevant.
 
 [Recent production lessons](recent-production-lessons.md): diagnose mouth-corner opening, UV/material boundaries, bones and weights, secondary motion, and saved/exported results at the relevant stage.
+
+## Head decisions in order
+
+1. Keep the [head with hair](multiangle-threeview.md), fill missing scalp and retexture. Use a hairless sheet only if needed.
+2. Review [eyes and silhouette](face-form.md), then choose [mouth motion](mouth-shapes.md). Adjust topology on a pre-rig copy. Inspect existing rigs and shape keys first.
+3. Record basic poses, facial controls, hair motion, body integration and target playback separately. After head approval, test the neck, long hair and dialogue in context.
 
 ## Shortest path through the workflow
 

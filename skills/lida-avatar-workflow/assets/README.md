@@ -14,9 +14,9 @@
 
 モデル本体の再配布・改変による販売は禁止です。[モデル専用条件](model-reference/china-wafuku/MODEL-TERMS.md)を適用し、下記の自作図版やGPLコードの条件とは分けます。モデルを含む一式ZIPを利用者が再配布することはできません。
 
-1.15.0以降は、エリースの参照モデル `model-reference/elyse/Elyse-Reference-r1.blend`（フェイシャルリグ付きのBlend）も同梱します。[観察ガイド](../references/model-reference.md#エリースblendフェイシャルリグ付き)を参照し、[モデル専用条件](model-reference/elyse/MODEL-TERMS.md)を適用します。
+エリースの参照モデル `model-reference/elyse/Elyse-Reference-r4.blend`（フェイシャルリグ付きのBlend）も同梱します。[観察ガイド](../references/model-reference.md#エリースblendフェイシャルリグ付き)を参照し、[モデル専用条件](model-reference/elyse/MODEL-TERMS.md)を適用します。
 
-GitHubのCode / Source code ZIPは保守用ソースです。モデルも一緒に導入する場合は[公式完成配布ZIP](https://github.com/Lida-V/3DCharaMakeSkills-Lida/releases/download/v1.16.0/3DCharaMakeSkills-Lida-1.16.0.zip)を使ってください。
+GitHubのCode / Source code ZIPは保守用ソースです。モデルも一緒に導入する場合は[公式完成配布ZIP](https://github.com/Lida-V/3DCharaMakeSkills-Lida/releases/download/v1.21.1-preview/3DCharaMakeSkills-Lida-1.21.1-preview.zip)を使ってください。
 
 ## 出所と役割
 
@@ -53,6 +53,8 @@ GitHubのCode / Source code ZIPは保守用ソースです。モデルも一緒�
 - `integration-dependencies`（自作模式図）：部品の採用版と依存物を合わせて統合。版記号は説明用。
 - `bend-support`（自作模式図）：関節前後の連続した支持帯。
 - `flow-continuity`（自作模式図）：最大変形帯の面と辺の流れ。
+- `knee-contact`　膝頭の輪、膝裏の折れ、上下の断面の模式図。
+- `face-angle-check`　目頭・目尻、鼻筋と虹彩の検品図。
 - `actual-knee-layout`（以前の実メッシュ診断）：当時の実メッシュと、未実施の配置案を区別した図。
 - `actual-knee-bend`（以前の実メッシュ診断）：当時の実メッシュを曲げた診断図。完成済みの成功例ではない。
 - `cloth-skin-modeling`（自作模式図）：素体肌からの平面切断＋法線浮かし切り出し、中心軸と360°光線計測による帯・筒メッシュ生成＋裏面切除、および必要量保護付きBVH外向き押し出し・格子光線による飾り曲面沿わせの3手法を比較。
@@ -68,6 +70,6 @@ GitHubのCode / Source code ZIPは保守用ソースです。モデルも一緒�
 
 ## 資料単体で分かる出典表示
 
-全44組のSVGとPNGは、説明の下へ余白を足し、「© 2026 Lida · 3DCharaMakeSkills-Lida」と `github.com/Lida-V/3DCharaMakeSkills-Lida` を表示しています。本文・線・矢印を覆う透かしではなく、画像だけで共有された時の来歴表示です。
+全46組のSVGとPNGは、説明の下へ余白を足し、「© 2026 Lida · 3DCharaMakeSkills-Lida」と `github.com/Lida-V/3DCharaMakeSkills-Lida` を表示しています。本文・線・矢印を覆う透かしではなく、画像だけで共有された時の来歴表示です。
 
 SVGの元の図形・文字は保持し、PNGはそのSVGから描画しています。PNGとSVGの両方で出典帯が読めることを確認して更新してください。表示の追加で利用条件を変更してはいません。

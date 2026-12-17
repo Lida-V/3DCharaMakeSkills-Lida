@@ -1,8 +1,37 @@
-# Mouth shape keys with a fixed jaw
+# Mouth poses and jaw motion
 
 [Optional mouth mesh simplification](mouth-topology.md)
 
 [日本語 / Japanese](../mouth-shapes.md)
+
+## Verify the lip gradient
+
+Keep both corners, mouth width and opening geometry unchanged during pigment edits. Reopen the file and compare neutral, smiling, open and rounded mouths from front and oblique views at matching scale. Include intermediate and full poses. The central tint must blend into the skin, spare the corners, cavity, teeth and tongue, and keep the closed seam readable.
+
+## Drive opening with a jaw bone
+
+Isolate the lower teeth, then check how the lower lip covers them in the normal render. Record unwanted exposure at rest and intended visibility when open separately. Align the arch and jaw rotation while preserving rigid attachment. Inspect the rear ends from oblique views.
+
+### Chin correction and opening checks
+
+1. Save the approved closed front view. At zero correction compare tip height and contour width on both sides in the same projection. Use a separate smooth camera pitch corrector for sharpness seen from above or below. Verify zero residual on return to front and independence from yaw. Record onset, full effect, camera and runtime.
+2. Track width, aperture, vertical and depth travel of the chin and both lip sections through opening and return. Separate bone angle, skin weights and mouth shapes if the chin stops early, drops too far or bulges below the lip. Set travel per character. Retract a projecting lower lip as a section while preserving relief, profile, width and the soft central gradient. Check pointed lips from above and chin shape from below separately.
+3. Include intermediate and near-maximum samples in oral floor to skin, teeth, lip and tongue checks. Identify both dental arches, then inspect oblique exposure of posterior teeth and arch ends in normal shading from above and below. Passing intersection tests alone is insufficient.
+4. Record observed intervals in generated reference footage separately. Decode and inspect production video with matching front, both 90° profiles, high and low views (e.g. ±35°) and continuous rotation. Toggle chin correction alone through return to front for closed and open poses. Reopen and compare vertices with the inspection viewer. Supply a lightweight remote copy.
+
+For every animated mouth, build a jaw bone under the head at the hinge in 8-1B. Keep upper teeth fixed to the head, lower teeth rigid on the jaw, lower lip and chin following, tongue supported. Subtract the skeletal motion from corrective shapes. Inspect isolated bone motion, isolated correctives, their combination and return, using [the mandatory report](eye-modeling.md). Bake only a copy for morph-only delivery. A fixed jaw is a control comparison. Rest-only and preserve-only inspections do not create new animation. Add individual lip controls in 8-2 after basic pose approval.
+
+### Build and review an opening
+
+1. Record the outer edge, crest and inner edge of both lips on the left, center and right in the rest pose. Carry motion across each section to keep thickness and corners. Keep fixed-jaw masks specific to that mode. Compare sections even when topology is locked.
+2. When needed, separate a round opening (`wideOpen`) and a shout (`shout`). Keep the first pose. Widen the shout along the cheek by sampling lip and outer-face depth at matching heights. If the far corner folds, remove the local dent and smooth the arc from upper to lower lip. To restrain an excessive opening, retain lateral tension while easing the lower face, teeth and tongue toward a speech pose.
+3. Give each dental arch thickness. Rest the tongue inside the lower arch. For `tongueOut`, inspect opening, clearance, passage over the teeth and descent of the tip. Measure projection from the upper lip. Tune width, roundness, color and material outline assignment separately.
+4. Match time and camera across face and detail views. Exercise the motion both ways in quarter steps. Check both obliques, profiles, high and low views for cheek contour, far corner, teeth and tongue. Reject visual distortion even when intersection and flip checks pass. Discard artifacts in generated footage.
+5. Check pauses, lip seals, vowel transitions and coordination with eyes, brows and cheeks in dialogue. Match timestamps to audio duration. Verify exported drivers and avoid repeating baked corrections. Report gaze rotation, face shapes, head and hair bones, and facial controls independently.
+
+### Scope of the fixed-jaw procedure below
+
+Apply the fixed-jaw constraints only when that mode is selected.
 
 Use this procedure to preserve the face/jaw shape and create mouth shapes only around the mouth. If choosing jaw-driven motion, define its preservation conditions separately. See [expression meshes](expression-adjustment.md) for eyes/emotions and [adjustment methods](adjustment-methods.md) for displacement instructions.
 

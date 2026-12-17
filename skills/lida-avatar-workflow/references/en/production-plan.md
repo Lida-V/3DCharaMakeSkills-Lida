@@ -15,7 +15,7 @@ Choose an expression style independently of the expression set. Record whether [
 | Plan item | Record briefly |
 | --- | --- |
 | Purpose and quality | Use, viewing distance, and what must be shown. Use [quality goals](quality-goals.md) for the proposal and reasons. |
-| Reference materials and input version | Accepted art, multiple views, model, bones, keys, materials, and image versions. For a new head, plan [with-hair/without-hair three-view sheets and composition after generation](multiangle-threeview.md). Identify protected sources and work copies. |
+| Reference materials and input version | Accepted art, multiple views, model, bones, keys, materials, and image versions. For a new head, plan [generation with hair, completion after separation and retexturing](multiangle-threeview.md). Identify protected sources and work copies. |
 | Required motions and expressions | Actual motions, left/right gaze, blinks, winks, and other expressions. Plan missing-material assessment, generation, and comparison of [expression sheets and individual images](expression-sheets.md), and needed individual 3D references. For still use, specify the camera angle. |
 | Destination and deliverables | Authoring software, format, destination app, and required scope of models, comparison images, video, and change records. |
 | Changing and fixed areas | Allowed parts, faces, shapes, bones, weights, keys, materials, and images; preserved design and areas outside scope. |

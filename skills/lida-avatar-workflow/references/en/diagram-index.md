@@ -8,6 +8,8 @@ The shared original diagrams retain their Japanese labels. Use the English descr
 
 | Stage or difficulty | What to check in the diagram | Explanation | Diagram |
 | --- | --- | --- | --- |
+| Knee flexion and return | Cap loops, short fold and paired thigh and calf sections | [Knee topology](knee-edge-placement.md) | [PNG](../../assets/knee-contact.png) / [SVG](../../assets/knee-contact.svg) |
+| Oblique face and blink | Eye depth, nose strokes and iris dropout | [Face form](face-form.md) | [PNG](../../assets/face-angle-check.png) / [SVG](../../assets/face-angle-check.svg) |
 | Input materials and three-view sheets | Separate materials from one common reference; supply both multiple angles and the original reference. | [Input materials](input-materials.md), [three-view sheets](multiangle-threeview.md) | [PNG](../../assets/input-alignment-flow.png) / [SVG](../../assets/input-alignment-flow.svg) |
 | Generating and assembling parts | Generate the full body, with-hair head, and small items separately and assemble by midline and landmarks (part segmentation only when optionally enabled). Parts to separate or parts segmentation cannot separate get their own part images. | [Part generation](part-generation.md) | [PNG](../../assets/part-generation-flow.png) / [SVG](../../assets/part-generation-flow.svg) |
 | Lengthening the neck and joining at the collar | Match neck length to the art's ratio, swap which neck is inside at the collar height, and match the seam ring's position, normals, and color. | [Joining head and body](head-neck-join.md) | [PNG](../../assets/neck-collar-swap.png) / [SVG](../../assets/neck-collar-swap.svg) |
@@ -75,6 +77,6 @@ Row **A** compares palmar flexion trajectories of the four fingers: **① blue c
 2. Identify which number or line corresponds to which area of the actual model. Align screen left/right with model left/right, and specify movement axes and units.
 3. Add editable and fixed regions, intermediate poses, and exit criteria. Use the [request structure](ai-instructions.md).
 
-Of all 44 diagram pairs, the two knee diagrams diagnose an earlier real mesh; they do not show current completion or approval. The others are original explanatory schematics. Do not copy their shapes, row counts, or dimensions directly into the real model. Decide these from the actual shape and required movements.
+Of all 46 diagram pairs, the two historical knee diagrams diagnose an earlier real mesh; they do not show current completion or approval. The others are original explanatory schematics. Do not copy their shapes, row counts, or dimensions directly into the real model. Decide these from the actual shape and required movements.
 
 Generating body and clothes in stages is a prevention proposal for future work. The facial improvement after preparing multiple angles is an observation from this production. Sources and verification scope are also documented in [included diagrams](../../assets/README.md).

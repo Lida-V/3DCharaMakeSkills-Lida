@@ -10,6 +10,15 @@ If wing shape, feather rows, attachment, or basic movement are unresolved, use [
 
 For sleeve folding or inversion, see [pivot and current-parent-frame diagnostics](generation-feedback.md). Distinguish rest coordinates from the parent frame during motion.
 
+## Full-body checks for secondary motion and layered clothes
+
+1. Record the approved proportions. Compare crown without ornaments, chin and shoe soles in matched framing. Apply scale once. Recheck expression deltas, paired neck points, child bones, skin colors and line widths. Check knee flexion and recovery in order of hinge axis, front and rear edge paths and thickness, helpers and angle correctives. Measure sliding and penetration separately during stance.
+2. Disable secondary motion. Check the lower chest fold and neckline from front, oblique, side, high and low views. Route edges along jagged material borders. Inspect fasteners and internal nonadjacent faces. Update vertex correspondence after edits.
+3. Define moving and fixed regions on skin, close-fitting fabric, outerwear and ornaments. When the outer layer must ignore chest oscillation, transfer helper weights to the torso while retaining arm and spine motion. Toggle only secondary motion at identical poses. Separate shared vertices and record pointwise differences, median and maximum per region. Check leakage, skin movement, symmetry and settling.
+4. Identify cloth, cords, trim and lining by object, material and connected component in [layered outfits](skirt-hidden-modeling.md). Separate rest intersections, arm lowering and twist contacts, intentional overlaps, gaps and self contacts. Fit waist cross sections and torso weights together. Correct moving sleeves and hems independently per side. Distinguish outline shells from actual surfaces and check for floating and displaced collisions.
+5. Reload and compare deformed faces on every frame of walking, arm swing, crouch, twist and settling. Record component pairs, face-pair counts, affected frame counts, worst frame and neighbours, self-contact changes and untested cases. Retest influence limits, stretch, neck, ground, hair and trim. A clean pair test gives no guarantee on gaps or self contacts.
+6. Use geometry measurements and the inspection viewer during edits. Deliver a rotating toon video of the saved model and inspect the decoded result. Separate the dressed view from cutaway checks. Report review-only keys, reusable correctives, destination playback and user acceptance separately.
+
 ## What to prepare
 
 - Adopted meshes and rig, with images of the neutral shape, connections, and problem movements.

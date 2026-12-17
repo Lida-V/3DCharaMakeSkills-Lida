@@ -6,7 +6,7 @@
 
 ## 一緒に取得・配置する
 
-1. [公式Skills 1.16.0の完成配布ZIP](https://github.com/Lida-V/3DCharaMakeSkills-Lida/releases/download/v1.16.0/3DCharaMakeSkills-Lida-1.16.0.zip)を取得し、展開します。参照VRMは約41MBで、このZIPに含まれます。
+1. [公式Skills 1.21.1-previewの完成配布ZIP](https://github.com/Lida-V/3DCharaMakeSkills-Lida/releases/download/v1.21.1-preview/3DCharaMakeSkills-Lida-1.21.1-preview.zip)を取得し、展開します。参照VRMは約41MBで、このZIPに含まれます。
 2. `skills/lida-avatar-workflow`フォルダを、`assets`・`references`・`scripts`・利用条件を含めて丸ごとスキル保存先へコピーします。参照モデルの場所は`assets/model-reference/china-wafuku/ChinaWafuku-Reference-r35.vrm`です。
 3. [モデル専用条件](../assets/model-reference/china-wafuku/MODEL-TERMS.md)を確認し、制作で必要な部位だけをVRM対応ソフトの別セッションで観察します。読むだけでモデル処理や環境変更を始めません。
 
@@ -14,21 +14,16 @@ GitHubの **Code → Download ZIP / Source code ZIP** は保守用ソースで�
 
 ## エリース（Blend・フェイシャルリグ付き）
 
-本文の「エリースの作例」の完成モデルを、**編集用のBlend**として同梱しています（`assets/model-reference/elyse/Elyse-Reference-r1.blend`、約47MB）。VRMでは読めない操作用の骨・ドライバー・シェイプキーの組み方を見るための物です。[モデル専用条件](../assets/model-reference/elyse/MODEL-TERMS.md)はチャイナ和服と同じ内容で、再配布・改変による販売は禁止です。1.15.0以降の一式ZIPに含まれ、モデルだけは[単独の公式配布](https://github.com/Lida-V/3DCharaMakeSkills-Lida/releases/tag/model-reference-elyse-r1)からも取得できます。
+`assets/model-reference/elyse/Elyse-Reference-r4.blend` は、顔と体を結合した編集用の参照モデルです。Blender 5.3.1 で保存し、骨151本、ドライバー360本、内蔵画像32枚を収録しています。作業中のファイルとは別に開き、変更を試すときはコピーを使います。
 
-Blender 5.3で保存しています。作業中のファイルとは別のBlenderで開いてください。開いてもスクリプトは動きません（表情パネルは外してあり、ドライバーは式を実行しない種類だけです）。
+1. `Face.Head52` のシェイプキーで、ARKit 52項目を確認します。`eyeBlinkLeft` を1にして左まぶたとまつ毛を、`jawOpen` を0.6にして口と舌を見比べ、確認後は0に戻します。
+2. ポーズモードで `LowerLeg.L` または `LowerLeg.R` をローカルの負のX方向に曲げます。`KneeBend.L` と `KneeBend.R`、左右の `AFXF_Knee` 補正、太ももとふくらはぎの厚みを確認します。深く曲げたときは布の重なりも確認します。
+3. 髪と裾はボーン名とウェイトを照合します。別形式に書き出す場合は、補正の連動を再設定するか、動きに焼き込んで確認します。
+4. 髪のピンクの差し色と飾りを目印に、笑顔・開口・瞬きを左右から確認します。頭を回すか、`Elyse.View.Camera` の位置コピー制約が参照するカメラを動かします。自由視点の移動だけでは12個の画角補正は変わりません。`Elyse.View` の `Enabled` を0と1に切り替え、同じ表情で頬・鼻・唇を比べます。ヘルパーは初期状態で非表示です。
 
-| 見る所 | 観察すること | 自分の制作へ使う工程 |
-| --- | --- | --- |
-| 骨のコレクション | 体（55）・顔の操作（9）・顔まわりの髪（16）・顔の詳細（29、最初は非表示）の4層に分かれ、体のポーズと顔の操作が互いに邪魔しない | [表情](expression-adjustment.md) |
-| 操作用の骨 | `CTRL_` の骨は変形せず、視線・眉・口・あごの詳細の骨やシェイプキーをドライバーで動かす。どの値がどこへつながるかをドライバーの一覧で読む | [表情](expression-adjustment.md)、[眼球](eye-modeling.md) |
-| 口の中 | 顔と口の中のシェイプキーが同じ名前・同じ数でそろい、歯・舌は骨で動く | [口型](mouth-shapes.md) |
-| シェイプキー | VRMの標準・アニメ表現・カメラ角度の補正・ARKitの52が同じ顔に並ぶ。単独・途中値・組合せで動かす | [表情](expression-adjustment.md) |
-| ポーズ | 骨のポーズのアクション（母音・笑顔など）を割り当てて、骨で作る表情を見る | [表情](expression-adjustment.md) |
+埋め込みテキストと制作環境のパスを取り除きました。式を使うドライバー102本は保持しています。スクリプトの自動実行を無効にした状態で開き直して検査しました。
 
-AIへは、例えば次のように渡します。
-
-> スキルに同梱されたエリースのBlendを開き、顔の操作用の骨からシェイプキーと詳細の骨へのドライバーのつながりを一覧にしてください。自分のモデルでは骨の名前・数・値をそのまま写さず、同じ考え方で組む場合の手順と、Blendだけでは分からない点を短く報告してください。ファイルは保存しないでください。
+[モデル専用条件](../assets/model-reference/elyse/MODEL-TERMS.md)に従って使用してください。モデル本体の再配布・改変による販売は禁止です。
 
 ## ファイター（VRM 1.0）
 

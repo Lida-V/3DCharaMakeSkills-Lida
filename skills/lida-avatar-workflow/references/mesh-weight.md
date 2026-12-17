@@ -124,8 +124,8 @@ Tripo などの生成サービスはアップデートで元トポロジーの�
 重みの割合で頂点を混ぜる方式（線形のスキニング）では、関節を深く曲げると内側が細くつぶれます。切り替えの幅が十分でも残る、方式そのものの限界です。
 
 1. **つぶれを数で比べる。** 関節の中心から一定の距離の点について「関節の中心までの距離（曲げた後 ÷ 基準姿勢）」の下位の値を、90°と用途の最大（例：130°）で出す。ふくらんだ袖のように肌が中心から離れた部品は、範囲を点の近さに合わせて広げる。
-2. **補助の骨を足す。** 親は上の骨、根元は関節の中心、向きは下の骨と同じにし、下の骨の回転を半分だけ受けさせる（Blenderでは Copy Rotation、ローカル→ローカル、加算、影響0.5）。VRM Add-onはこれを `VRMC_node_constraint` の回転のコンストレイントとして書き出せる。書き出したファイルを読み、コンストレイントの数と重みを確かめる。
-3. **関節の輪をその骨へ移す。** 骨の軸に沿った位置で、上の骨→補助の骨→下の骨へなめらかに移す。幅が狭いと曲げの内側に小さなくぼみが出ることがあるので、幅を変えた候補を同じ姿勢と同じ物差しで並べる。
+2. **既存の補助骨と角度別補正を先に確認する。** 同じ関節に重ねない。必要な場合だけ複製で次の半回転の例を試す。 親は上の骨、根元は関節の中心、向きは下の骨と同じにし、下の骨の回転を半分だけ受けさせる（Blenderでは Copy Rotation、ローカル→ローカル、加算、影響0.5）。VRM Add-onはこれを `VRMC_node_constraint` の回転のコンストレイントとして書き出せる。書き出したファイルを読み、コンストレイントの数と重みを確かめる。
+3. **膝は前後を分ける。** 膝裏は元の配分を保ち、側面から膝頭へ補助量を増やす。肘などで輪を移す場合は次の方法も試す。 骨の軸に沿った位置で、上の骨→補助の骨→下の骨へなめらかに移す。幅が狭いと曲げの内側に小さなくぼみが出ることがあるので、幅を変えた候補を同じ姿勢と同じ物差しで並べる。
 4. **曲げの外側と内側（前後）で重みを分ける候補も比べる。** 幅を広げても、外側の丸み（膝頭など）と内側の折り目（膝裏など）へ同じ割合で補助の骨を割り当てると、内側にポケット状のくぼみや食い込みが残る場合がある。その場合は、外側の丸みを保つ側には補助の骨を残し、内側の折れ側だけ補助の骨の重みを抑えるか元の親・子骨の線形遷移へ戻し、側面を滑らかにつないだ候補も並べて比べる。
 5. **曲げの外側・内側の見た目と全身を比べる。** 膝や肘の前が丸く残るか、裏側の折り目が不自然に食い込んでいないか、伸びた辺の数や他姿勢での悪化がないかを、`distance_ratio_low` などの数値だけでなく網目・無地・実材質の並びで元の版と比べる。
 
@@ -133,9 +133,14 @@ Tripo などの生成サービスはアップデートで元トポロジーの�
 
 ### 道具で行う（`lida_joint_check.py`）
 
+
+**膝補正の更新**　まず[上下の断面と配線](knee-edge-placement.md)を調べる。補助骨の回転率と頂点への配分は別に決める。旧補正には重ねず、転送前の複製から作り直すか既存グループを手動で修正する。
+
+新規の膝には各すねの膝頭方向を骨組み空間で指定する。下の例は前が −Y の場合。独自の骨名でも各脚に `--knee-front 骨名=方向` を渡す（±x・±y・±z）。すねの軸と平行な指定は不可。膝裏と帯の端で元の親子配分を保ち、側面から膝頭へ滑らかに補助量を増やす。配線や深い曲げの接触は別途調整する。補助骨と同名のグループや、同じ親の変形骨がすねを Copy Rotation で参照する場合は停止する。
+
 ```sh
 blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python lida_joint_check.py -- check --input model.blend --rig Armature --mesh Body --joint Shin.L@x Forearm.L@z --angles 90 130 -130 --report joints-before.json --render-dir joints-before-views
-blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python lida_joint_check.py -- helpers --input model.blend --rig Armature --mesh Body --joint Shin.L:65 Shin.R:65 Forearm.L:80 Forearm.R:80 --report helpers.json --output-blend model-helpers.blend
+blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python lida_joint_check.py -- helpers --input model.blend --rig Armature --mesh Body --joint Shin.L:65 Shin.R:65 Forearm.L:80 Forearm.R:80 --knee-front Shin.L=-y --knee-front Shin.R=-y --report helpers.json --output-blend model-helpers.blend
 ```
 
 - `check` は、名前を挙げた下の骨（膝はすね、肘は前腕）を、関節の中心を通る軸のまわりに各角度だけ回し、Blender が変形した形（コンストレイント・モディファイアを含む）で測ります。軸の `x`・`y`・`z` は骨組みの空間の軸で、Tポーズなら膝は `x`、肘は `z` が目安です。骨のロールがそろっていると分かっている時だけ `local-x` などを使います。生成のリグはロールがそろっていないことがあり、ローカルの軸では膝が横へ曲がりました。報告の `tail_motion`（下の骨の先の動き）と画像で、曲がった向きを確かめてから読みます。

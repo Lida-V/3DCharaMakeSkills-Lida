@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" font-family="Yu Gothic UI,Meiryo,sans-serif">
+<rect x="0" y="0" width="1440" height="900" rx="0" fill="#ecf2f6"/>
+<rect x="0" y="0" width="1440" height="157" rx="0" fill="#172e44"/>
+<text x="50" y="45" fill="#7cddd1" font-size="20" font-weight="700" text-anchor="start">STUDIO   /   LEG       •       造形の検品ガイド     /     模式図</text>
+<text x="47" y="112" fill="white" font-size="45" font-weight="700" text-anchor="start">膝の丸みと、曲げたときの厚み</text>
+<text x="1385" y="111" fill="#d4e4f2" font-size="21" font-weight="500" text-anchor="end">正面の配線  →  横の折れ  →  上下の断面</text>
+<rect x="40" y="185" width="444" height="525" rx="20" fill="white"/>
+<text x="65" y="237" fill="#007e77" font-size="25" font-weight="700" text-anchor="start">01</text>
+<text x="120" y="237" fill="#172e44" font-size="26" font-weight="700" text-anchor="start">膝頭を囲む</text>
+<rect x="498" y="185" width="444" height="525" rx="20" fill="white"/>
+<text x="523" y="237" fill="#007e77" font-size="25" font-weight="700" text-anchor="start">02</text>
+<text x="578" y="237" fill="#172e44" font-size="26" font-weight="700" text-anchor="start">接触面を短く保つ</text>
+<rect x="956" y="185" width="444" height="525" rx="20" fill="white"/>
+<text x="981" y="237" fill="#007e77" font-size="25" font-weight="700" text-anchor="start">03</text>
+<text x="1036" y="237" fill="#172e44" font-size="26" font-weight="700" text-anchor="start">上下の厚みを比べる</text>
+<g transform="translate(258 412) scale(-1 1)">
+<path d="M110 -141 C105 -70 83 -37 92 24 Q104 93 88 135" fill="none" stroke="#172e44" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M0 -141 L0 -96 L0 -77 M0 135 L0 93 L0 77" fill="none" stroke="#577183" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M32 -141 L26 -96 L22 -72 M32 135 L26 93 L22 72" fill="none" stroke="#577183" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M62 -141 L51 -96 L43 -55 M62 135 L51 93 L43 55" fill="none" stroke="#577183" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M0 -100 L100 -100" fill="none" stroke="#577183" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M0 102 L100 102" fill="none" stroke="#577183" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M85 -141 Q81 -77 72 -48 Q61 0 73 50 L75 135 M52 -42 L93 -51 M61 0 L90 0 M52 42 L94 53" fill="none" stroke="#577183" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g transform="translate(258 412) scale(1 1)">
+<path d="M110 -141 C105 -70 83 -37 92 24 Q104 93 88 135" fill="none" stroke="#172e44" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M0 -141 L0 -96 L0 -77 M0 135 L0 93 L0 77" fill="none" stroke="#577183" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M32 -141 L26 -96 L22 -72 M32 135 L26 93 L22 72" fill="none" stroke="#577183" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M62 -141 L51 -96 L43 -55 M62 135 L51 93 L43 55" fill="none" stroke="#577183" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M0 -100 L100 -100" fill="none" stroke="#577183" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M0 102 L100 102" fill="none" stroke="#577183" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M85 -141 Q81 -77 72 -48 Q61 0 73 50 L75 135 M52 -42 L93 -51 M61 0 L90 0 M52 42 L94 53" fill="none" stroke="#577183" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<ellipse cx="258" cy="412" rx="62" ry="77" stroke="#007e77" fill="none" stroke-width="4"/>
+<ellipse cx="258" cy="412" rx="42.160000000000004" ry="52.36000000000001" stroke="#007e77" fill="none" stroke-width="4"/>
+<path d="M216 357 L229 374 M300 357 L287 374 M216 467 L229 450 M300 467 L287 450 M196 412 H216 M300 412 H320 M258 335 V360 M258 464 V489" fill="none" stroke="#007e77" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="68" y="305" fill="#577183" font-size="19" font-weight="500" text-anchor="start">太もも</text>
+<text x="75" y="545" fill="#577183" font-size="19" font-weight="500" text-anchor="start">すね</text>
+<path d="M318 401 L361 375 H390" fill="none" stroke="#007e77" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="364" y="365" fill="#007e77" font-size="19" font-weight="500" text-anchor="start">側面</text>
+<text x="65" y="610" fill="#007e77" font-size="20" font-weight="700" text-anchor="start">縦の辺をすねまで通す</text>
+<text x="65" y="645" fill="#172e44" font-size="20" font-weight="500" text-anchor="start">膝頭の周りは閉じた輪で支え、</text>
+<text x="65" y="680" fill="#172e44" font-size="20" font-weight="500" text-anchor="start">側面で上下の列へつなぐ。</text>
+<g transform="translate(545 283)">
+<path d="M78 0 C65 87 121 133 116 191 C114 248 46 255 13 207 Q-7 167 -16 45 L17 36 Q42 115 49 138 L42 0" fill="#eef5fa" stroke="#172e44" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M17 36 Q45 121 49 186 Q57 208 61 181 L42 0" fill="white" stroke="#c54835" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g transform="translate(744 283)">
+<path d="M78 0 C65 87 121 133 116 191 C114 248 46 255 13 207 Q-7 167 -16 45 L17 36 Q42 115 49 138 L42 0" fill="#eef5fa" stroke="#172e44" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M17 36 Q46 106 47 137 Q52 145 53 133 L42 0" fill="white" stroke="#007e77" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-6 114 L58 91 M46 91 L98 82" fill="none" stroke="#577183" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 8"/>
+<ellipse cx="62" cy="191" rx="6" ry="6" stroke="#172e44" fill="#172e44" stroke-width="3"/>
+<path d="M62 191 L70 17 M62 191 L-1 40" fill="none" stroke="#577183" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 8"/>
+</g>
+<text x="528" y="562" fill="#c54835" font-size="21" font-weight="700" text-anchor="start">細長い溝</text>
+<text x="728" y="562" fill="#007e77" font-size="21" font-weight="700" text-anchor="start">短い折れ</text>
+<text x="523" y="610" fill="#007e77" font-size="20" font-weight="700" text-anchor="start">曲げたときの両面を一緒に調整</text>
+<text x="523" y="645" fill="#172e44" font-size="20" font-weight="500" text-anchor="start">片側だけ押し込むと、反対側の</text>
+<text x="523" y="680" fill="#172e44" font-size="20" font-weight="500" text-anchor="start">丸みが残っても深い凹みが出る。</text>
+<text x="977" y="355" fill="#577183" font-size="18" font-weight="700" text-anchor="start">太もも</text>
+<ellipse cx="1120" cy="348" rx="64" ry="53" stroke="#b2c4d2" fill="none" stroke-width="2"/>
+<ellipse cx="1120" cy="348" rx="68" ry="29" stroke="#c54835" fill="#fff1ec" stroke-width="3"/>
+<path d="M1120 319 v58 M1113 319 h14 M1113 377 h14" fill="none" stroke="#c54835" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<ellipse cx="1298" cy="348" rx="64" ry="53" stroke="#b2c4d2" fill="none" stroke-width="2"/>
+<ellipse cx="1298" cy="348" rx="68" ry="46" stroke="#007e77" fill="#e0f3ef" stroke-width="3"/>
+<path d="M1298 302 v92 M1291 302 h14 M1291 394 h14" fill="none" stroke="#007e77" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="977" y="506" fill="#577183" font-size="18" font-weight="700" text-anchor="start">下腿</text>
+<ellipse cx="1120" cy="499" rx="64" ry="53" stroke="#b2c4d2" fill="none" stroke-width="2"/>
+<ellipse cx="1120" cy="499" rx="68" ry="48" stroke="#c54835" fill="#fff1ec" stroke-width="3"/>
+<path d="M1120 451 v96 M1113 451 h14 M1113 547 h14" fill="none" stroke="#c54835" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<ellipse cx="1298" cy="499" rx="64" ry="53" stroke="#b2c4d2" fill="none" stroke-width="2"/>
+<ellipse cx="1298" cy="499" rx="68" ry="43" stroke="#007e77" fill="#e0f3ef" stroke-width="3"/>
+<path d="M1298 456 v86 M1291 456 h14 M1291 542 h14" fill="none" stroke="#007e77" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1120" y="275" fill="#c54835" font-size="18" font-weight="700" text-anchor="middle">上だけ潰れる</text>
+<text x="1298" y="275" fill="#007e77" font-size="18" font-weight="700" text-anchor="middle">上下に分散</text>
+<text x="1211" y="428" fill="#577183" font-size="18" font-weight="500" text-anchor="middle">灰線は各部位の立位</text>
+<text x="981" y="610" fill="#007e77" font-size="20" font-weight="700" text-anchor="start">膝から等距離で各骨に垂直に切る</text>
+<text x="981" y="645" fill="#172e44" font-size="20" font-weight="500" text-anchor="start">面積・前後の厚み・横幅を別々に</text>
+<text x="981" y="680" fill="#172e44" font-size="20" font-weight="500" text-anchor="start">立位と比較。横への膨らみも見る。</text>
+<rect x="40" y="734" width="1360" height="84" rx="20" fill="#172e44"/>
+<text x="71" y="785" fill="#7cddd1" font-size="22" font-weight="700" text-anchor="start">再確認</text>
+<text x="185" y="785" fill="white" font-size="22" font-weight="600" text-anchor="start">左右の曲げ戻しとひねりを分けて試す。補正の有無を同じ角度で比べ、書き出したモデルでも確認する。</text>
+<text x="43" y="868" fill="#577183" font-size="19" font-weight="600" text-anchor="start">© 2026 Lida · 3DCharaMakeSkills-Lida</text>
+<text x="1397" y="868" fill="#577183" font-size="19" font-weight="600" text-anchor="end">github.com/Lida-V/3DCharaMakeSkills-Lida</text>
+</svg>

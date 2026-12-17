@@ -2,41 +2,39 @@
   "schema_version": 1,
   "model": "Elyse",
   "author": "Lida",
-  "version": "r1-reference-1",
+  "version": "r4",
   "format": "Blender 5.3 .blend (zstd-compressed)",
-  "distribution_blend_sha256": "4e6aa19ac03dd0d72832d57f2babd90711e003ceb8330daaa0dad39fff723a60",
-  "distribution_blend_bytes": 47223540,
-  "official_source": "https://github.com/Lida-V/3DCharaMakeSkills-Lida",
+  "distribution_blend_sha256": "89cd77ead8e36387c5699b89b5bcefb213cfc5febd09f5601623580c3a0900cb",
+  "distribution_blend_bytes": 36874518,
   "redistribution": false,
   "sale_of_modified_versions": false,
-  "purpose": "Production-reference component physically included in the official complete Skills ZIP",
-  "removed_from_production_file": [
-    "two unused hidden spare parts",
-    "embedded expression-panel script and an add-on leftover text block",
-    "production-environment paths (image paths, packed-file paths, appended-data source paths, file browser folder)",
-    "production name (renamed to Elyse)"
-  ],
-  "unchanged": [
-    "mesh vertices, shape keys and vertex group names of the 56 kept meshes",
-    "bones (names and rest positions)",
-    "drivers (1334, none scripted)",
-    "materials, images and pose actions"
-  ],
+  "purpose": "Editable production reference for Lida Avatar Workflow and Studio",
   "counts": {
-    "meshes_excluding_bone_shapes": 56,
-    "bones": 109,
-    "bone_collections": {"Body": 55, "Face_Master": 9, "Hair_Face": 16, "Face_Detail": 29},
-    "face_shape_keys": 138,
-    "drivers": 1334,
-    "pose_actions": 13,
-    "images": 52,
+    "mesh_objects": 67,
+    "armature_bones": [
+      151
+    ],
+    "shape_key_blocks": 30,
+    "max_shape_keys": 78,
+    "drivers": 360,
+    "driver_types": {
+      "SCRIPTED": 102,
+      "AVERAGE": 28,
+      "SUM": 230
+    },
+    "actions": 14,
+    "materials": 54,
+    "images": 32,
     "texts": 0,
     "libraries": 0
   },
+  "arkit_channels": 52,
+  "packed_images_verified_against_source": 32,
   "limitations": [
-    "No expression panel; its buttons are not available",
-    "No VRM, FBX or reference motion",
-    "Materials include LidaAngelToon node groups; the shader is distributed separately under its own license",
-    "No guarantee of appearance or motion after VRM export or in Unity/UE"
-  ]
+    "Facial input uses shape keys on Face.Head52.",
+    "No embedded scripts or external motion files.",
+    "Recheck corrective drivers when exporting to another format.",
+    "In Blender, view correction follows the camera targeted by Elyse.View.Camera and the Head bone."
+  ],
+  "view_correctives": 12
 }

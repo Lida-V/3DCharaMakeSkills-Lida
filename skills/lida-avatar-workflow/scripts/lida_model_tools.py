@@ -1571,6 +1571,7 @@ def audit_eye_meshes_data(
             valid_lash = areas >= min_face_area
             valid_lash_count = int(valid_lash.sum())
             inverted_lash = 0
+            inward_count_lash = backward_count_lash = downward_count_lash = 0
             if valid_lash_count:
                 v_normals = normals[valid_lash]
                 v_centroids = lash_centroids[valid_lash]
@@ -1585,10 +1586,13 @@ def audit_eye_meshes_data(
                         inward_vs_eye = float(np.dot(ln, ref_dir)) < -0.05
                         upper_downward = (float(lc[2]) > float(nearest_c[2])) and (float(ln[2]) < -0.45)
                         backward = float(ln[1]) > 0.1
+                        inward_count_lash += int(inward_vs_eye)
+                        backward_count_lash += int(backward)
+                        downward_count_lash += int(upper_downward)
                         if inward_vs_eye or upper_downward or backward:
                             inverted_lash += 1
                 else:
-                    inverted_lash = int((v_normals[:, 1] > 0.1).sum())
+                    inverted_lash = backward_count_lash = int((v_normals[:, 1] > 0.1).sum())
             inverted_lash_ratio = float(inverted_lash) / float(valid_lash_count) if valid_lash_count else 0.0
             if valid_lash_count and inverted_lash_ratio > max_eyelash_inverted_ratio:
                 add_issue(
@@ -1651,6 +1655,9 @@ def audit_eye_meshes_data(
                 "vertex_count": int(len(verts)),
                 "face_count": len(faces),
                 "degenerate_faces": degen_count,
+                "inward_faces": inward_count_lash,
+                "backward_faces": backward_count_lash,
+                "downward_faces": downward_count_lash,
                 "inverted_normal_ratio": round(inverted_lash_ratio, 5),
                 "normal_flip_ratio": round(flip_ratio, 5),
                 "lid_gap_root_p40_mm": round(lid_gap_root_p40_mm, 4) if lid_gap_root_p40_mm is not None else None,
@@ -1772,6 +1779,8 @@ def audit_eye_meshes_data(
         },
         "eyes": eye_summaries,
         "eyelashes": eyelash_summaries,
+        "eye_materials": list(eye_materials or []),
+        "highlight_materials": list(highlight_materials or []),
         "eye_issues": eye_issues,
         "eyelash_issues": eyelash_issues,
         "material_and_layer_issues": material_and_layer_issues,
@@ -1807,13 +1816,45 @@ def _material_output_shader_type(mat):
     return out_type, bool(uses_principled)
 
 
+def _surface_nodes(mat):
+    """Walk connected Surface inputs, following the selected socket through groups."""
+    tree = getattr(mat, "node_tree", None)
+    if not tree:
+        return
+    todo = [(n.inputs.get("Surface"), ()) for n in tree.nodes
+            if n.type == "OUTPUT_MATERIAL" and getattr(n, "is_active_output", True)]
+    seen = set()
+    while todo:
+        sock, parents = todo.pop()
+        if sock is None or not sock.is_linked:
+            continue
+        for link in sock.links:
+            node, output = link.from_node, link.from_socket
+            key = (tuple(g.as_pointer() for g in parents), output.as_pointer())
+            if key in seen or not getattr(link, "is_valid", True) or getattr(link, "is_muted", False):
+                continue
+            seen.add(key)
+            if getattr(node, "mute", False):
+                todo.extend((q.from_socket, parents) for q in node.internal_links if q.to_socket == output)
+                continue
+            yield node
+            if node.type == "GROUP" and node.node_tree:
+                for sub in node.node_tree.nodes:
+                    if sub.type == "GROUP_OUTPUT" and getattr(sub, "is_active_output", True):
+                        todo.extend((p, parents+(node,)) for p in sub.inputs if p.identifier == output.identifier)
+            elif node.type == "GROUP_INPUT" and parents:
+                todo.extend((p, parents[:-1]) for p in parents[-1].inputs if p.identifier == output.identifier)
+            else:
+                todo.extend((p, parents) for p in node.inputs if p.is_linked and getattr(p, "enabled", True))
+
+
 def _inspect_blender_highlight_material(obj, mat):
     blend = getattr(mat, "surface_render_method", None) or getattr(mat, "blend_method", "OPAQUE")
     out_type, uses_principled = _material_output_shader_type(mat)
     alpha_linked = False
     has_emission_or_unlit = False
     if getattr(mat, "use_nodes", False) and mat.node_tree:
-        nodes = mat.node_tree.nodes
+        nodes = list(_surface_nodes(mat))
         has_transparent = any(n.type == "BSDF_TRANSPARENT" for n in nodes)
         for node in nodes:
             if node.type == "BSDF_PRINCIPLED":
@@ -1849,30 +1890,13 @@ def _inspect_blender_eye_material(obj, mat):
     has_image = False
     image_size = None
     if getattr(mat, "use_nodes", False) and mat.node_tree:
-        stack = [mat.node_tree]
-        seen = set()
-        while stack:
-            tree = stack.pop()
-            if id(tree) in seen:
+        for node in _surface_nodes(mat):
+            if node.type != "TEX_IMAGE" or getattr(node, "image", None) is None:
                 continue
-            seen.add(id(tree))
-            for node in tree.nodes:
-                if node.type == "TEX_IMAGE" and getattr(node, "image", None) is not None:
-                    img = node.image
-                    size = getattr(img, "size", None)
-                    w = int(size[0]) if size and len(size) >= 2 else 0
-                    h = int(size[1]) if size and len(size) >= 2 else 0
-                    if w > 0 and h > 0:
-                        image_size = [w, h]
-                        if w >= 32 and h >= 32:
-                            has_image = True
-                            break
-                    else:
-                        has_image = True
-                        break
-                if node.type == "GROUP" and getattr(node, "node_tree", None) is not None:
-                    stack.append(node.node_tree)
-            if has_image:
+            size = node.image.size
+            image_size = [int(size[0]), int(size[1])]
+            if min(image_size) >= 32:
+                has_image = True
                 break
     result = {"object": obj.name, "material": mat.name, "has_image_texture": bool(has_image)}
     if image_size is not None:

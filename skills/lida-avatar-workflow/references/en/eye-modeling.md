@@ -2,9 +2,72 @@
 
 [日本語 / Japanese](../eye-modeling.md)
 
+Use the [angle and iris diagram](face-form.md) to distinguish lid occlusion from iris dropout.
+
+
 Build spherical geometry, image design, lids, and rotation centers together. Go beyond the neutral front view: prepare areas newly revealed by surprise, intermediate blinks, and gaze changes.
 
 See [expression adjustment](expression-adjustment.md) for closure bands and fixed brows, [visual handoff](visual-handoff.md) for saved-file/export comparisons, and [Lida's design](lida-design.md) for appearance preferences.
+
+## Check the neutral socket before view correction
+
+First resolve eye-corner steps. Register [eye-base], a continuous orbit pairing clay with separate sclera, iris and socket-wall colors. Hide hair, accessories and lashes, disable view correction and use the neutral open pose. Check both profiles and obliques for a ledge into the lower lid, exposed walls and outer-corner continuity. Stop before view correction if a step remains. Apply regardless of convex-eye settings in 4-2 and recheck in 8-1A and 8-1C. Blend the opening, wall and globe while preserving the frontal design. In inspection or preservation mode report defects without editing. Recess metrics and matching colors cannot establish continuity. Record model_sha256, video_sha256, yaw (degrees per frame across both profiles through front, steps up to 6 degrees), L90 and R90 observations in face_review.eye_base. Set view_disabled, hair_off, clay, wall_id and step_free to true only when verified.
+
+## Check eyelid contact and rendering
+
+In 8-1A prepare review footage after [eye-base]. Configure optional external footage only here. Look for completed or pending jobs first. Generate one clip only after approval of the destination, images and cost. Reuse it from 8-1B onward. In 8-1C reopen the integrated model and repeat the local tests.
+
+1. Register a separate [eye-lids] video synchronized with every corrected [eye-orbit] frame. Hide hair and ornaments. Pair normal lashes above with a lash-free ID pass below using distinct colors for upper lid, lower lid, socket wall, sclera and iris. Keep the master materials intact. Verify detection on an open eye. Include half closure, both eyes shut and each wink. Count leaks only in the closed eye.
+2. Check evaluated nonadjacent triangles every frame for lid, wall, skin, lash and eye-layer intersections. Separate shared edges and normal contact from penetration using signed gaps, triangle interiors and visible leaks. Avoid changing closure based on rounding alone. Adjust the closing keys and walls only as needed. Do not transfer one example's clearance to other models.
+3. Review both obliques, profiles and high and low views at full speed and frame by frame at native size. Check jagged edges, steps, overshoot, double lines, floating creases and clipped lash tips. Preserve the design's taper and thickness. Record side, time, angle and before/after evidence for defects.
+4. Include the face, sockets, both eyes, upper lashes, highlights, shadows and corneas in eye-audit. Reopen the model. Verify the sclera image contributes to the output color and the highlight mask feeds alpha and affects its edge. Disconnected images and constant opacity are insufficient. Check colors and iris position against the artwork.
+5. Separate downward lash tilt from inward or backward faces. Compare highlights and shadows at matching projected points. Cast rays from highlight samples toward the camera every frame. Record samples hidden by skin or eye separately. Check exposed points for a shadow in front. Do not flip lashes or float highlights merely to change the diagnostic count.
+
+### Studio evidence
+
+- Record stage, model_sha256, video_sha256 ([eye-lids]), sides.L and sides.R (character sides) in face_review.eye_detail. Set synced, hair_off, lashes_off_id, lid_wall_id, line_reviewed and colors_checked to true only after verifying synchronization, visibility, lid and wall colors, contours and reference colors.
+- Each side needs eye, lash, glint (object names from the audit), sclera (material name), mask_verified, line_review, normal_review, depth_review, line_defects (remaining count), paired_rays (matched samples), min_shadow_gap_mm (positive when highlight is in front) and frames.
+- Each row of frames is [zero-based frame, side closure from 0 to 1, actual crossings, leaked pixels, inward faces, backward faces, exposed highlight samples, exposed samples behind shadow, visible sclera/iris/wall pixels]. Match the video in order and length. The larger closure must match eye_orbit.samples. Include fully shut eyes and winks at 1 with the other eye at 0. In neutral or preserve mode document untested motion without creating new animation.
+- Submit the unchanged eye-audit JSON and actual exit code in audit_evidence. Only in 8-1A and 8-1C may exit 2 solely from downward tilt (eyelash_inverted_normals) or global depth extrema (highlight_behind_shadow) be resolved by these measurements. Missing evidence, crossings, leaks, bad lines, reversed faces, occlusion or other warnings block completion. Repeat after corrections under matching conditions. User approval and target playback are separate checks.
+
+## Inspect view-dependent eye deformation in a continuous orbit
+
+In 8-1A and again after integration in 8-1C, reopen the same saved model and render both local videos. Present the moving comparison first. External references, frontal clips or five stills cannot replace it. Keep 8-1B focused on the jaw and mouth and retain 8-2.
+
+- [eye-orbit] pairs correction off and on with all hair and accessories hidden. Sweep continuously between profiles through both 45° views and a level frontal crossing. Include low and high angles on the return. Never hold or reset to front on an expression change. Match scale, light and poses. Keep gaze head-relative. Show open, half and closed eyes at oblique angles and wink on both sides.
+- [eye-orbit-hair] pairs the corrected hair-off and hair-on views in sync. Protect hair and, in 8-1A, the mouth and jaw. Preserve globe shape. Drive local lid and lash correction smoothly from head-relative camera direction and release it at level front. Camera motion alone cannot establish deformation.
+- Play through and step frames to inspect the far eye, inner corners, lash lift, iris, lower lid clipping, double lines at closure and jumps. Hold findings for review with time and angle. In rest-only or preservation reviews, do not add movement. Document the existing state and any missing correction in the same sweep.
+- Register distinct clips with the labels above. Include model_sha256, videos (label to SHA256), fps, matched and reviewed (true after synchronized playback review), review observations and samples in face_review.eye_orbit. Use one row per frame in order [yaw degrees, elevation degrees, closure 0–1, max eye-region vertex change in mm between matching off/on poses, max hair leakage in mm]. Measure evaluated vertices in head space. Verify frame count and fps with ffprobe. Use steps up to 6° per frame, within 3° of both profiles, both 45° views and front, and at least 10° above and below. Limit hair leakage and level frontal residual to 0.001 mm.
+
+## Required eye and jaw review
+
+At 4-2 protect the lashes and bangs while shaping the socket and eye. Rebuild separate lashes as needed in 8-1 and verify lid tracking. At 4-2, 8-1 and 8-2 reopen the same model and inspect eyebrows, eye corners, iris, opening angle and gaps without hair or accessories. Restore the hair and compare against approved art. Record scope for partial closure, full closure and gaze. Distinguish technical review from user approval.
+
+Register the .blend as [face-source] and matched PNG pairs as [hair-off] L45 and [hair-on] L45 for front, L45, R45, L90, R90 with identical camera and lighting. Animated mouth work also needs [jaw] profile. Supply a face_review JSON in audit_evidence. Use lowercase SHA256 and head-relative measurements in mm and degrees. Reject visually poor results even if automated checks pass.
+
+- 8-1A requires eyes only, 8-1B jaw only, 8-1C and 8-2 both. Include the saved source, artwork reference and image hashes in each phase.
+- 8-1C — [combined] smile-blink PNG + `combined` {review, overlap_mm, residual_gap_mm, aa+blink, ih+blinkLeft, ou+blink, ee+blinkRight, oh+blink, happy+blink}. Each combination needs {samples, folds, collapsed}, at least 5 points, no folds or collapses. Check lid overlap and residual gap ≤0.05 mm.
+- `tool=face_review`, `status=ok`, `finding_count=0`, `model_sha256`, `reference`, `eyes_checked=true`, `eyes` {front, L45, R45, L90, R90 → 所見 / observations}, `images` {label → PNG SHA256}.
+- 8-1 / 8-2 動く口 / animated mouths — `jaw_bone`, `jaw_review`, `jaw` {bone, corrective, combined → [{pct, deg, upper_mm, lower_mm, chin_mm, gap_mm, follow_error_mm}]}. 0/25/50/75/100/75/50/25/0%. 非負の変位量 / unsigned displacement, gap change and rigid follow error. 上歯最大 / upper ≤0.05 mm, 下歯追従誤差 / lower error ≤0.1 mm, 復帰 / reset ≤0.05 mm.
+- `poses` {aa, ih, ou, ee, oh, happy → {upper_mm, follow_error_mm, reset_mm, deg}}. 往復最大誤差と最大開口角 / peak errors and peak jaw angle.
+
+## Finish the eyelashes
+
+Match the reference framing to compare root thickness, the outer flick, tapered overlapping tips and the number and tone of lower lashes. Attach the tips to their respective lids. Inspect open, half-closed, shut and smiling eyes for floating tips, broken strokes and clipping into the eye.
+
+### Preserve eyelash quality
+
+1. Keep the artwork and accepted neutral face as the baseline. Save front and both oblique views that include the entire span of both eyes. Record framing, upper lash thickness, taper, outer flick, overlapping tips and the placement and tone of lower lashes. Keep this baseline even when intermediate meshes simplify the lashes.
+2. Compare native-resolution stills and motion at viewing distance under matching cameras and lighting before and after changes to expressions, rigs, weights, materials, optimization or export. Include separate tips and lower lashes. Look for missing strands, solid strips, white fringes, dark clumps and doubled outlines.
+3. Check blinks, both winks and smiles at 0, 25, 50, 75 and 100 percent and on reopening. Upper and lower tips must follow their own lids throughout without floating, clipping, breaking or flickering. Distinguish occlusion by bangs from missing geometry.
+4. Reopen the saved model. When delivering an export, test its actual expression controls in the target viewer. Fix regressions on a copy and repeat the same comparisons. Record visual evidence, tested motions and unverified targets alongside automated checks.
+
+## Iris disappears between gaze poses
+
+- Lock the camera and keep eyes open. Compare flat part colors with normal materials. If both fail, inspect depth order of iris, sclera and cornea. If only materials fail, check transparency sorting, UVs and backfaces. Exclude natural occlusion by lids and hair.
+- Linear interpolation between rotated poses cuts inside the arc. A moving iris can sink behind a stationary sclera. Per eye, use a common frame, pivot and gaze transform for separate sclera, iris, cornea and attached highlights. Avoid duplicating motion already supplied by bones.
+- For a rigid iris rotation, pass rest iris positions, relative gaze offsets, rest surface positions and the shared center to `gaze_delta(iris, offsets, surface, pivot)` in `scripts/lida_arkit.py`. Convert the candidate offset vectors back to part-local space. Test on a copy. If fitting fails, check the center, parent transforms and non-rigid correctives.
+- Use `gaze_sweep()` to inspect paired eyes at 0, 25, 50, 75 and 100% in four directions. Play horizontal and vertical reversals, diagonals and blinks from front, oblique, profile, low and high views. Check open frames for layer crossings and abrupt iris loss. Repeat after export.
 
 ## Inputs and the first goal
 

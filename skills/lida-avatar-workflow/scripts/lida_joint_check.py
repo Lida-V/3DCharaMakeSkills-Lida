@@ -20,7 +20,8 @@ helpers adds, for each named lower bone, a deform bone at the joint centre, pare
 aligned with the lower one, that copies the lower bone's local rotation with the given influence
 (Copy Rotation, local to local, Add; the VRM Add-on can export it as a VRMC_node_constraint rotation
 constraint). Along the bone axis it hands the weight of the joint ring from the upper bone to the helper to
-the lower bone over +/- band. Other bones' weights stay. The result is written to a new blend only.
+the lower bone over +/- band. For knees, --knee-front Shin.L=-y (example) instead preserves the source
+blend at the back and band ends, with smooth transfer towards the cap. Other bones' weights stay. The result is written to a new blend only.
 
 The numeric core needs numpy only. The input blend is opened and never saved; check poses the scene in
 memory only. Exit codes: 0 nothing found; 2 findings, warnings or a usage error; 1 invalid input, I/O or
@@ -96,6 +97,46 @@ def band_weights(t, total, band):
     upper = np.where(t < 0, total * side, 0.0)
     lower = np.where(t >= 0, total * side, 0.0)
     return upper, helper, lower
+
+
+def knee_band_weights(points, head, tail, front, upper, lower, band):
+    """Transfer a bounded share of each original skin weight. Front is in armature space."""
+    axis = np.asarray(tail, float) - head
+    length = np.linalg.norm(axis)
+    if length < 1e-9 or not math.isfinite(band) or band <= 0:
+        raise ValueError("Invalid shin length or band")
+    axis /= length
+    f = np.asarray(front, float)
+    f = f - axis * (axis @ f)
+    if np.linalg.norm(f) < 1e-5:
+        raise ValueError("Knee front must not be parallel to the shin")
+    f /= np.linalg.norm(f)
+    delta = np.asarray(points, float) - head
+    t = delta @ axis
+    radius = np.linalg.norm(delta - np.outer(t, axis), axis=1)
+    facing = np.clip((delta @ f) / np.maximum(radius, 1e-9), -1, 1)
+    # A starting candidate only. The rear keeps its original blend, the sides ease into the cap.
+    u = (facing + 1.0) * 0.5
+    fraction = u * u * (3 - 2 * u)
+    _, envelope, _ = band_weights(t, np.ones_like(t), band)
+    transfer = fraction * envelope
+    upper, lower = np.asarray(upper, float), np.asarray(lower, float)
+    return upper * (1-transfer), (upper+lower) * transfer, lower * (1-transfer)
+
+
+def knee_axes(names, specs):
+    """Require explicit signed rig axes for shins. Never infer front from a bone's roll."""
+    result = {}
+    for spec in specs or ():
+        name, _, value = spec.rpartition("=")
+        if name not in names or name in result or value not in ("+x", "-x", "+y", "-y", "+z", "-z"):
+            raise ValueError("Expected one --knee-front Bone=+x (or -x, +/-y, +/-z) per shin")
+        result[name] = np.eye(3)["xyz".index(value[1])] * (1 if value[0] == "+" else -1)
+    for name in names:
+        key = "".join(c for c in name.lower() if c.isalnum())
+        if name not in result and any(k in key for k in ("shin", "lowerleg", "calf", "knee", "\u3072\u3056", "\u819d", "\u3059\u306d")):
+            raise ValueError("Specify the kneecap direction in rig space with --knee-front " + name + "=-y (example)")
+    return result
 
 
 def axial_position(points, head, tail):
@@ -336,7 +377,16 @@ def add_helpers(rig, meshes, joints, options=None):
     for obj in meshes:
         if not any(m.type == "ARMATURE" and m.object == rig for m in obj.modifiers):
             raise ValueError(obj.name + " has no Armature modifier pointing to " + rig.name)
+    fronts = knee_axes(names, opt.get("knee_front"))
+    if len(set(names)) != len(names):
+        raise ValueError("Duplicate joint")
     for name in names:
+        if any(obj.vertex_groups.get(name + opt["suffix"]) is not None for obj in meshes):
+            raise ValueError("An existing weight group would be overwritten: " + name + opt["suffix"])
+        for other in rig.pose.bones:
+            if other.parent == rig.pose.bones[name].parent and other.bone.use_deform and any(
+                    c.type == "COPY_ROTATION" and c.target == rig and c.subtarget == name for c in other.constraints):
+                raise ValueError("Review the existing rotation helper first: " + other.name)
         if rig.data.bones.get(name + opt["suffix"]) is not None:
             raise ValueError("A bone named " + name + opt["suffix"] + " already exists")
     rig.data.pose_position = "REST"
@@ -371,7 +421,11 @@ def add_helpers(rig, meshes, joints, options=None):
             total = upper_w + lower_w
             band_m = band * to_m
             chosen = np.nonzero((total > 0.3) & (np.abs(t) < band_m) & (radial < float(opt["reach_mm"]) * to_m))[0]
-            up, helper, low = band_weights(t[chosen], total[chosen], band_m)
+            if name in fronts:
+                up, helper, low = knee_band_weights(points[chosen], np.array(bone.head_local), np.array(bone.tail_local),
+                                                     fronts[name], upper_w[chosen], lower_w[chosen], band_m)
+            else:
+                up, helper, low = band_weights(t[chosen], total[chosen], band_m)
             helper_group = obj.vertex_groups.get(name + opt["suffix"]) or obj.vertex_groups.new(name=name + opt["suffix"])
             for k, vertex in enumerate(chosen):
                 vertex = int(vertex)
@@ -477,6 +531,8 @@ def _parser():
             sub.add_argument("--output-blend", required=True, type=Path)
             sub.add_argument("--band-mm", type=float)
             sub.add_argument("--influence", type=float)
+            sub.add_argument("--knee-front", action="append", metavar="BONE=AXIS",
+                             help="For each shin specify the signed armature-space front, e.g. Shin.L=-y. Repeat per side.")
             sub.add_argument("--suffix")
     return parser
 
@@ -530,7 +586,7 @@ def main(argv=None):
             options = {"axis": args.axis, "angles": args.angles, "radius_mm": args.radius_mm}
             report = check(rig, meshes, args.joint, options, render_dir)
         else:
-            options = {"band_mm": args.band_mm, "influence": args.influence, "suffix": args.suffix}
+            options = {"band_mm": args.band_mm, "influence": args.influence, "suffix": args.suffix, "knee_front": args.knee_front}
             band = args.band_mm if args.band_mm is not None else DEFAULTS["band_mm"]
             report = add_helpers(rig, meshes, [parse_joint(text, band) for text in args.joint], options)
             _save_candidate(output_blend)

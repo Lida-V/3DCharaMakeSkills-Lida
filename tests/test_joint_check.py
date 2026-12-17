@@ -80,6 +80,22 @@ class JointCore(unittest.TestCase):
         self.assertEqual(list(bad), [True, True, False])
         self.assertFalse(usable[2])
 
+    def test_knee_front_and_seams(self):
+        points = [[0,-1,0],[0,1,0],[1,0,0],[-1,0,0],[0,-1,1],[0,-1,-1]]
+        upper, lower = np.full(6, .6), np.full(6, .2)
+        axes = JOINT.knee_axes(["Shin.L","Shin.R"], ["Shin.L=-y","Shin.R=+y"])
+        a, h, b = JOINT.knee_band_weights(points,[0,0,0],[0,0,1],axes["Shin.L"],upper,lower,1)
+        np.testing.assert_allclose(a+h+b, .8)
+        np.testing.assert_allclose(h, [.8,0,.4,.4,0,0])
+        np.testing.assert_allclose(a, 3*b)
+        rev = JOINT.knee_band_weights(points,[0,0,0],[0,0,1],axes["Shin.R"],upper,lower,1)
+        np.testing.assert_allclose(rev[1], [0,.8,.4,.4,0,0])
+        for spec in ([],["Shin.L=z"],["Wrong=+x"],["Shin.L=-y"]*2):
+            with self.assertRaises(ValueError):
+                JOINT.knee_axes(["Shin.L"],spec)
+        with self.assertRaises(ValueError):
+            JOINT.knee_band_weights(points,[0,0,0],[0,0,1],[0,0,1],upper,lower,1)
+
     def test_band_weights_sum_and_ends(self):
         t = np.array([-0.1, -0.05, -0.02, 0.0, 0.02, 0.05, 0.1])
         upper, helper, lower = JOINT.band_weights(t, np.full(len(t), 0.8), 0.05)

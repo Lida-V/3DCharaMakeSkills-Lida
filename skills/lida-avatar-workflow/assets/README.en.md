@@ -10,9 +10,9 @@ The official finished Skills ZIP includes `model-reference/china-wafuku/ChinaWaf
 
 Redistribution of the model and sale of modified versions are prohibited. Its [model-specific terms](model-reference/china-wafuku/MODEL-TERMS.en.md) are separate from the terms for the original figures below and GPL code. Users must not redistribute the complete ZIP containing the model.
 
-From 1.15.0 the Elyse reference model `model-reference/elyse/Elyse-Reference-r1.blend` (a Blend with facial rig) is also included. See the [observation guide](../references/en/model-reference.md#elyse-blend-with-facial-rig); its [model-specific terms](model-reference/elyse/MODEL-TERMS.en.md) apply.
+The Elyse reference model `model-reference/elyse/Elyse-Reference-r4.blend` (a Blend with facial rig) is also included. See the [observation guide](../references/en/model-reference.md#elyse-blend-with-facial-rig); its [model-specific terms](model-reference/elyse/MODEL-TERMS.en.md) apply.
 
-GitHub Code / Source code ZIP contains maintenance source. Use the [official finished distribution ZIP](https://github.com/Lida-V/3DCharaMakeSkills-Lida/releases/download/v1.16.0/3DCharaMakeSkills-Lida-1.16.0.zip) to install the model together with the skill.
+GitHub Code / Source code ZIP contains maintenance source. Use the [official finished distribution ZIP](https://github.com/Lida-V/3DCharaMakeSkills-Lida/releases/download/v1.21.1-preview/3DCharaMakeSkills-Lida-1.21.1-preview.zip) to install the model together with the skill.
 
 ## Origin and role
 
@@ -56,6 +56,8 @@ All figures are original instructional schematics except the two historical knee
 | `integration-dependencies` | Integrate the chosen part versions with their dependencies; version letters are illustrative |
 | `bend-support` | Continuous support bands around a joint |
 | `flow-continuity` | Face and edge flow across the maximum-deformation band |
+| `knee-contact` | Kneecap loops, rear fold and paired sections. |
+| `face-angle-check` | Eye depth, nose line and iris inspection. |
 | `actual-knee-layout` | Historical actual-mesh diagnosis; distinguish the observed mesh from an unimplemented layout proposal |
 | `actual-knee-bend` | Historical bending diagnosis of an actual mesh; not a finished successful example |
 | `cloth-skin-modeling` | Original schematic comparing skin-surface cutout offset, 360° axis-raycast collar/band mesh creation with hidden-face trimming, and protected BVH outward cloth push plus grid-raycast surface conforming |
@@ -71,6 +73,6 @@ Shapes, dimensions, row counts, and version symbols are not common settings. Mat
 
 ## Attribution visible on standalone figures
 
-All 44 SVG/PNG pairs have a margin below the explanation displaying “© 2026 Lida · 3DCharaMakeSkills-Lida” and `github.com/Lida-V/3DCharaMakeSkills-Lida`. This identifies the origin when an image is shared alone without covering text, lines, or arrows.
+All 46 SVG/PNG pairs have a margin below the explanation displaying “© 2026 Lida · 3DCharaMakeSkills-Lida” and `github.com/Lida-V/3DCharaMakeSkills-Lida`. This identifies the origin when an image is shared alone without covering text, lines, or arrows.
 
 The original SVG shapes and text are preserved; PNG is rendered from SVG. Check that the attribution band is readable in both. Adding the band did not change the usage terms.

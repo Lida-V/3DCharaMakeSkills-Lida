@@ -2,6 +2,20 @@
 
 [日本語](../face-form.md) · [Eye modeling](eye-modeling.md) · [Chin height and depth](adjustment-methods.md)
 
+
+![Eye depth, nose lines and iris dropout](../../assets/face-angle-check.png)
+
+**01** looks down on one eye, front at the bottom. Hold the inner corner and center fixed. Bridge the yellow wedge with the lid and turn only the outer corner back along the red arrow. **02** marks the nose stroke in green. Favor the silhouette in profile. **03** compares an open eye, lid occlusion and a red-edged dropout. Test gaze, blink and both together at 0, 25, 50, 75 and 100 percent and back. If the gap does not follow the lid, use ID colors on sclera, iris and lids. Isolate overlapping surfaces, backface culling, transparency order and UVs. Recheck pupil and highlight tracking after export.
+
+Check for inner-corner steps first in 4-2, 8-1A and 8-1C with [eye-base]. Set up optional external footage in 8-1A only. Require [eye-lids] and eye_detail at 8-1A and again after integration in 8-1C. In 8-1A and 8-1C require a continuous orbit showing actual view deformation. See [video checks](eye-modeling.md).
+
+## Isolate angle-dependent defects
+
+- Decide the eye surface separately from iris styling. Place the globe or curved sclera first. Hold the inner corner and gaze, then wrap only the outer corner toward the temple in top view. Fit both lids and lashes. Check half and full closure and far-side sclera from both sides. Temporarily color the socket backing to diagnose spots breaking through skin.
+- Compare cheek to chin from the front, the far contour at an angle, and lower lip to chin in profile. Recede the jaw only where evidence warrants a change.
+- Separate the nose silhouette from the interior line. Orbit in Standard Toon under fixed light. Fade the inner stroke gradually where it doubles the contour in high or low views. Toggle outlines and color the teeth and cavity separately to diagnose white streaks on the upper lip.
+- Test a moving head with a fixed camera and an orbit around a still head. Anchor side locks and delay mid and tip joints. Check for view corrections leaking into hair.
+
 ## Compare the same face
 
 Close the mouth, aim the gaze straight ahead relative to the head and disable camera tracking. Use matching orthographic scale and lighting for the front, both 45° and 90° views, low and high angles. Compare a plain head with hair hidden and the complete shaded face. Work on copies, change only the affected areas and compare zero, half and full strength. Choose the smallest correction that matches the art.

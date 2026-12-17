@@ -4,13 +4,36 @@
 
 Adjust contour lines, neighboring faces, and the motion between expression values together. A natural endpoint is unfinished if intermediate values fold or open holes. See the [process index](process-index.md) for the full workflow and [adjustment methods](adjustment-methods.md) for displacement and fade instructions.
 
-Complete eyeball geometry (sphere, iris, sclera, fixed line layers, gaze) and **eyelash separation plus symmetric 3D ribbon reconstruction** in Step 4-2 ([eye modeling](eye-modeling.md)). This stage (Step 8) focuses on lid-closure and smile tracking plus 1:1 full-scale uncropped macro zero-bleed and zero-white-fringe tuning. Use the [bundled tools](model-tools.md) to inspect key structure and values; judge eyelid appearance, contact, and intermediate motion here.
+Protect original lashes at 4-2. Rebuild them after hair separation in 8-1. Follow [the eye and jaw review](eye-modeling.md) before completion. Include the basic jaw bone in 8-1 and extend only after approval.
 
 Before posing, restore the [model shader and edited normals](model-toon.md) and match the neutral reference after rigging. Compare clay, wireframe and toon for both basic and extended expressions. Keep connectivity and vertex order fixed.
 
+Check for inner-corner steps first in 4-2, 8-1A and 8-1C with [eye-base]. In 8-1A and 8-1C require a continuous orbit showing actual view deformation. See [video checks](eye-modeling.md).
+
+## Review facial stages separately
+
+1. **8-1A Eyes and blinking**. After the base eye check, configure optional external footage here only. Check for existing jobs and obtain approval of destination, images and cost before sending. Generate the local [eye-lids] orbit. Inspect five matching views with and without hair against the artwork. Review brows, corners, irises, lashes, closure and both winks. Submit eye-audit and eye observations in face_review. Keep the mouth unchanged.
+2. **8-1B Mouth and jaw**. Keep the eyes unchanged. Test jaw bone, corrections and combined opening. Inspect teeth and tongue for five vowels and a smile. Submit shape_key_sweep and the jaw section of face_review.
+3. **8-1C Combined expressions**. Repeat both checks on the same saved model. Play vowel and blink combinations and closed-eye smiles. Save separately. Reuse the 8-1A reference and repeat the local [eye-lids] check on the integrated version.
+4. **8-2 Extension**. Extend the approved integrated poses. Reuse the basic jaw bone without doubling motion.
+
+Keep old 8-1 records. Work through A, B and C in order. Recheck downstream work after a revision. Rest-only or preservation reviews inspect existing data without creating new movement.
+
+## Plan the camera and facial performance separately
+
+- Apply this to generated reference prompts and real model playback. Keep fixed-view inspection sheets separate.
+- Identify at least two visible traits in approved art, expression sheets and the neutral model, such as lid aperture, brow spacing or mouth width. Respect explicit direction and character notes. Describe what leads each emotion, how far it moves, its hold and release. Avoid assigning personality by appearance.
+- For example, a cel design with narrow eyes and a small mouth might smile by lifting the lower lids slightly before the corners rise. For surprise, lift the brows before a small vertical opening. For concern, draw the inner brows together and relax the corners. Recalibrate for other designs using their own expression references.
+- Prompt example “Keep the head orientation fixed in world space. Only the camera moves along one continuous arc. The eyes do not track the lens. Blend into the next expression while still in three-quarter view. Never reset to front when expressions change. Pass through front only in transit. Relax the face at the current angle.” On the actual model use separate camera and facial curves. Avoid front keys or gaze resets at emotion boundaries.
+- Inspect frames before, during and after each change for recentering, gaze snaps and loss of characteristic eye, lash or mouth proportions. Record deviations in generated footage. Do not copy them or order an unapproved retry.
+
+## Compare lashes before and after expression changes
+
+Follow the [lash checks](eye-modeling.md) on the saved basic poses and the same motions after expansion. If new bones or corrective shapes drive upper or lower tips twice, fix weights and links and retest the original poses.
+
 ## Choosing the expression level (settled in the expression stage)
 
-When building a new rig under the built-in-driver policy below, check that the new drivers meet its `SCRIPTED = 0` target. When inspecting an existing model, inventory its driver types and test what they control before editing. Studio’s Elyse reference r2 has 242 expression drivers of type `SCRIPTED`. Preserve those drivers and verify the expressions they drive when reopening the model.
+When building a new rig under the built-in-driver policy below, check that the new drivers meet its `SCRIPTED = 0` target. When inspecting an existing model, inventory its driver types and test what they control before editing. The Elyse r4 reference contains 102 drivers of type `SCRIPTED`. Preserve those drivers and verify the expressions they drive when reopening the model.
 
 Choose how far to build expressions in this stage to match the use and destination. The default is **standard expressions**; do not apply a heavier setup than needed automatically.
 
@@ -26,7 +49,14 @@ Choose how far to build expressions in this stage to match the use and destinati
 Even when building Perfect Sync (ARKit 52) or a facial rig with full expressions, never build all 52 keys or all bones in one pass. Proceed in two stages (skip stage 2 for standard expressions or neutral-face-only builds):
 
 1. **Stage 1 (fully clear basic expressions)**: Build only the 5 basic vowels (a, i, u, e, o), ordinary blink, left/right winks, and basic emotions (joy, anger, sorrow, fun, surprise), pass all five-pillar checks, 1:1 full-scale uncropped macros, 90° side profiles, and [`lida_shape_key_sweep.py`](model-tools.md), and lock a non-destructive snapshot. Do not mix ARKit 52 keys or 4-layer facial bones into stage 1.
-2. **Stage 2 (small-batch staged extension)**: Keeping stage-1 basic keys intact from the locked snapshot, build in small batches in order—**(1) 4-layer bone foundation → (2) eye/brow set → (3) cheek/nose/jaw set → (4) mouth/lip/tongue set**—passing intermediate-value and penetration audits, 1:1 full-scale macros, 90° profiles, and `lida_shape_key_sweep.py` after each batch.
+2. **Stage 2 (small-batch staged extension)**: Keeping stage-1 basic keys intact from the locked snapshot, build in small batches in order—**(1) inspect the existing rig (4-layer bones only for a requested facial rig) → (2) eye/brow set → (3) cheek/nose/jaw set → (4) mouth/lip/tongue set**—passing intermediate-value and penetration audits, 1:1 full-scale macros, 90° profiles, and `lida_shape_key_sweep.py` after each batch.
+
+## Add 52 Perfect Sync channels
+
+1. Duplicate the approved basic poses. Preserve vertex order, base keys, vowels and custom expressions. Use the wearer's left and right. Build eyes and brows, then cheeks, nose and jaw, then lips, teeth and tongue. Keep the existing rig. Add a full facial skeleton only on request.
+2. Use `CHANNELS` in `scripts/lida_arkit.py`. Call `audit_channels({part: {key: vertex_offsets_from_rest}})` across all meshes. Shared keys count once. Missing and static keys are listed separately. Helpers are excluded. For bones or shaders, document input mappings and motion separately.
+3. Clamp inputs to 0–1. Limit gaze weights to a combined 1 per eye and fade wide and squint during blinks. Test `jawOpen` and `mouthClose` independently so lips can meet with the jaw lowered. Their product can drive a dedicated seal corrective. Avoid driving the jaw twice. Watch the tongue clear the teeth and limit overlapping vowels and funnel poses.
+4. [Check gaze between poses](eye-modeling.md), each side alone, smile plus blink, open jaw plus lip seal and a return to zero. If export drops drivers, reproduce mixing at runtime or bake the result. Record reload, device input and destination playback separately.
 
 ## Materials to prepare
 
@@ -159,3 +189,7 @@ When extending a character for video production, UE/Unity, or manual keyframe an
 ## Scope of the results
 
 Production examples locally improved closure lines and mouth profiles, but fine inner-corner gaps, points at mouth corners, and intermediate tooth exposure required separate checks. A local face pass does not establish whole-body attachment, gaze, export-format, or in-game acceptance. Design preferences are collected in [Lida's design notes](lida-design.md).
+
+## 8-1C Integrated performance from reference footage
+
+Optional external generation belongs to 8-1A. Inspect dental arches alone and in the face in 8-1B. Combine the latest eye and mouth versions in a separate scene. Mark onset, peak and release in the existing video. Offset brows, lids, corners and jaw without copying distortions or camera resets. Default new channels to zero. Reopen and check neutral, isolated and mixed poses, reset and contact throughout playback. Report bone-only findings separately. Review the exported outlined toon orbit [acting] and a synchronized [acting-compare] when footage exists. Leave controls untouched for inspection-only tasks. Keep extensions in 8-2.

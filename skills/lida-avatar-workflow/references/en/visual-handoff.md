@@ -8,6 +8,10 @@ Separate [mechanical checks from image/motion assessment](mechanical-visual-revi
 
 If hair disappears or an old image reappears in FBX, use [material-slot, draw-range, and embedded-image diagnostics](generation-feedback.md). Check the exported content separately from the Blender viewport.
 
+## Show eyelash comparisons
+
+Place the baseline beside the latest version for [lash review](eye-modeling.md). Include both eyes at native resolution, a blink closing and reopening through half poses, and both oblique views at viewing distance. Distinguish exports checked only in stills from those verified in motion.
+
 ## Minimum image set
 
 1. **Target/approved shape:** Reference version, angle, preserved features.

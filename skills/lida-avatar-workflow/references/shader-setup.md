@@ -1,8 +1,18 @@
-# LidaAngelToonの取得と使い分け
+# 出力先に合わせたトゥーンの選び方
 
 [モデル専用トゥーンの新規構築](model-toon.md)が通常の制作手順です。以下の別配布版は比較や明示指定の際に参照します。
 
 [日本語](shader-setup.md) · [English](en/shader-setup.md)
+
+## UE 5.9 での最終出力
+
+[AnimeFX Toon](https://github.com/Lida-V/AnimeFX-Toon-UE) は UE 用です。FBX に UE 材質は含まれません。UE がない場合は割り当て手順と未検証の範囲を伝えます。既存材質を保護し、新規なら導入済みの版とモデルの入力を確認します。
+
+- Standard は UV0 が基本。統合版がある場合は Docs/Advanced.md で用途を確認し、汎用 Advanced の子材質から始めます。対応する入力が確認できたときだけ専用設定を使います。
+- 顔座標は UV1.xy と UV2.x、格納色は UV3.xy と UV2.y。未確認なら UseFaceData と UsePackedColor を切ります。Custom Primitive Data の 7 は照明、8〜11 は頭の回転差 XYZW。送信側がなければ UsePrimitiveStyle と TrackHead を切ります。
+- 額の明線は BrowFade で頬の横光を弱め、鼻筋とこめかみを残します。左右斜め、真横、俯瞰、煽り、表情と視線の変化を同じ露出で比較し、輪郭、虹彩、鼻筋、髪の反射を確認します。
+
+## LidaAngelToon
 
 [LidaAngelToon](https://github.com/Lida-V/LidaAngelToon)はシェーダーの別リポジトリです。モデル制作の方法を使うだけなら取得は不要。使う見た目とソフトに合わせて選びます。
 
@@ -49,7 +59,7 @@ UnityはZIP内の`unity/com.github.lida-v.lidaangeltoon`を`.meta`ごと配置�
 
 ## 同梱のイラスト調ハードセルトゥーン（`lida_cel_toon.py`・任意）
 
-パキッとした 2D イラスト調のセルルック（暖色・彩度シフトした 2 段ハードセル影、髪・小物のクッキリした帯状ハイライト、シャープなリムライト、AO クリース暗化、濃い色付きインク輪郭線）を Blender 上で非破壊に一括構築したい場合は、同梱の `lida_cel_toon.py`（[同梱ツール](model-tools.md)）を使えます。パーツ種別（`face` / `hair` / `cloth` / `prop` / `eye` / `eyelash`）を自動分類し、顔・目・睫毛・透過マテリアルへの Solidify 輪郭線を自動除外して新しい `.blend` へ出力します（既存の `LidaAngelToon`・標準 PBR との選択制）。
+パキッとした 2D イラスト調のセルルック（暖色・彩度シフトした 2 段ハードセル影、髪・小物のクッキリした帯状ハイライト、シャープなリムライト、AO クリース暗化、濃い色付きインク輪郭線）を Blender 上で非破壊に一括構築したい場合は、同梱の `lida_cel_toon.py`（[同梱ツール](model-tools.md)）を使えます。パーツ種別（`face` / `hair` / `cloth` / `prop` / `eye` / `eyelash`）を自動分類し、顔にも Solidify 輪郭線を付け、目・睫毛・口内・透過部を除外して新しい `.blend` へ出力します（既存の `LidaAngelToon`・標準 PBR との選択制）。
 
 ## 更新と出典
 

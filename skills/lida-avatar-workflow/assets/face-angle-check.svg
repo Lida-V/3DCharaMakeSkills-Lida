@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" font-family="Yu Gothic UI,Meiryo,sans-serif">
+<rect x="0" y="0" width="1440" height="900" rx="0" fill="#ecf2f6"/>
+<rect x="0" y="0" width="1440" height="157" rx="0" fill="#172e44"/>
+<text x="50" y="45" fill="#7cddd1" font-size="20" font-weight="700" text-anchor="start">STUDIO   /   FACE       •       造形の検品ガイド     /     模式図</text>
+<text x="47" y="112" fill="white" font-size="45" font-weight="700" text-anchor="start">斜め顔の目頭・鼻筋・虹彩</text>
+<text x="1385" y="111" fill="#d4e4f2" font-size="21" font-weight="500" text-anchor="end">形状  →  輪郭線  →  表情の途中</text>
+<rect x="40" y="185" width="444" height="525" rx="20" fill="white"/>
+<text x="65" y="237" fill="#007e77" font-size="25" font-weight="700" text-anchor="start">01</text>
+<text x="120" y="237" fill="#172e44" font-size="26" font-weight="700" text-anchor="start">目の奥行き</text>
+<rect x="498" y="185" width="444" height="525" rx="20" fill="white"/>
+<text x="523" y="237" fill="#007e77" font-size="25" font-weight="700" text-anchor="start">02</text>
+<text x="578" y="237" fill="#172e44" font-size="26" font-weight="700" text-anchor="start">鼻筋と外形</text>
+<rect x="956" y="185" width="444" height="525" rx="20" fill="white"/>
+<text x="981" y="237" fill="#007e77" font-size="25" font-weight="700" text-anchor="start">03</text>
+<text x="1036" y="237" fill="#172e44" font-size="26" font-weight="700" text-anchor="start">虹彩の欠け</text>
+<text x="71" y="288" fill="#577183" font-size="19" font-weight="600" text-anchor="start">上から見た片目</text>
+<ellipse cx="249" cy="406" rx="122" ry="75" stroke="#99b6c9" fill="#edf4fa" stroke-width="2"/>
+<path d="M102 470 Q240 499 421 463" fill="none" stroke="#577183" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 8"/>
+<path d="M101 470 Q130 466 151 452 Q248 516 353 441 Q391 411 401 348" fill="none" stroke="#007e77" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M102 470 L151 452 L130 441 Z" fill="#ffe5b4" stroke="#db9642" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M201 477 Q246 498 292 477" fill="none" stroke="#39708d" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M410 452 V373 M400 383 L410 369 L420 383" fill="none" stroke="#c54835" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="377" y="332" fill="#c54835" font-size="18" font-weight="700" text-anchor="start">後ろ</text>
+<text x="204" y="411" fill="#577183" font-size="18" font-weight="500" text-anchor="start">白目の曲面</text>
+<text x="77" y="521" fill="#007e77" font-size="19" font-weight="700" text-anchor="start">目頭</text>
+<text x="332" y="521" fill="#007e77" font-size="19" font-weight="700" text-anchor="start">目尻</text>
+<text x="240" y="560" fill="#577183" font-size="19" font-weight="500" text-anchor="middle">顔の前方 ↓</text>
+<text x="65" y="610" fill="#007e77" font-size="20" font-weight="700" text-anchor="start">目頭と視線を保ち、目尻を後ろへ</text>
+<text x="65" y="645" fill="#172e44" font-size="20" font-weight="500" text-anchor="start">黄の部分でまぶたをつなぎ、</text>
+<text x="65" y="680" fill="#172e44" font-size="20" font-weight="500" text-anchor="start">鼻側の白い段差を側面から見る。</text>
+<g transform="translate(581 388)">
+<path d="M-55 -71 Q-62 2 -39 46 Q-28 68 0 85 Q42 68 50 22 L53 -73" fill="#fff3e8" stroke="#172e44" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-49 -19 q17 -17 34 0" fill="none" stroke="#172e44" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<ellipse cx="-32" cy="-14" rx="5.44" ry="8" stroke="#172e44" fill="#172e44" stroke-width="3"/>
+<path d="M10 -19 q17 -17 34 0" fill="none" stroke="#172e44" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<ellipse cx="27" cy="-14" rx="5.44" ry="8" stroke="#172e44" fill="#172e44" stroke-width="3"/>
+<path d="M0 9 l-1 6" fill="none" stroke="#007e77" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-14 44 q12 4 26 0" fill="none" stroke="#577183" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="581" y="522" fill="#007e77" font-size="20" font-weight="700" text-anchor="middle">正面</text>
+<g transform="translate(722 388)">
+<path d="M-55 -71 Q-62 2 -39 46 Q-28 68 0 85 Q42 68 50 22 L53 -73" fill="#fff3e8" stroke="#172e44" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-43 -19 q11 -17 22 0" fill="none" stroke="#172e44" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<ellipse cx="-32" cy="-14" rx="3.52" ry="8" stroke="#172e44" fill="#172e44" stroke-width="3"/>
+<path d="M-7 -19 q24 -17 48 0" fill="none" stroke="#172e44" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<ellipse cx="17" cy="-14" rx="7.68" ry="8" stroke="#172e44" fill="#172e44" stroke-width="3"/>
+<path d="M-17 -4 Q-17 7 -28 14" fill="none" stroke="#007e77" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-14 44 q12 4 26 0" fill="none" stroke="#577183" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="722" y="522" fill="#007e77" font-size="20" font-weight="700" text-anchor="middle">斜め</text>
+<g transform="translate(858 388)">
+<path d="M32 -66 L-43 -77 Q-29 -19 -39 -8 Q-45 1 -60 12 Q-61 16 -46 22 L-40 40 Q-40 65 -17 81 L48 44 L32 -66" fill="#fff3e8" stroke="#172e44" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-39 -8 Q-45 1 -60 12 Q-61 16 -46 22" fill="none" stroke="#007e77" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-25 -20 q12 -7 28 -1" fill="none" stroke="#172e44" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<ellipse cx="-20" cy="-14" rx="4" ry="7" stroke="#172e44" fill="#172e44" stroke-width="3"/>
+<path d="M-40 40 l12 2" fill="none" stroke="#577183" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="858" y="522" fill="#007e77" font-size="20" font-weight="700" text-anchor="middle">真横</text>
+<text x="523" y="610" fill="#007e77" font-size="20" font-weight="700" text-anchor="start">正面は小さく、真横は外形を優先</text>
+<text x="523" y="645" fill="#172e44" font-size="20" font-weight="500" text-anchor="start">線を切って形状を確認。煽りや</text>
+<text x="523" y="680" fill="#172e44" font-size="20" font-weight="500" text-anchor="start">俯瞰で線が重なる所だけ弱める。</text>
+<g transform="translate(1090 331)">
+<path d="M-94 0 Q0 -78 94 0 Q12 75 -94 0 Z" fill="#f5f9fb" stroke="#879aaa" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<ellipse cx="0" cy="0" rx="33" ry="36" stroke="#007e77" fill="#52bcae" stroke-width="2"/>
+<ellipse cx="0" cy="0" rx="10" ry="18" stroke="#172e44" fill="#172e44" stroke-width="3"/>
+<path d="M-94 0 Q0 -78 94 0" fill="none" stroke="#172e44" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="1212" y="338" fill="#007e77" font-size="20" font-weight="700" text-anchor="start">開眼</text>
+<g transform="translate(1090 429)">
+<path d="M-94 0 Q0 -16 94 0 Q12 75 -94 0 Z" fill="#f5f9fb" stroke="#879aaa" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-33 -6 Q0 -10 33 -6 Q32 36 2 36 Q-31 36 -33 -6" fill="#52bcae" stroke="#007e77" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-10 -7 H10 Q10 17 0 17 Q-10 17 -10 -7" fill="#172e44" stroke="#172e44" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-94 0 Q0 -16 94 0" fill="none" stroke="#172e44" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="1212" y="436" fill="#007e77" font-size="20" font-weight="700" text-anchor="start">半閉眼の遮蔽</text>
+<g transform="translate(1090 527)">
+<path d="M-94 0 Q0 -78 94 0 Q12 75 -94 0 Z" fill="#f5f9fb" stroke="#879aaa" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<ellipse cx="0" cy="0" rx="33" ry="36" stroke="#007e77" fill="#52bcae" stroke-width="2"/>
+<ellipse cx="0" cy="0" rx="10" ry="18" stroke="#172e44" fill="#172e44" stroke-width="3"/>
+<path d="M-12 -18 L31 -9 L28 17 L-14 3 Z" fill="white" stroke="#c54835" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-94 0 Q0 -78 94 0" fill="none" stroke="#172e44" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="1212" y="534" fill="#c54835" font-size="20" font-weight="700" text-anchor="start">途中で欠ける</text>
+<text x="981" y="610" fill="#007e77" font-size="20" font-weight="700" text-anchor="start">まぶたと一致しない欠けを探す</text>
+<text x="981" y="645" fill="#172e44" font-size="20" font-weight="500" text-anchor="start">部品を色分けし、面の重なり・</text>
+<text x="981" y="680" fill="#172e44" font-size="20" font-weight="500" text-anchor="start">裏面・透過順・UVの順で調べる。</text>
+<rect x="40" y="734" width="1360" height="84" rx="20" fill="#172e44"/>
+<text x="71" y="785" fill="#7cddd1" font-size="22" font-weight="700" text-anchor="start">再確認</text>
+<text x="185" y="785" fill="white" font-size="22" font-weight="600" text-anchor="start">正面・左右斜め・真横・俯瞰・煽りを固定。視線と瞬きを個別に試し、組み合わせた途中と復帰も確認する。</text>
+<text x="43" y="868" fill="#577183" font-size="19" font-weight="600" text-anchor="start">© 2026 Lida · 3DCharaMakeSkills-Lida</text>
+<text x="1397" y="868" fill="#577183" font-size="19" font-weight="600" text-anchor="end">github.com/Lida-V/3DCharaMakeSkills-Lida</text>
+</svg>

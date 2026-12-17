@@ -62,7 +62,7 @@ class TestCelToon(unittest.TestCase):
         mid = self.mod.evaluate_cel_ink_shading(0.0, 0.85, 0.2, base, role="face")
         # Face remains lit near NL=0 (avoids harsh nose/cheek shadows)
         self.assertGreater(mid.mean(), 0.75)
-        self.assertFalse(self.mod.ROLE_PRESETS["face"]["use_outline"])
+        self.assertTrue(self.mod.ROLE_PRESETS["face"]["use_outline"])
         self.assertFalse(self.mod.ROLE_PRESETS["eye"]["use_outline"])
         self.assertFalse(self.mod.ROLE_PRESETS["eyelash"]["use_outline"])
         out_col = self.mod.compute_outline_color(np.array([0.85, 0.45, 0.22]), role="hair")

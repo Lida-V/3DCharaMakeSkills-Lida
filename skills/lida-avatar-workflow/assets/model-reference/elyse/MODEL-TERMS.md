@@ -2,7 +2,7 @@
 
 日本語 · [English](MODEL-TERMS.en.md)
 
-© 2026 Lida. 対象は公式Skills一式ZIP内の `assets/model-reference/elyse/Elyse-Reference-r1.blend` と、そのメッシュ・骨・ウェイト・シェイプキー・ドライバー・材質・画像等の構成素材です。単独の参照ZIP（`model-reference-elyse-r1`）の同一ファイルにも適用します。このモデルはSkillsの制作参照資料の一部で、文書・図解・補助コードとは利用条件が異なります。
+© 2026 Lida. 対象は公式Skills一式ZIP内の `assets/model-reference/elyse/Elyse-Reference-r4.blend` と、そのメッシュ・骨・ウェイト・シェイプキー・ドライバー・材質・画像等の構成素材です。単独の参照ZIP（`model-reference-elyse-r4`）の同一ファイルにも適用します。このモデルはSkillsの制作参照資料の一部で、文書・図解・補助コードとは利用条件が異なります。
 
 ## 許諾する範囲
 
@@ -20,7 +20,7 @@
 
 ## Blend内の内容
 
-配布用コピーは、制作用のBlendから、使っていない控えの部品2点と、Blendに埋め込まれていた表情パネルのスクリプトを外し、制作環境のパスと制作名を取り除いた物です。メッシュ・骨・ウェイト・シェイプキー・ドライバー・材質・画像・ポーズのデータは変更していません。ドライバーは式を実行しない種類だけで、ファイルを開いてもスクリプトは動きません。
+r4では顔と体を結合したモデルから制作メモと制作環境のパスを除き、ARKit 52項目、膝の補正、式を使うドライバー102本、内蔵画像32枚を保持しました。
 
 材質の `LidaAngelToon` ノード群は、別配布のシェーダー [LidaAngelToon](https://github.com/Lida-V/LidaAngelToon) で作った物です。シェーダー自体の利用条件は LidaAngelToon 側のLICENSEに従い、この文書の条件はシェーダーへ及びません。
 

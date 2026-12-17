@@ -27,12 +27,12 @@ REFERENCE_ARCHIVE_URL = ("https://github.com/Lida-V/3DCharaMakeSkills-Lida/relea
                          "model-reference-r35/ChinaWafuku-Reference-r35.zip")
 REFERENCE_MEMBER = "ChinaWafuku-Reference-r35/ChinaWafuku-Reference-r35.vrm"
 MAX_REFERENCE_BYTES = 50 * 1024 * 1024
-ELYSE_PATH = SKILL_DIR + "/assets/model-reference/elyse/Elyse-Reference-r1.blend"
+ELYSE_PATH = SKILL_DIR + "/assets/model-reference/elyse/Elyse-Reference-r4.blend"
 ELYSE_TERMS = [SKILL_DIR + "/assets/model-reference/elyse/MODEL-TERMS.md",
                SKILL_DIR + "/assets/model-reference/elyse/MODEL-TERMS.en.md"]
 ELYSE_ARCHIVE_URL = ("https://github.com/Lida-V/3DCharaMakeSkills-Lida/releases/download/"
-                     "model-reference-elyse-r1/Elyse-Reference-r1.zip")
-ELYSE_MEMBER = "Elyse-Reference-r1/Elyse-Reference-r1.blend"
+                     "model-reference-elyse-r4/Elyse-Reference-r4.zip")
+ELYSE_MEMBER = "Elyse-Reference-r4/Elyse-Reference-r4.blend"
 FIGHTER_PATH = SKILL_DIR + "/assets/model-reference/fighter/Fighter-Reference-r1.vrm"
 FIGHTER_TERMS = [SKILL_DIR + "/assets/model-reference/fighter/MODEL-TERMS.md",
                  SKILL_DIR + "/assets/model-reference/fighter/MODEL-TERMS.en.md"]

@@ -4,7 +4,7 @@
 
 Builds a crisp 2-band warm-shifted cel shader with stepped specular ribbon highlights,
 sharp rim light, subtle AO crease darkening, and color-tinted inverted-hull ink outlines
-(excluding eyes, eyelashes, transparent layers, and optionally faces).
+(including the jaw silhouette, excluding eyes, lashes, oral details and transparency).
 
 Pure-numpy core functions can be tested with standard Python without Blender.
 Inputs are read-only; outputs are written only to new paths (never overwriting existing files).
@@ -68,7 +68,7 @@ ROLE_PRESETS = {
         "crease_str": 0.0,
         "outline_scale": 0.55,
         "outline_tint": (0.28, 0.14, 0.12),
-        "use_outline": False,
+        "use_outline": True,
         "unlit_mix": 0.18,
     },
     "hair": {
@@ -309,6 +309,15 @@ def _find_first_base_image(mat):
 
 def _is_transparent_material(mat):
     blend = str(getattr(mat, "surface_render_method", None) or getattr(mat, "blend_method", "OPAQUE")).upper()
+    tree = getattr(mat, "node_tree", None)
+    if tree:
+        for node in tree.nodes:
+            if node.type == "BSDF_TRANSPARENT":
+                return True
+            if node.type == "BSDF_PRINCIPLED":
+                alpha = node.inputs["Alpha"]
+                if alpha.is_linked or alpha.default_value < 1.0:
+                    return True
     if blend in ("BLENDED", "BLEND", "HASHED", "CLIP"):
         return True
     return False
@@ -490,36 +499,15 @@ def _ensure_cel_ink_node_group(bpy):
     return ng
 
 
-def _build_outline_material(bpy, name, tint_rgb, base_img=None):
-    mat = bpy.data.materials.new(name=name)
-    mat.use_nodes = True
-    mat.use_backface_culling = True
-    nodes = mat.node_tree.nodes
-    links = mat.node_tree.links
-    nodes.clear()
-    out = nodes.new("ShaderNodeOutputMaterial")
-    em = nodes.new("ShaderNodeEmission")
-    em.inputs["Strength"].default_value = 1.0
-    if base_img is not None:
-        tex = nodes.new("ShaderNodeTexImage")
-        tex.image = base_img
-        mul = nodes.new("ShaderNodeMix")
-        mul.data_type = "RGBA"
-        mul.blend_type = "MULTIPLY"
-        mul.inputs["Factor"].default_value = 1.0
-        mul.inputs["B"].default_value = (tint_rgb[0], tint_rgb[1], tint_rgb[2], 1.0)
-        links.new(tex.outputs["Color"], mul.inputs["A"])
-        links.new(mul.outputs["Result"], em.inputs["Color"])
-    else:
-        em.inputs["Color"].default_value = (tint_rgb[0], tint_rgb[1], tint_rgb[2], 1.0)
-    links.new(em.outputs["Emission"], out.inputs["Surface"])
-    return mat
-
-
 def _apply_cel_toon_in_blender(input_path, out_blend, report_path, outline_mm=1.4, add_outlines=True):
     import bpy
 
-    bpy.ops.wm.open_mainfile(filepath=str(input_path))
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    try:
+        from lida_model_toon import ink_profile, add_ink_shell
+    finally:
+        sys.path.pop(0)
+    bpy.ops.wm.open_mainfile(filepath=str(input_path), use_scripts=False)
     ng = _ensure_cel_ink_node_group(bpy)
     applied = []
     skipped = []
@@ -528,13 +516,10 @@ def _apply_cel_toon_in_blender(input_path, out_blend, report_path, outline_mm=1.
     for obj in sorted(bpy.data.objects, key=lambda o: o.name):
         if obj.type != "MESH" or not obj.data:
             continue
-        obj_role = classify_material_role(obj.name, "")
-        obj_has_outline_eligible = False
-        obj_outline_tint = ROLE_PRESETS["cloth"]["outline_tint"]
-        obj_outline_img = None
-        obj_outline_scale = 1.0
-
-        for slot in obj.material_slots:
+        if obj.data.users > 1:
+            obj.data = obj.data.copy()
+        specs = {}
+        for index, slot in enumerate(obj.material_slots):
             mat = slot.material
             if mat is None:
                 continue
@@ -545,6 +530,11 @@ def _apply_cel_toon_in_blender(input_path, out_blend, report_path, outline_mm=1.
             p = ROLE_PRESETS[role]
             img, base_col = _find_first_base_image(mat)
 
+            if add_outlines and p["use_outline"] and ink_profile(role, mat.name + " " + obj.name):
+                specs[index] = (float(outline_mm) * p["outline_scale"], p["outline_tint"])
+            if mat.users > 1:
+                mat = mat.copy()
+                slot.material = mat
             mat.use_nodes = True
             nodes = mat.node_tree.nodes
             links = mat.node_tree.links
@@ -573,26 +563,10 @@ def _apply_cel_toon_in_blender(input_path, out_blend, report_path, outline_mm=1.
             links.new(grp.outputs["Shader"], out_node.inputs["Surface"])
 
             applied.append({"object": obj.name, "material": mat.name, "role": role, "has_image": img is not None})
-            if p["use_outline"] and role not in ("face", "eye", "eyelash"):
-                obj_has_outline_eligible = True
-                obj_outline_tint = p["outline_tint"]
-                obj_outline_img = img
-                obj_outline_scale = float(p["outline_scale"])
-
-        if add_outlines and obj_has_outline_eligible and obj_role not in ("face", "eye", "eyelash"):
-            out_mat_name = "LidaCelInk_Outline_%s" % obj.name
-            out_mat = _build_outline_material(bpy, out_mat_name, obj_outline_tint, base_img=obj_outline_img)
-            obj.data.materials.append(out_mat)
-            mat_idx = len(obj.data.materials) - 1
-            mod = obj.modifiers.new(name="LidaCelInk_Outline", type="SOLIDIFY")
-            mod.thickness = (float(outline_mm) * 0.001) * obj_outline_scale
-            mod.offset = 1.0
-            mod.use_flip_normals = True
-            mod.material_offset = mat_idx
-            mod.use_rim = False
-            if "OutlineMask" in obj.vertex_groups:
-                mod.vertex_group = "OutlineMask"
-            outline_added.append({"object": obj.name, "thickness_mm": round(float(outline_mm) * obj_outline_scale, 4)})
+        if specs:
+            shell = add_ink_shell(obj, specs)
+            if shell:
+                outline_added.append(shell)
 
     # Save to new path only (verified non-existent before this function is called).
     bpy.ops.wm.save_as_mainfile(filepath=str(out_blend), copy=True)
@@ -663,8 +637,8 @@ def main(argv=None):
         if rep_p.exists():
             sys.stderr.write("Refusing to overwrite existing report: %s\n" % rep_p)
             return 2
-        if not math.isfinite(args.outline_mm) or args.outline_mm < 0.0:
-            sys.stderr.write("outline-mm must be a finite non-negative number\n")
+        if not math.isfinite(args.outline_mm) or args.outline_mm <= 0.0:
+            sys.stderr.write("outline-mm must be a finite positive number\n")
             return 2
         try:
             return _apply_cel_toon_in_blender(

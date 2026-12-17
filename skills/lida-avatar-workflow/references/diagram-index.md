@@ -8,6 +8,8 @@
 
 | 工程・つまずき | 図で確かめること | 説明章 | 図版 |
 |---|---|---|---|
+| 膝の曲げ戻し | 膝頭の輪、短い折れ、太ももとふくらはぎの断面 | [膝の線と厚み](knee-edge-placement.md) | [PNG](../assets/knee-contact.png) / [SVG](../assets/knee-contact.svg) |
+| 斜め顔と瞬き | 目頭と目尻の奥行き、鼻筋の線、虹彩の欠け | [顔の形](face-form.md) | [PNG](../assets/face-angle-check.png) / [SVG](../assets/face-angle-check.svg) |
 | 入力素材・三面図 | 同じ基準から素材を分け、複数角度と基準絵を両方渡す | [入力素材](input-materials.md)、[三面図](multiangle-threeview.md) | [PNG](../assets/input-alignment-flow.png) / [SVG](../assets/input-alignment-flow.svg) |
 | パーツの生成と組み立て | 全身・頭（髪あり）・小物を別に生成し、中心線・目印で組み立てる（パーツ分けは任意設定ON時のみ）。分けたい部品や分けきれない部品は部品画像で別に生成 | [パーツの生成と組み立て](part-generation.md) | [PNG](../assets/part-generation-flow.png) / [SVG](../assets/part-generation-flow.svg) |
 | 首を伸ばす・襟でつなぐ | 首の長さを原画の比でそろえ、襟の高さで頭の首と体の首の内外を入れ替え、つなぎ目の輪の位置・法線・色をそろえる | [頭と体をつなぐ](head-neck-join.md) | [PNG](../assets/neck-collar-swap.png) / [SVG](../assets/neck-collar-swap.svg) |
@@ -75,6 +77,6 @@
 2. 「図のどの番号・線が、実モデルのどこに対応するか」を指定する。画面の左右とモデルの左右、移動軸と単位もそろえる。
 3. 変える部位、固定する部位、途中姿勢、終了条件を添える。[依頼の型](ai-instructions.md)を使う。
 
-全44組の図版のうち、膝の2枚は以前の実メッシュの診断で、現在の完成や合格を示す図ではありません。他は自作模式図です。模式図の形・列数・寸法をそのまま実モデルへ移す指示にはせず、実際の形と必要な動作で決め直してください。
+全46組の図版のうち、旧膝の実例2枚は以前の実メッシュの診断で、現在の完成や合格を示す図ではありません。他は自作模式図です。模式図の形・列数・寸法をそのまま実モデルへ移す指示にはせず、実際の形と必要な動作で決め直してください。
 
 身体と服を段階別に生成する方法は次回の予防案です。複数角度を先に用意した顔の改善は今回の制作経験です。図の出所と確認範囲は[同梱図版](../assets/README.md)にも記載しています。
