@@ -7,6 +7,8 @@
 
 例外：スキル内 `scripts/lida_model_tools.py` はGPL-3.0-or-later。著作者はLida、制作側Lida Avatar Toolkitの汎用処理を配布向けに再構成しています。 同じscripts内の `lida_accessory_fit.py`・`lida_accessory_fit_panel.py`・`lida_penetration_check.py`・`lida_vrm_check.py`・`lida_rigid_group_check.py`・`lida_shape_key_sweep.py`・`lida_evidence_manifest.py`・`lida_reference_check.py`・`lida_hand_rig.py` もGPL-3.0-or-later（著作者Lida）。適用本文は同じscripts内の `LICENSE-GPL-3.0-or-later.txt`。このGPLコードへ独自条件を上乗せせず、ファイル別の条件を優先します。
 
+本パックに移植した `lida_dental_arch.py` と `lida_face_weights.py` は © 2026 Lida、GPL-3.0-or-later です。GPL本文はスキルの scripts フォルダに同梱しています。この許諾は本パックの移植版に限ります。 新規のBlender動作検査 `lida_rig_motion.py` も GPL-3.0-or-later（© 2026 Lida）です。
+
 モデル・画像・動画を制作するだけの場合、その成果物のクレジットは不要です。
 アプリ・派生Skills等を公開する場合の表記例：
 

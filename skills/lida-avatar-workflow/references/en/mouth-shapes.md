@@ -1,8 +1,19 @@
 # Mouth poses and jaw motion
 
+[Dental sections and the visible arc](dental-build.md)
+
+For integrated keyed teeth, use the [r4 reference check](expression-adjustment.md) before attempting new construction. The jaw bone instructions apply when building new mouth motion. For lip profiles, call `lip_profile_audit` from [the facial builder](../../scripts/lida_facial_builder.py) with matching world coordinates in metres (Z up, front along −Y) and ordered outer, crest and inner indices for each section. Inspect intermediate shapes and rendered lip thickness.
+
 [Optional mouth mesh simplification](mouth-topology.md)
 
 [日本語 / Japanese](../mouth-shapes.md)
+
+## Measure the aperture and visible dental curve separately in 8-1B and 8-1C
+
+- Save neutral. Match yaw, pitch, roll, scale and expression phase before comparing. Do not transfer distortions from generated footage.
+- Sweep both ways through 0/25/50/75/100% of a smile. Use the full inner lip boundary including teeth and tongue. Normalize its width and height by face width in that view. Measure tooth exposure and visible arc separately. Track lower lip to chin distance and the timing of jaw arrest.
+- Trace the visible lower edge of upper teeth end to end. Check sections, depth and lip overlap for white blocks, gaps or kinks before shading. Keep upper teeth head-bound and lower teeth jaw-bound. Use part masks to distinguish brief lower incisor exposure from tongue or lip highlights.
+- Match approved cheek-to-chin line weight. Toggle only the under-chin accent and check for gaps, doubled lines and neck leakage. Synchronize corrections off/on at both profiles, obliques, high and low angles. Reopen the saved model, check every frame for contacts and inversions, and play the full orbit before delivery.
 
 ## Verify the lip gradient
 
@@ -67,13 +78,60 @@ Use each Tripo model as a shape reference; do not transfer its vertex indices or
 - Move lip rims and neighboring faces continuously instead of pulling mouth corners as isolated points: include auxiliary crease/bevel vertices and painted second-row corner tips in the parametric target curve so uncontrolled bevel points do not form a sawtooth rim or leave pink horizontal marks beside narrowed mouths (see the [mouth-rim smoothing and two-stage pocket schematic](../../assets/mouth-rim-smoothing.png)).
 - Avoid `sin(π/2·s)` width-narrowing profiles (whose zero slope at the corner locally compresses skin right outside the corner into vertical pinch creases) and $\sqrt{r}$ tip profiles (whose infinite slope creates sharp corner horns). Convolve a uniform linear width scale plus smooth outer decay with a Gaussian kernel, paired with $(1 - s^2)^p$ oval opening curves.
 - When fairing surrounding cheek and upper-chin skin, first-order Laplacian smoothing ($\Delta u = 0$, membrane interpolation) kinks gradients across the boundary curve and leaves tent-like creases on coarse meshes. Solve a cotangent-Laplacian thin-plate spline / biharmonic system ($(L^T L + \varepsilon L) u = 0$) driven by the **exact final rim displacement** after all corner adjustments so displacement decays with $C^1$ continuity.
-- **Smooth polygonal lip rims and verify separate upper/lower teeth meshes**: Applying binary lip shifts to a coarse mouth rim turns curved vowels into trapezoidal or polygonal mouths. Subdivide only the mouth-rim neighborhood (e.g., two edge-midpoint passes preserving UVs and skin weights) paired with local Taubin smoothing, and restrict strict upper/lower lip splitting toward the center while tapering toward the mouth corners along a smooth bell-shaped curve (converging slope and opening to zero at the corners) for rounded U-shaped curves without boxy or diamond steps. When building separate arched upper/lower teeth meshes inside the cavity, avoid shallow front-only strips, short stubs, or overly deep, pinched arcs; build the base upper and lower teeth meshes themselves at a **full-arch width (reaching near the mouth corners along a gentle elliptical arch matching lip curvature) and full enough vertical height** so both dental arches stay continuous and clearly visible during wide openings, shouts, and oblique angles without trimming the base mesh small, tapering thickness and base-height toward rear molars inside cavity depth (placing lower teeth safely behind the measured chin-hollow surface right under the lower lip rather than relative to the lip tip alone), and verify across front, left/right 45° oblique, profile, and low-angle views: (1) complete concealment behind closed lips and chin in `Basis` (zero protrusion), (2) clear, un-truncated upper and lower dental arches on `aa`/`ih`/`ee`/open smile/wide openings (never looking empty or cut short), while achieving subtler normal speech peeks or `ou`/`oh` concealment via shape keys or dedicated teeth bone offsets rather than shrinking the base mesh—with zero cheek poke-through, (3) non-scripted `AVERAGE` drivers (never `SCRIPTED`) linking head shape keys to separate teeth, eyelash, and eyeball shape keys so Blender viewport edits stay synchronized, and (4) dilated UV seam painting (`1–3 px`) on tongue and rear cavity walls to eliminate vertical blue/gray seam lines (see the [five-pillar audit schematic](../../assets/eyelid-closure-audit.png)).
+- **Smooth polygonal lip rims and verify separate upper/lower teeth meshes**: Applying binary lip shifts to a coarse mouth rim turns curved vowels into trapezoidal or polygonal mouths. Subdivide only the mouth-rim neighborhood (e.g., two edge-midpoint passes preserving UVs and skin weights) paired with local Taubin smoothing, and restrict strict upper/lower lip splitting toward the center while tapering toward the mouth corners along a smooth bell-shaped curve (converging slope and opening to zero at the corners) for rounded U-shaped curves without boxy or diamond steps. When building separate arched upper/lower teeth meshes inside the cavity, avoid shallow front-only strips, short stubs, or overly deep, pinched arcs; build the base upper and lower teeth meshes themselves at a **full-arch width (reaching near the mouth corners along a gentle elliptical arch matching lip curvature) and full enough vertical height** so both dental arches stay continuous and clearly visible during wide openings, shouts, and oblique angles without trimming the base mesh small, tapering thickness and base-height toward rear molars inside cavity depth (placing lower teeth safely behind the measured chin-hollow surface right under the lower lip rather than relative to the lip tip alone), and verify across front, left/right 45° oblique, profile, and low-angle views: (1) complete concealment behind closed lips and chin in `Basis` (zero protrusion), (2) continuous visible segments matching the intended exposure on `aa`/`ih`/`ee`/open smile/wide openings (never looking empty or cut short), while achieving subtler normal speech peeks or `ou`/`oh` concealment via shape keys or dedicated teeth bone offsets rather than shrinking the base mesh—with zero cheek poke-through, (3) non-scripted `AVERAGE` drivers (never `SCRIPTED`) linking head shape keys to separate teeth, eyelash, and eyeball shape keys so Blender viewport edits stay synchronized, and (4) dilated UV seam painting (`1–3 px`) on tongue and rear cavity walls to eliminate vertical blue/gray seam lines (see the [five-pillar audit schematic](../../assets/eyelid-closure-audit.png)).
 - When unzipping painted corner grooves and building an inner pocket, follow actual UV seams and anatomical groove edges (removing orphaned `wire_edges` afterward) and build a **two-stage inner pocket**: a front lip-return band using the skin/lip material (inheriting loop UVs) plus a rear dark cavity wall. During openings, tuck the central first bevel behind the lip and retract the rear wall slightly wider than the open half-width at a shallow dome angle (sharing part of the lateral shift across the inner return row) to prevent both exposed corner crescents and two-tone toon vertical shade lines while maintaining clearance behind outer cheek skin.
 - **Remove painted mouth lines and let closed-mouth shading form the line**: In the same version where you cut the mouth open, repaint any mouth-seam line or corner stroke baked into the face texture (including leftover reddish-brown crease smudges along the lower-lip roll and outer corners) with nearby skin/lip color (see [partial texture touch-up](texture-touchup.md#3-paint-with-local-colors)). Do not split inner oral cavity colors from outer lips with a flat front-back (`Y`) cutoff alone, as backward-curving mouth corners get stained with dark cavity color; conversely, because the rear cavity wall also faces forward toward the camera (`-Y`), filtering solely by face normal drops the blue back wall. Guard only front-side warm skin/lip faces so they are isolated from cavity masking, dilation, and cross-boundary blurring (temporarily replacing cavity pixels with lip skin color in the blur source buffer), recover all inner cavity faces via a width-curved depth cutoff plus cool-hue checks, and verify both zero face-centroid dark stains on forward-facing outer lip faces and zero leftover blue cavity faces. Once painted lines are removed, shape a subtle closed-mouth lip-seam groove (shallow `+Y` indentation), slight upper-lip overhang step, and lip-return fold in `Basis` so that **3D shading (lighting, toon shadow, and inner darkness)** forms the closed mouth line, and audit/compare base-color-only renders (zero brown/blue smudges) against shaded/toon renders from front, oblique, and side views to confirm sufficient closed-mouth seam shadow contrast.
 - For a different face size, compare proportions to mouth half-width rather than copying millimeter values.
 - Extend the outer fade band far enough onto the chin, keep tongue drop scaled to the lower-lip opening so it rests near the cavity floor instead of floating, and avoid excessive backward lower-lip pullback so chin transitions stay natural (without leaking into cheeks, nose, eyes, or neck).
 - Inspect inner lips and boundaries with teeth/tongue. A correct opening outline can still contain intersecting inner faces.
 - If the target cannot be reached with a fixed jaw, show the difficult area in comparisons instead of silently loosening preservation conditions.
+
+## Dental placement by expression
+
+Read the approved references from the front and both oblique views. Distinguish enamel from lip highlights using occlusion and the other views. Map the following anime examples to the actual keys and requested expressions. Respect toothless designs and intentional asymmetry.
+
+| Goal | Example | Target |
+|---|---|---|
+| Lower | happy | Hide the upper incisors. Trace the lower lip with a narrow white arc turning gently up at the back without spikes. |
+| Upper | aa | Show a wide continuous upper band under the lip, with tongue and cavity below. Tuck the lower arch away. |
+| Both | smileOpen | Keep the lower band thinner and retain a visible cavity gap. Inspect the posterior turn from both sides. |
+| Closed smile | grin | Overlap the projected edges slightly, with the lower arch behind the upper and no physical intersection. |
+| Hidden | winkSmile, ou, oh | Expose the tongue and cavity while hiding both arches. Conceal teeth and tongue at rest. |
+
+For a stylized character with sparse references, try upper on aa, both on ih/ee, hidden on ou/oh and a lower arc for an open smile. Start with an upper band about one fifth or a lower band one to two tenths of the central aperture height. Prefer measurements from matching reference angles and compare both lateral ends.
+
+1. Record the approved lips, corners, jaw contour, face keys, UVs and weights. Measure sections at the center, both canines and both ends in each pose. Measure clearance to the inner lips, palate, chin hollow, cheeks and tongue in this character's units.
+2. Build separate closed arches. Round each section from front through incisal edge to back and root. Sweep the sections inwards around the corners, taper and cap the ends. Adjust center and side heights, depth and root reach independently. If a gap opens above or below the roots, raycast towards the palate or cavity floor and extend within measured clearance.
+3. Advance teeth without changing the approved lips. Check for tongue occlusion. Use temporary ID colors to distinguish both arches and tongue. Restore the materials and check enamel continuity, highlights and tongue contrast against the reference.
+4. For fixed jaws, link matching dental and tongue keys with non-scripted AVERAGE drivers. For jaw rigs, bind upper to head and lower to jaw and correct only residual motion with keys. Normalize crossfades and test the intended combinations.
+5. Compare full-face and mouth crops from the front, both oblique angles, side, above and below at rest, intermediate and full values. Check exposure, gaps, floating roots and closed-mouth leakage. Save new keys at zero. Reopen Blender and GLB/VRM files, check default weights, individual expressions, VRM binds, reset and the target toon view.
+
+### Blender helper
+
+Import [lida_dental_arch.py](../../scripts/lida_dental_arch.py) from a Blender working copy. Use edge_heights and sweep on existing arches, create_arch only for new ones. In a shared mouth frame use X across, +Y back, +Z up. Keep origin, units and section count constant. Measure dimensions on the subject.
+
+~~~python
+import lida_dental_arch as dental  # add the skill scripts directory to sys.path first
+
+# rows maps Basis and existing face key names to measured values in the mouth frame.
+profiles = {"upper": {}, "lower": {}}
+for key, row in rows.items():
+    z = dental.edge_heights(row["top"], row["bottom"], row["show"],
+                            inset=row["inset"], **row.get("fractions", {}))
+    for side, edge in zip(("upper", "lower"), z):
+        profiles[side][key] = dict(row[side], edge_z=edge)
+upper, lower = [dental.create_arch("Teeth_" + side, side, profiles[side],
+                face, enamel, to_local=mouth_to_face) for side in profiles]
+# Bind the head/jaw as appropriate. Evaluate the actual rig before publishing.
+result = dental.sweep(face, upper, lower, [k for k in rows if k != "Basis"],
+                      tongue=tongue, steps=10)
+if result["hits"]:
+    raise ValueError(result["hits"][:3])
+~~~
+
+Supply face, enamel, an optional tongue object (None if absent), and a mouth_to_face point transform in the working script. For each row provide top and bottom opening Z, show (hidden, upper, lower, both, grin), measured inset, and upper and lower profile dictionaries. Required profile lengths are half_width, rise (end minus center), front_y, sweep (rear depth), height and thickness. Optional rear_lift raises the return. fractions adjusts central exposure as a fraction of the opening. Treat these as starting positions and refine per pose. Keep Basis hidden.
+
+The helper creates new meshes parented to the face. Set the actual rig binding before export and exclude superseded test pieces. sweep tests world-space surface intersections between separate meshes driven by the face, on pairwise linear transitions. For bone-driven motion, apply each pose and call intersections on the evaluated meshes instead. Check visibility, containment, rigging and exported appearance separately.
 
 ## Combinations and pitfalls
 

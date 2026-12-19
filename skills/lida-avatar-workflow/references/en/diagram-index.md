@@ -1,5 +1,7 @@
 # Diagram index
 
+4-4 / 9　[Cheek outline and under-chin accent](chin-ink.md)　·　8-1B / 8-1C　[Dental sections and the visible arc](dental-build.md)
+
 [Japanese original](../diagram-index.md) · [Process index](process-index.md)
 
 Use diagrams to check editable and fixed regions, directions, and connections that are easy to confuse in prose. Follow each link to its explanatory chapter. PNGs are for viewing and attaching to an AI request; SVGs allow enlargement.
@@ -77,6 +79,6 @@ Row **A** compares palmar flexion trajectories of the four fingers: **① blue c
 2. Identify which number or line corresponds to which area of the actual model. Align screen left/right with model left/right, and specify movement axes and units.
 3. Add editable and fixed regions, intermediate poses, and exit criteria. Use the [request structure](ai-instructions.md).
 
-Of all 46 diagram pairs, the two historical knee diagrams diagnose an earlier real mesh; they do not show current completion or approval. The others are original explanatory schematics. Do not copy their shapes, row counts, or dimensions directly into the real model. Decide these from the actual shape and required movements.
+Of all 48 diagram pairs, the two historical knee diagrams diagnose an earlier real mesh; they do not show current completion or approval. The others are original explanatory schematics. Do not copy their shapes, row counts, or dimensions directly into the real model. Decide these from the actual shape and required movements.
 
 Generating body and clothes in stages is a prevention proposal for future work. The facial improvement after preparing multiple angles is an observation from this production. Sources and verification scope are also documented in [included diagrams](../../assets/README.md).

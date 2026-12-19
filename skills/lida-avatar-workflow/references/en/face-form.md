@@ -1,5 +1,13 @@
 # Adjust eye corners, jaw width and the transparent lens
 
+## Check jaw symmetry, dents and hair occlusion
+
+Compare front, matched left and right obliques, high and low angles with ink on and off. Compare opposite silhouettes and local slope changes separately. A centered chin can still have two inward folds. Exclude the cheek arc and rounded chin tip. Use the front half of the lower face where the neck interferes. Measure intermediate offsets from the chord on each side. Preserve natural curvature.
+
+If a dent survives removal of the outlines, test a small forward adjustment on a copy. Protect the lips and chin tip. Compare adjacent bulges, relative key deltas and lip thickness during speech. Record closed-mouth evidence separately if motion is unavailable. In Studio use the chin close-up with the same camera when a face crop is defined.
+
+Use iris ID masks with and without bangs. For each eye compare the fraction of originally visible pixels still visible, then inspect lashes and corners in normal color. Check crown height and scalp clearance from above and behind with the hair fixed. Retain the scalp until hair motion and removal have been tested.
+
 [日本語](../face-form.md) · [Eye modeling](eye-modeling.md) · [Chin height and depth](adjustment-methods.md)
 
 

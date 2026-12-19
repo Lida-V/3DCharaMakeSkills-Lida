@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="790" viewBox="0 0 1200 790" font-family="Yu Gothic UI,Meiryo,sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<rect width="1200" height="790" fill="#eef3f9"/>
+<text x="30" y="53" fill="#192c48" font-size="30" font-weight="700">歯列の作り方   /   Dental arches</text>
+<text x="977" y="51" fill="#00776f" font-size="17" font-weight="700">模式図   SCHEMATIC</text>
+<g transform="translate(26 86)">
+<rect width="564" height="290" rx="15" fill="white"/>
+<text x="22" y="35" fill="#3055a3" font-size="21" font-weight="700">01　上から見た歯列   /   Top view</text>
+<path d="M92 72 C92 289 472 289 472 72 L426 72 C426 243 138 243 138 72Z" fill="#e4edff" stroke="#3055a3" stroke-width="3" stroke-dasharray=""/>
+<path d="M282 165V239 M127 194L183 163 M436 194L381 163 M69 99H156 M408 99H494" fill="none" stroke="#00776f" stroke-width="3" stroke-dasharray="5 5"/>
+<text x="175" y="94" fill="#233553" font-size="18" font-weight="500">奥歯   molars</text>
+<text x="230" y="151" fill="#233553" font-size="18" font-weight="500">前歯   front</text>
+<text x="22" y="266" fill="#233553" font-size="17" font-weight="500">緑の断面で幅と奥行きを測る。中央・犬歯・奥歯で比較。</text></g>
+<g transform="translate(610 86)">
+<rect width="564" height="290" rx="15" fill="white"/>
+<text x="22" y="35" fill="#3055a3" font-size="21" font-weight="700">02　側面の断面   /   Side section</text>
+<path d="M125 53 Q91 86 107 122 Q125 145 177 122 L200 110 Q162 104 174 52 M174 232 Q169 193 202 186 Q122 149 105 177 Q93 202 120 232" fill="#ffe1d6" stroke="#582e45" stroke-width="3" stroke-dasharray=""/>
+<path d="M210 65 Q245 48 266 66 L259 144 Q238 157 214 144Z" fill="#e4edff" stroke="#3055a3" stroke-width="3" stroke-dasharray=""/>
+<path d="M244 221 L240 175 Q261 161 283 175 L296 221Z" fill="#b6ebe4" stroke="#00776f" stroke-width="3" stroke-dasharray=""/>
+<path d="M280 95H324 M304 195H324" fill="none" stroke="#582e45" stroke-width="2" stroke-dasharray=""/>
+<text x="337" y="101" fill="#3055a3" font-size="18" font-weight="500">上歯 → 頭   head</text>
+<text x="337" y="201" fill="#00776f" font-size="18" font-weight="500">下歯 → 顎   jaw</text>
+<text x="20" y="153" fill="#233553" font-size="17" font-weight="500">前  ←</text>
+<text x="22" y="266" fill="#233553" font-size="17" font-weight="500">唇の裏に収め、舌を含めた開閉の途中でも隙間を確認。</text></g>
+<g transform="translate(26 395)">
+<rect width="564" height="290" rx="15" fill="white"/>
+<text x="22" y="35" fill="#3055a3" font-size="21" font-weight="700">03　正面の開口   /   Front view</text>
+<path d="M111 108 C149 34 401 34 439 108 C416 261 138 261 111 108Z" fill="#692a42" stroke="#582e45" stroke-width="4" stroke-dasharray=""/>
+<path d="M112 108 C149 34 401 34 438 108 L430 122 Q281 42 119 122Z" fill="#fffdf4" stroke="#582e45" stroke-width="2" stroke-dasharray=""/>
+<path d="M120 122 Q281 42 430 122" fill="none" stroke="#00776f" stroke-width="5" stroke-dasharray=""/>
+<path d="M179 191 Q266 146 372 191 Q280 250 179 191" fill="#f09f9b" stroke="#582e45" stroke-width="2" stroke-dasharray=""/>
+<path d="M475 54V221 M462 54H488 M462 221H488 M275 54V82 M267 54H283 M267 82H283" fill="none" stroke="#3055a3" stroke-width="3" stroke-dasharray=""/>
+<text x="494" y="146" fill="#3055a3" font-size="20" font-weight="700">H</text>
+<text x="291" y="77" fill="#3055a3" font-size="17" font-weight="700">T</text>
+<text x="22" y="266" fill="#233553" font-size="17" font-weight="500">H は唇内縁の高さ。上歯の露出 T と緑の下縁を別々に測る。</text></g>
+<g transform="translate(610 395)">
+<rect width="564" height="290" rx="15" fill="white"/>
+<text x="22" y="35" fill="#3055a3" font-size="21" font-weight="700">04　半開きの笑顔   /   Half smile</text>
+<g transform="translate(30 0)">
+<path d="M18 119 Q116 62 220 119 Q124 229 18 119Z" fill="#692a42" stroke="#582e45" stroke-width="3" stroke-dasharray=""/>
+<path d="M47 112L62 107L62 129L41 128Z M90 99Q125 90 171 108L165 123L90 120Z" fill="#fff" stroke="#c33e58" stroke-width="3" stroke-dasharray=""/>
+<text x="26" y="211" fill="#c33e58" font-size="17" font-weight="700">白い塊  /  gap</text></g>
+<g transform="translate(291 0)">
+<path d="M18 119 Q116 62 220 119 Q124 229 18 119Z" fill="#692a42" stroke="#582e45" stroke-width="3" stroke-dasharray=""/>
+<path d="M23 119 Q117 67 214 119 Q116 91 23 119Z" fill="white" stroke="#00776f" stroke-width="2" stroke-dasharray=""/>
+<text x="26" y="211" fill="#00776f" font-size="17" font-weight="700">連続した弧  /  smooth</text></g>
+<text x="22" y="266" fill="#233553" font-size="17" font-weight="500">白い塊は側方断面と唇の被りを修正。影で隠さない。</text></g>
+<g id="lida-provenance">
+<rect x="0" y="714" width="1200" height="76" fill="#192c48"/>
+<text x="32" y="761" fill="#ffffff" font-size="19" font-weight="500">© 2026 Lida   /   3DCharaMakeSkills-Lida</text>
+<text x="630" y="761" fill="#dcecff" font-size="19" font-weight="500">https://github.com/Lida-V/3DCharaMakeSkills-Lida</text></g></svg>

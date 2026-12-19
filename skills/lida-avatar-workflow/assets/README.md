@@ -16,7 +16,7 @@
 
 エリースの参照モデル `model-reference/elyse/Elyse-Reference-r4.blend`（フェイシャルリグ付きのBlend）も同梱します。[観察ガイド](../references/model-reference.md#エリースblendフェイシャルリグ付き)を参照し、[モデル専用条件](model-reference/elyse/MODEL-TERMS.md)を適用します。
 
-GitHubのCode / Source code ZIPは保守用ソースです。モデルも一緒に導入する場合は[公式完成配布ZIP](https://github.com/Lida-V/3DCharaMakeSkills-Lida/releases/download/v1.21.1-preview/3DCharaMakeSkills-Lida-1.21.1-preview.zip)を使ってください。
+GitHubのCode / Source code ZIPは保守用ソースです。モデルも一緒に導入する場合は`3DCharaMakeSkills-Lida-1.22.0-preview.zip`を使ってください。
 
 ## 出所と役割
 
@@ -70,6 +70,6 @@ GitHubのCode / Source code ZIPは保守用ソースです。モデルも一緒�
 
 ## 資料単体で分かる出典表示
 
-全46組のSVGとPNGは、説明の下へ余白を足し、「© 2026 Lida · 3DCharaMakeSkills-Lida」と `github.com/Lida-V/3DCharaMakeSkills-Lida` を表示しています。本文・線・矢印を覆う透かしではなく、画像だけで共有された時の来歴表示です。
+全48組のSVGとPNGは、説明の下へ余白を足し、「© 2026 Lida · 3DCharaMakeSkills-Lida」と `github.com/Lida-V/3DCharaMakeSkills-Lida` を表示しています。本文・線・矢印を覆う透かしではなく、画像だけで共有された時の来歴表示です。
 
 SVGの元の図形・文字は保持し、PNGはそのSVGから描画しています。PNGとSVGの両方で出典帯が読めることを確認して更新してください。表示の追加で利用条件を変更してはいません。

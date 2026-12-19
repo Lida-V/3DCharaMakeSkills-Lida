@@ -12,7 +12,7 @@ Redistribution of the model and sale of modified versions are prohibited. Its [m
 
 The Elyse reference model `model-reference/elyse/Elyse-Reference-r4.blend` (a Blend with facial rig) is also included. See the [observation guide](../references/en/model-reference.md#elyse-blend-with-facial-rig); its [model-specific terms](model-reference/elyse/MODEL-TERMS.en.md) apply.
 
-GitHub Code / Source code ZIP contains maintenance source. Use the [official finished distribution ZIP](https://github.com/Lida-V/3DCharaMakeSkills-Lida/releases/download/v1.21.1-preview/3DCharaMakeSkills-Lida-1.21.1-preview.zip) to install the model together with the skill.
+GitHub Code / Source code ZIP contains maintenance source. Use the `3DCharaMakeSkills-Lida-1.22.0-preview.zip` to install the model together with the skill.
 
 ## Origin and role
 
@@ -73,6 +73,6 @@ Shapes, dimensions, row counts, and version symbols are not common settings. Mat
 
 ## Attribution visible on standalone figures
 
-All 46 SVG/PNG pairs have a margin below the explanation displaying “© 2026 Lida · 3DCharaMakeSkills-Lida” and `github.com/Lida-V/3DCharaMakeSkills-Lida`. This identifies the origin when an image is shared alone without covering text, lines, or arrows.
+All 48 SVG/PNG pairs have a margin below the explanation displaying “© 2026 Lida · 3DCharaMakeSkills-Lida” and `github.com/Lida-V/3DCharaMakeSkills-Lida`. This identifies the origin when an image is shared alone without covering text, lines, or arrows.
 
 The original SVG shapes and text are preserved; PNG is rendered from SVG. Check that the attribution band is readable in both. Adding the band did not change the usage terms.

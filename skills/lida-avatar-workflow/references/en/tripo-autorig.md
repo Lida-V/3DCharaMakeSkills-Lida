@@ -1,5 +1,7 @@
 # Auto-rig an FBX with Tripo, then adjust it
 
+Step 5 · [Wide stance, individual leg lifts, wrist and ankle rotation, and return](rig-motion.md). Check the saved rig through all nine sequences and record playback observations.
+
 [Japanese source](../tripo-autorig.md) · Source baseline: 2026-10-20.
 
 For a new moving humanoid, include **neutral shape and bending-region topology → FBX upload → Tripo auto-rig using the VRM 1.0 skeleton → bone/weight adjustment**. Do not jump straight to building every body bone manually. A repair with a usable existing rig, or a nonmoving use, does not require re-auto-rigging.

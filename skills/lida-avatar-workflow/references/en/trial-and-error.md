@@ -1,5 +1,9 @@
 # Turn trial and error into the next first instruction
 
+## Carry fixes across versions
+
+Link the latest inspected file, approved production version and comparison from the plan. Before resuming, check outstanding items and the conditions of previous failures. For each revision record the source frame, observed difference, adopted change, rejected alternatives and side effects, retest under matching conditions and next checks. Link the detailed record. Separate form, motion and target-viewer evidence.
+
 [Japanese original](../trial-and-error.md)
 
 Do not end a failure report with “adjusted.” Record the cause, changed conditions, comparison result, and what to include in the next first instruction.

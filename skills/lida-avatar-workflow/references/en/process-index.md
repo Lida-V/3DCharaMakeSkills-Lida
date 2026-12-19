@@ -1,5 +1,11 @@
 # Process index for an avatar made from images
 
+Step 5 · [Wide stance, individual leg lifts, wrist and ankle rotation, and return](rig-motion.md). Check the saved rig through all nine sequences and record playback observations.
+
+4-4 / 9　[Cheek outline and under-chin accent](chin-ink.md)　·　8-1B / 8-1C　[Dental sections and the visible arc](dental-build.md)
+
+4-2 / 5 / 6　[Knee retopology and bend test](knee-edge-placement.md) · [Weights and helpers](mesh-weight.md)　 ·　8-2　[Facial weights and the r4 example](expression-adjustment.md)
+
 [Japanese source](../process-index.md) · Source baseline: 2026-10-21.
 
 See [knee loops and paired sections](knee-edge-placement.md) for a rear groove or leg dents, and [face angles](face-form.md) for a stepped inner corner or iris dropout.

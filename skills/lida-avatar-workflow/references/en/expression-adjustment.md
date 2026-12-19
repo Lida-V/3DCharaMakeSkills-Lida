@@ -2,10 +2,6 @@
 
 [日本語 / Japanese](../expression-adjustment.md)
 
-Adjust contour lines, neighboring faces, and the motion between expression values together. A natural endpoint is unfinished if intermediate values fold or open holes. See the [process index](process-index.md) for the full workflow and [adjustment methods](adjustment-methods.md) for displacement and fade instructions.
-
-Protect original lashes at 4-2. Rebuild them after hair separation in 8-1. Follow [the eye and jaw review](eye-modeling.md) before completion. Include the basic jaw bone in 8-1 and extend only after approval.
-
 Before posing, restore the [model shader and edited normals](model-toon.md) and match the neutral reference after rigging. Compare clay, wireframe and toon for both basic and extended expressions. Keep connectivity and vertex order fixed.
 
 Check for inner-corner steps first in 4-2, 8-1A and 8-1C with [eye-base]. In 8-1A and 8-1C require a continuous orbit showing actual view deformation. See [video checks](eye-modeling.md).
@@ -19,7 +15,30 @@ Check for inner-corner steps first in 4-2, 8-1A and 8-1C with [eye-base]. In 8-1
 
 Keep old 8-1 records. Work through A, B and C in order. Recheck downstream work after a revision. Rest-only or preservation reviews inspect existing data without creating new movement.
 
+## Check the performance timeline against footage
+
+Use this for approved optional footage in 8-1A. Adapt to the approved neutral design and scope. Include the timed beats in the provider prompt and keep each peak visible during the orbit.
+
+| Seconds at 30 s | Readable action |
+| --- | --- |
+| 0–2, 2–8 | Neutral, then A I U E O with coordinated jaw and lips |
+| 8–13 | Smile, pause halfway, then round open laughter with curved lids and lifted cheeks |
+| 13–15 | Surprise. Both brows lead a vertical opening |
+| 15–18 | Confusion. Raise one brow, part lips and hesitate |
+| 18–21 | Anger. Lower inner brows, narrow eyes and press lips together |
+| 21–24 | Sadness. Raise inner brows, lower upper lids and corners slowly |
+| 24–26 | Concern. Bring brows together and draw lips sideways |
+| 26–30 | Blink and requested winks at a shallow angle, then relax in place |
+
+Scale times proportionally at 20 seconds and above. For 8 to under 20 seconds use opening, smile, blink and confusion. Under 8 seconds use closed mouth to smile only.
+
+1. Check each cue against the final outgoing prompt. Save the exact prompt, settings, model and clip path locally. Mark missing records as unknown.
+2. Play the complete clip. Log each emotion, requested interval, actual onset/peak/release, yaw, pitch, evidence and result (seen, omitted, missing or ambiguous). Pass mouth observations to B without edits in A.
+3. In 8-1C [acting], identify any missing beats performed locally within scope. Compare only angle- and time-matched footage in [acting-compare]. Flag unmatched beats. Never regenerate or charge automatically. Rest and preservation requests are inspection only.
+
 ## Plan the camera and facial performance separately
+
+**Repeated 180° turntable.** For a 30 s reference use four continuous traversals. Left profile at 0 s → right at 7 s → left at 14 s → right at 20 s → left at 30 s. Scale proportionally for 20 s or longer. If a frontal start is mandatory, reach the left profile first, then run both round trips. Keep the head and gaze fixed in world space. Pass through front on each leg without stopping, reframing or restarting an expression. Reverse only at profiles. Alternate gentle high and low angles. Keep acting on its own clock. Verify five alternating profile arrivals and four front crossings, recording actual times and any head tracking. Grade emotion and camera coverage separately. Exclude failed camera passes from view correction and use the saved local model for missing angles. Never charge for an automatic retry.
 
 - Apply this to generated reference prompts and real model playback. Keep fixed-view inspection sheets separate.
 - Identify at least two visible traits in approved art, expression sheets and the neutral model, such as lid aperture, brow spacing or mouth width. Respect explicit direction and character notes. Describe what leads each emotion, how far it moves, its hold and release. Avoid assigning personality by appearance.
@@ -30,6 +49,28 @@ Keep old 8-1 records. Work through A, B and C in order. Recheck downstream work 
 ## Compare lashes before and after expression changes
 
 Follow the [lash checks](eye-modeling.md) on the saved basic poses and the same motions after expansion. If new bones or corrective shapes drive upper or lower tips twice, fix weights and links and retest the original poses.
+
+## Step 8-2 facial bone weights
+
+Work on a copy. Match upper and lower lid skin rim weights to the corresponding lash roots, blend through adjacent rows and fade toward brows and cheeks. With corrective morphs off, measure paired skin gaps at the inner, middle and outer eye at rest and 25/50/75/100% closure. Record residual gaps in mm, inverted triangles and peak edge stretch. Check both eyes separately. Keep existing bones and use morphs for curvature. Only create inner/middle/outer upper and lower segments plus an inner corner on a separate bone-only variant, with pose, driver and VRM regression checks.
+
+Limit each mouth corner to a 15–20 mm span at Elyse scale. Keep lip weights in narrow bands. Bind the cavity interior only to head/jaw, preserving the shared rim, head-parented upper teeth, jaw-parented lower teeth, tongue and lower lip. Recheck a 12° jaw opening and rigid eyeballs. Divide each brow into thirds with half overlap, mirror the weights and compare motion. Spread cheek influence over the bulge or omit unused bones after dependency checks. Preserve brow and mouth master parents. On a baked UE copy, omit unused jaw and eye target controls or retain explicit CTRL_ names.
+
+Run `blender -b --factory-startup --disable-autoexec model.blend --python-exit-code 1 -P scripts/lida_face_weights.py -- --report new_face_weights.json` for an upright bone-driven rig using the expected J_Face naming scheme. Supply a canonical-to-actual name dictionary with `--map`. The default weight cutoff is 0.02. The vertical stroke probe estimates deformation from blink targets. Verify flagged samples against actual poses. For facial rigs submit both shape_key_sweep and face_weights evidence. For alternative rigs or false positives attach equivalent measured JSON with tool face_weights, status ok and finding_count zero. Keep original findings intact.
+
+Adjust contour lines, neighboring faces, and the motion between expression values together. A natural endpoint is unfinished if intermediate values fold or open holes. See the [process index](process-index.md) for the full workflow and [adjustment methods](adjustment-methods.md) for displacement and fade instructions.
+
+Protect original lashes at 4-2. Rebuild them after hair separation in 8-1. Follow [the eye and jaw review](eye-modeling.md) before completion. Include the basic jaw bone in 8-1 and extend only after approval.
+
+### Check the keyed Elyse r4 reference
+
+The upper and lower teeth are vertex groups inside `Face.Head52`. Both follow the head. The `jawOpen` shape key moves the lower teeth. Do not add a second jaw rotation or build duplicate arches. From `skills/lida-avatar-workflow` run the following with a new report path.
+
+```sh
+blender -b --factory-startup --disable-autoexec assets/model-reference/elyse/Elyse-Reference-r4.blend --python-exit-code 1 -P scripts/lida_face_weights.py -- --preset elyse-r4 --report face-r4.json
+```
+
+The preset checks head weights on teeth and the oral surface, tooth displacement in `jawOpen` and the directions of the blink key deltas on skin and separate lashes. It does not certify bone-driven closure, lip coverage, collisions or exported motion. Use the normal bone audit for a rig built around facial bones. See [dental exposure](dental-build.md).
 
 ## Choosing the expression level (settled in the expression stage)
 
@@ -128,6 +169,7 @@ For each emotion, compare the neutral face with the expression at 50% and 100% u
 - That amount is an example. Establish mouth size, units, and face spacing before choosing a value.
 - Check painted mouth lines and inner-wall color too. Rolling the entire lip inward to hide a line easily creates new intersections; instead, in the same version where the mouth is cut open, repaint the baked mouth line with local skin/lip color via [partial texture touch-up](texture-touchup.md#3-paint-with-local-colors) and let the lip-seam groove and lip-return fold form a natural closed-mouth line through shading (verify both zero leftover line in base-color-only renders and a readable shadow line in shaded renders).
 - If an inner mouth-pocket wall stays narrower than the open rim, oblique and plain-shaded views expose crescent blocks at the corners; conversely, pinning the front edge while pulling only the rear wall sharply outward tilts face normals across two-tone toon thresholds and draws vertical shade lines inside the dark cavity. Retract a two-stage pocket (skin-colored lip return plus dark rear wall) at a shallow dome angle (see the [mouth-rim smoothing schematic](../../assets/mouth-rim-smoothing.png)).
+- Choose a [dental target per expression](mouth-shapes.md#dental-placement-by-expression) before comparing mouth poses. Preserve approved lips. Test clearance and visible exposure separately.
 - Inspect teeth at closed, intermediate, and open values. Hiding teeth for every vowel changes vowels that need them visible. When adding a 3D tongue inside the mouth, build a closed-manifold dome mesh coordinated with clean upper-incisor visibility, inward-tucked rear teeth, and downward/backward lower-teeth retraction.
 - See [mouth shapes](mouth-shapes.md) for mouth-only keys and a fixed jaw.
 

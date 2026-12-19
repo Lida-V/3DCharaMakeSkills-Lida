@@ -1,5 +1,11 @@
 # 画像から作るアバターの工程索引
 
+Step 5　[開脚・片脚上げ・手首と足首の回旋・戻りの検査](rig-motion.md)。保存版で9動作の途中を測り、連続再生の目視記録も残す。
+
+4-4 / 9　[頬の主輪郭と顎下の補助線を作る](chin-ink.md)　·　8-1B / 8-1C　[歯列の断面と笑顔で見える弧を作る](dental-build.md)
+
+4-2 / 5 / 6　[膝の局所リトポと曲げ検査](knee-edge-placement.md)・[ウェイトと補助骨](mesh-weight.md)　·　8-2　[顔のウェイトとr4の検査](expression-adjustment.md)
+
 [日本語](process-index.md) · [English](en/process-index.md)
 
 膝裏の溝や脚の凹みは[膝頭の配線と上下の断面](knee-edge-placement.md)、目頭の段差や虹彩の欠けは[顔の角度別の図](face-form.md)で確認。

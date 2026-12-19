@@ -1,5 +1,7 @@
 # Deforming meshes and skin weights
 
+Step 5 · [Wide stance, individual leg lifts, wrist and ankle rotation, and return](rig-motion.md). Check the saved rig through all nine sequences and record playback observations.
+
 [日本語 / Japanese](../mesh-weight.md)
 
 [Process index](process-index.md) · [Knee example](knee-edge-placement.md)
@@ -25,7 +27,7 @@ Use neutral, intermediate, and required maximum poses to show actual compression
 
 Because generators such as Tripo continue to improve source topology, unnecessary retopology risks breaking existing UVs, silhouettes, fine details, Kanzashi strand UVs (`LW_StrandUV`), or shape keys and making the model worse. Make **"do not retopologize by default; preserve the source mesh"** the baseline, and run the three-stage audit gate below to decide local exceptions.
 
-1. **Mechanical audit (broken geometry only)**: inspect only non-manifold edges, inverted normals, duplicate vertices, stray islands, and extreme polygon spikes using `lida_model_audit.py` and wireframe view. Never retopologize solely for neater-looking wireframes.
+1. **Inspect damaged geometry.** Use `lida_model_tools.py audit` to locate boundary and branching edges, degenerate triangles and duplicated index faces. Inspect normals, coincident vertices, islands and excess detail in wireframe. Preserve topology that bends cleanly.
 2. **Decide need by part and motion failure test**:
    - **Static parts (rigid accessories, shoes, props)**: if silhouettes and toon shadows show no breakdown, no retopology is needed.
    - **Joint bands (shoulders, elbows, knees, hips, wrists, fingers)**: pose and bend them first (arm raises, crouches, finger grips); if no spikes, collapse, or twisting occur, keep the mesh. Confine edits to local edge loops or local retopology only on bands that visibly fail.

@@ -1,5 +1,7 @@
 # Images and models to prepare first
 
+Use a matching front, side and back set for one head with hair. Prepare flowers, pins, ribbons, earrings and necklaces separately. Keep only a thin plain elastic on tied hair. Segment selected parts only when enabled. Preserve the face, fill scalp, rear skull, ear backs and nape under the hair, then retexture with the original UVs. Inspect color transfer around the ears and neck. If a hairless guide is needed, separate the same image into layers in Nano Banana 3 and remove the tie. Match eyes, nose, jaw and scale. A second 3D head is optional and requires a separate decision.
+
 [Japanese source](../input-materials.md) · Source baseline: 2026-10-20.
 
 From the [process index](process-index.md), prepare only materials needed now. Consistency of character, proportions, scale, and pose matters more than image count.

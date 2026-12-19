@@ -1,5 +1,7 @@
 # Build a toon shader for the current model
 
+[Cheek outline and under-chin accent](chin-ink.md)
+
 [日本語](../model-toon.md) · [Mouth topology and normals](mouth-topology.md) · [Target appearance](cross-engine-look.md)
 
 After base retexturing and before rigging or expressions, use the artwork and mesh to build **new shading for this model**. Existing shader presets and viewer values serve only as comparisons. Keep the original materials.

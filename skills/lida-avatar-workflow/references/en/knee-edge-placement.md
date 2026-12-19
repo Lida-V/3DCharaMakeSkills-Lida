@@ -1,5 +1,7 @@
 # Where to place knee edge rows
 
+Step 5 · [Wide stance, individual leg lifts, wrist and ankle rotation, and return](rig-motion.md). Check the saved rig through all nine sequences and record playback observations.
+
 [日本語 / Japanese](../knee-edge-placement.md)
 
 [Process index](process-index.md) · [Mesh and weights](mesh-weight.md)
@@ -18,6 +20,23 @@ Align rows around the knee and longitudinal thigh-to-shin edges with the actual 
 5. **03, sections.** Sample several equal distances above and below the knee, perpendicular to each bone. Compare area, depth and width against each section’s own standing outline in gray. Red shows a thigh dent, green distributes compression. Width can hide lost depth. Measure surface triangle area ratios separately. Check dents, thin calves, a sharp cap and doubled lines.
 
 Flex each leg separately and return. One example used 0, 45, 75, 95, 110, 125 and 135 degrees with intermediate poses and 0 or ±10 degrees of twist. Adapt the range. Check for no activation from pure twist, smooth transitions and full release. Compare front, oblique, side and rear views in wireframe, clay and toon with outlines on and off. Inspect appearance even when intersections are zero. Reopen the export and verify playback at the destination.
+
+## Decide whether to retopologize the knee
+
+1. **Reproduce the crease first.** Lock the camera, bone roll, bend axis, subdivision level and pose. Compare the unclothed limb and the clothed one. Check side and back views with the wire overlay. If the seam separates, repair connectivity. If the shin swings forward, fix the hinge. If the defect follows the weights, correct the blend first.
+2. **Keep three copies.** A retains the baseline. On B pin the upper and lower boundaries, preserve the silhouette, redirect quads around the cap and run the side edges into the shin. Keep poles away from the compressed fold. Transfer weights from the same side and surface, with the same rules as A. On C adjust just the weight bands or a single corrective. Compare A/B for topology and B/C for deformation.
+3. **Retest on the same rig.** After changing connectivity, remap UV seams, split normals, material assignments, weights and each relative shape. Use surface correspondence, never raw indices across different meshes. Inspect the inner knee for transfer from the opposite leg. Check openings, doubled faces, flipped normals, stretches and skin showing through clothes. Reopen the exported triangles and repeat the bend and return.
+4. **Record the difference.** For each side, pose and copy log changes in front-to-back depth, width and area at matched sections above and below the joint. Compare each section against its own rest pose. Keep wire, clay and final shaded captures. Reject a flatter kneecap, a deeper crease or a new bulge even if fewer edges triggered warnings.
+
+### Reproduce a bend on Elyse r4
+
+Run from `skills/lida-avatar-workflow` with a fresh report path. In this example the limbs and head share one mesh. Adapt the axis and angles for other rigs.
+
+```sh
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P scripts/lida_joint_check.py -- check --input assets/model-reference/elyse/Elyse-Reference-r4.blend --rig Elyse_Rig --mesh Face.Head52 --joint LowerLeg.L LowerLeg.R --axis local-x --angles 0 -45 -90 -120 -90 -45 0 --report knee-r4.json
+```
+
+[Joint check](mesh-weight.md) samples poses and reports radial collapse and edge length ratios. Review the tail direction and warnings in the JSON. Exit 2 can indicate findings or usage errors. A sampled pose does not test temporal interpolation, cross-section volume or every collision. Measure sections separately and play the motion. For a new helper, check for existing constraints and use `--knee-front` once per shin with its own signed front axis. Do not stack helpers on the r4 rig. Full-body quad remeshing and UV baking are separate optional steps.
 
 ## Read actual edges separately from proposed placement
 

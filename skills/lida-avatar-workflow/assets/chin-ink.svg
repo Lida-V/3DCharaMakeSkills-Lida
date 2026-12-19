@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="790" viewBox="0 0 1200 790" font-family="Yu Gothic UI,Meiryo,sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<rect width="1200" height="790" fill="#eef3f9"/>
+<text x="30" y="53" fill="#192c48" font-size="30" font-weight="700">頬の主輪郭と顎下の補助線   /   Facial contours</text>
+<text x="977" y="51" fill="#00776f" font-size="17" font-weight="700">模式図   SCHEMATIC</text>
+<g transform="translate(26 86)">
+<rect width="564" height="290" rx="15" fill="white"/>
+<text x="22" y="35" fill="#3055a3" font-size="21" font-weight="700">01　正面   /   Fixed silhouette</text>
+<path d="M96 66 C106 160 202 181 282 224 C362 181 458 160 468 66" fill="#ffe1d6" stroke="#582e45" stroke-width="7" stroke-dasharray=""/>
+<path d="M201 128Q280 166 359 128" fill="none" stroke="#582e45" stroke-width="3" stroke-dasharray=""/>
+<path d="M172 64 Q190 92 217 71 M343 71Q373 92 393 64" fill="none" stroke="#582e45" stroke-width="4" stroke-dasharray=""/>
+<text x="247" y="106" fill="#582e45" font-size="18" font-weight="700">固定</text>
+<text x="22" y="266" fill="#233553" font-size="17" font-weight="500">頬から顎先までの線幅を固定。口内や瞳には線を回さない。</text></g>
+<g transform="translate(610 86)">
+<rect width="564" height="290" rx="15" fill="white"/>
+<text x="22" y="35" fill="#3055a3" font-size="21" font-weight="700">02　拡大断面   /   Inverted hull</text>
+<path d="M103 64Q95 186 279 211" fill="none" stroke="#3055a3" stroke-width="10" stroke-dasharray=""/>
+<path d="M119 64Q111 170 279 195 L298 64Z" fill="#ffe1d6" stroke="none" stroke-width="0" stroke-dasharray=""/>
+<path d="M119 64Q111 170 279 195" fill="none" stroke="#582e45" stroke-width="3" stroke-dasharray=""/>
+<path d="M101 112L49 122 M178 126L323 91 M214 196L331 191" fill="none" stroke="#582e45" stroke-width="2" stroke-dasharray=""/>
+<text x="23" y="149" fill="#233553" font-size="16" font-weight="500">外側</text>
+<text x="337" y="98" fill="#582e45" font-size="18" font-weight="500">肌   skin</text>
+<text x="340" y="197" fill="#3055a3" font-size="18" font-weight="500">反転殻   hull</text>
+<path d="M87 170L65 189 M65 189L79 186 M65 189L67 176" fill="none" stroke="#3055a3" stroke-width="3" stroke-dasharray=""/>
+<text x="22" y="266" fill="#233553" font-size="17" font-weight="500">反転した殻を外へ押し出す。裏面を非表示にし、縁は閉じない。</text></g>
+<g transform="translate(26 395)">
+<rect width="564" height="290" rx="15" fill="white"/>
+<text x="22" y="35" fill="#3055a3" font-size="21" font-weight="700">03　煽り   /   Low angle</text>
+<path d="M142 91L160 229H406L422 91" fill="#edb4ae" stroke="#582e45" stroke-width="2" stroke-dasharray=""/>
+<path d="M96 66 C106 160 202 181 282 224 C362 181 458 160 468 66" fill="#ffe1d6" stroke="#582e45" stroke-width="7" stroke-dasharray=""/>
+<path d="M203 145 Q282 214 361 145" fill="none" stroke="#00776f" stroke-width="5" stroke-dasharray=""/>
+<path d="M238 98 Q282 110 326 98" fill="none" stroke="#582e45" stroke-width="3" stroke-dasharray=""/>
+<path d="M282 174V127" fill="none" stroke="#00776f" stroke-width="2" stroke-dasharray=""/>
+<text x="251" y="122" fill="#00776f" font-size="16" font-weight="700">補助線</text>
+<text x="22" y="266" fill="#233553" font-size="17" font-weight="500">緑は肌の内側の補助線。主輪郭と離せる角度だけ表示する。</text></g>
+<g transform="translate(610 395)">
+<rect width="564" height="290" rx="15" fill="white"/>
+<text x="22" y="35" fill="#3055a3" font-size="21" font-weight="700">04　補助線の係数   /   Accent mask</text>
+<g transform="translate(14 72)">
+<rect width="88" height="71" rx="9" fill="#d7f3ed"/>
+<text x="10" y="26" fill="#00776f" font-size="16" font-weight="700">顎下の帯</text>
+<text x="10" y="53" fill="#00776f" font-size="16" font-weight="500">Band</text>
+<text x="91" y="43" fill="#233553" font-size="20" font-weight="500">×</text></g>
+<g transform="translate(126 72)">
+<rect width="88" height="71" rx="9" fill="#d7f3ed"/>
+<text x="10" y="26" fill="#00776f" font-size="16" font-weight="700">煽り</text>
+<text x="10" y="53" fill="#00776f" font-size="16" font-weight="500">Pitch</text>
+<text x="91" y="43" fill="#233553" font-size="20" font-weight="500">×</text></g>
+<g transform="translate(238 72)">
+<rect width="88" height="71" rx="9" fill="#d7f3ed"/>
+<text x="10" y="26" fill="#00776f" font-size="16" font-weight="700">表向き</text>
+<text x="10" y="53" fill="#00776f" font-size="16" font-weight="500">Facing</text>
+<text x="91" y="43" fill="#233553" font-size="20" font-weight="500">×</text></g>
+<g transform="translate(350 72)">
+<rect width="88" height="71" rx="9" fill="#d7f3ed"/>
+<text x="10" y="26" fill="#00776f" font-size="16" font-weight="700">左右</text>
+<text x="10" y="53" fill="#00776f" font-size="16" font-weight="500">Side</text>
+<text x="91" y="43" fill="#233553" font-size="20" font-weight="500">×</text></g>
+<g transform="translate(462 72)">
+<rect width="88" height="71" rx="9" fill="#d7f3ed"/>
+<text x="10" y="26" fill="#00776f" font-size="16" font-weight="700">強度</text>
+<text x="10" y="53" fill="#00776f" font-size="16" font-weight="500">Gain</text></g>
+<path d="M282 150V175 M274 167L282 175L290 167" fill="none" stroke="#00776f" stroke-width="3" stroke-dasharray=""/>
+<text x="91" y="209" fill="#00776f" font-size="19" font-weight="700">肌色と補助線の色を混合   /   Mix Color</text>
+<text x="22" y="266" fill="#233553" font-size="17" font-weight="500">強度が 0 でも頬の主輪郭が変わらないことを確認。</text></g>
+<g id="lida-provenance">
+<rect x="0" y="714" width="1200" height="76" fill="#192c48"/>
+<text x="32" y="761" fill="#ffffff" font-size="19" font-weight="500">© 2026 Lida   /   3DCharaMakeSkills-Lida</text>
+<text x="630" y="761" fill="#dcecff" font-size="19" font-weight="500">https://github.com/Lida-V/3DCharaMakeSkills-Lida</text></g></svg>

@@ -9,6 +9,8 @@ The original [NOTICE](NOTICE.md) and [LICENSE](LICENSE) remain included. This En
 
 Exception: the portable skill's `scripts/lida_model_tools.py` is GPL-3.0-or-later. Lida adapted reusable procedures from the production Lida Avatar Toolkit for distribution. `scripts/lida_accessory_fit.py`, `scripts/lida_accessory_fit_panel.py`, `scripts/lida_penetration_check.py`, `scripts/lida_vrm_check.py`, `scripts/lida_rigid_group_check.py`, `scripts/lida_shape_key_sweep.py`, `scripts/lida_evidence_manifest.py`, `scripts/lida_reference_check.py` and `scripts/lida_hand_rig.py` in the same folder are also GPL-3.0-or-later (author: Lida). Retain the GPL text in `scripts/LICENSE-GPL-3.0-or-later.txt`; do not impose the documentation license's extra conditions on that GPL code. File-specific licensing takes precedence.
 
+The copies of `lida_dental_arch.py` and `lida_face_weights.py` in this Skills package are © 2026 Lida, licensed under GPL-3.0-or-later. The GPL text is bundled in the skill scripts directory. This grant covers these copies only. The new Blender motion audit `lida_rig_motion.py` is also GPL-3.0-or-later (© 2026 Lida).
+
 No output credit is required merely for creating a model, image, or video using the workflow.
 
 Example for an app or derivative skill:

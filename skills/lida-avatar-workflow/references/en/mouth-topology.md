@@ -2,7 +2,7 @@
 
 [日本語](../mouth-topology.md) · [Mouth shapes](mouth-shapes.md) · [Custom toon shading](model-toon.md)
 
-Enable explicitly before rigging on a copy. Choose style independently of expression count. Existing keys or a rig mean review only. Keep the current mesh if the option is off.
+New Studio projects enable this by default. Only adjust a pre-rig copy if enabled in the request. Keep the source geometry if the lips and corners hold their shape when open. Choose style independently of expression count. Existing keys or a rig mean review only. Keep the current mesh if the option is off.
 
 - **Infer from artwork**. Compare lip lines, shading and opening range. Record the choice. Keep the mesh if evidence is missing.
 - **Cel animation**. Favor broad poses with low density. Simplify redundant flat patches while retaining corners and lip contours.

@@ -8,6 +8,8 @@ The documents, original diagrams, instructions, and helper code without separate
 
 `skills/lida-avatar-workflow/scripts/lida_model_tools.py`, `lida_accessory_fit.py`, `lida_accessory_fit_panel.py`, `lida_penetration_check.py`, `lida_vrm_check.py`, `lida_rigid_group_check.py`, `lida_shape_key_sweep.py`, `lida_evidence_manifest.py`, and `lida_reference_check.py` are **GPL-3.0-or-later**. Retain the [applicable GPL text](skills/lida-avatar-workflow/scripts/LICENSE-GPL-3.0-or-later.txt) and file-header notices. This does not impose Lida Attribution License additions on that code. Distinguish use of models/images/video produced from redistribution of code itself. See also [Blender's official explanation for Python scripts](https://www.blender.org/about/license/).
 
+The copies of `lida_dental_arch.py` and `lida_face_weights.py` in this Skills package are © 2026 Lida, licensed under GPL-3.0-or-later. The GPL text is bundled in the skill scripts directory. This grant covers these copies only. The new Blender motion audit `lida_rig_motion.py` is also GPL-3.0-or-later (© 2026 Lida).
+
 **Commercial use is unrestricted by this package.** Model sales, commissions, commercial images/video, and incorporation into commercial apps/Skills are permitted. The conditions below apply equally to commercial/noncommercial use. External services such as Tripo and third-party materials have separate conditions.
 
 - Models/images/video created by reading and following the procedures do not require credits to this package.

@@ -5,6 +5,12 @@ description: 画像から作る3Dキャラクターの素材設計、メッシ�
 
 # Lida Avatar Workflow
 
+Step 5　[開脚・片脚上げ・手首と足首の回旋・戻りの検査](references/rig-motion.md)。保存版で9動作の途中を測り、連続再生の目視記録も残す。
+
+4-4 / 9　[頬の主輪郭と顎下の補助線を作る](references/chin-ink.md)　·　8-1B / 8-1C　[歯列の断面と笑顔で見える弧を作る](references/dental-build.md)
+
+4-2 / 5 / 6　[膝の局所リトポと曲げ検査](references/knee-edge-placement.md)・[ウェイトと補助骨](references/mesh-weight.md)　·　8-2　[顔のウェイトとr4の検査](references/expression-adjustment.md)
+
 [日本語](SKILL.md) · [English](SKILL.en.md)
 
 Use the language requested by the user. For English, read [SKILL.en.md](SKILL.en.md) and the needed [English references](references/en/README.md); do not load both language trees in full. 日本語では以下と必要な日本語資料を使い、言語切替だけで制作範囲や許可を変えない。
@@ -18,6 +24,8 @@ Use the language requested by the user. For English, read [SKILL.en.md](SKILL.en
 Lida制作の試行錯誤から、再利用できる判断と具体的な指示を選んで使う。初心者には「素材・行う順・調整方法・つまずき」を短く説明する。Lida固有の外観選択と技術的な問題を分ける。
 
 このスキルは知識と依頼方法、制作補助スクリプト、制作参照モデルをまとめたパック。画像から新規に作る基本工程は、Tripoなどの3Dモデル生成サービスでベースや部位別の参考モデルを作り、Blenderなどで修正・仕上げる流れを前提とする。TripoMCP（またはTripo InfHeartOS）を活用して新規に3Dモデルを生成する際は、必ず **Smartmesh P2.0（Tポーズ / T-pose）→ スマートUV（Smart UV）→ 2Kテクスチャ** の順で生成する（粗3D段階のテクスチャは全部 2K で統一）。三面図生成（InfHeartOS の GPT-Image 2.6 等）→ 個別ビュー分割 → 3D投入生成は一括パイプラインとしてまとめて進めてもよい。既存モデルの修正やテクスチャ貼り直しだけなら新規生成は不要。公式の完成配布ZIPには参照モデルr35を同梱する。モデリングソフト、3D生成サービス、画像生成API、接続ツール、資格情報、編集用の元Blendは同梱しない。実作業には現在の環境で使える手段を確認し、ユーザーの指定を優先する。
+
+8-1A の[表情の時間割](references/expression-adjustment.md)では怒り・悲しみ・困惑・困り顔を分け、送信した指示と実際の映像を照合する。8-1B/C は[歯の見える弧と開口](references/mouth-shapes.md)を笑顔の途中でも確認し、頬から顎先の輪郭と顎下の補助線を別々に検査する。
 
 パーフェクトシンクでは `scripts/lida_arkit.py` を使い、[52項目の照合](references/expression-adjustment.md)と[視線移動中の虹彩の確認](references/eye-modeling.md)を行う。
 
@@ -81,6 +89,7 @@ Lida制作の試行錯誤から、再利用できる判断と具体的な指示�
 | 機械検査を通っても見た目・動作が不自然、確認範囲と採否 | [機械・画像・動作の判定](references/mechanical-visual-review.md) |
 | 網目・UV・ウェイト・キーの実行検査、保存版の差分比較 | [自作制作補助ツール](references/model-tools.md) |
 | 眼球・虹彩・白目・視線、生成のままの平らな目の作り直し、表情で変わる瞳・揺れるハイライト | [眼球の制作](references/eye-modeling.md) |
+| 歯列の基本配置・表情ごとの歯の露出・歯と舌の貫通 | [歯列配置と切り替えの検査](references/mouth-shapes.md#表情ごとの歯列配置) |
 | 目・口・表情 | [表情の調整](references/expression-adjustment.md)、[口型](references/mouth-shapes.md) |
 | 表情の参考が未生成・通常顔から必要パターンを作る | [表情シートと個別画像の生成](references/expression-sheets.md) |
 | 通常の瞬きと笑った閉じ目、左右ウインク | [ウインクの閉じ方](references/wink-closure.md) |

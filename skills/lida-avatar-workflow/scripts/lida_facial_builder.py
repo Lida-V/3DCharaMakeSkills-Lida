@@ -12,7 +12,7 @@ blink-key:      --input MODEL.blend --face-object Face --output-blend NEW.blend 
                 [--eye-center-l X Y Z] [--eye-center-r X Y Z] [--eye-radius R] [--clearance-mm 1.2]
 mouth-vowels:   --input MODEL.blend --face-object Face --output-blend NEW.blend --report NEW.json
                 --mouth-center X Y Z --mouth-half-width W [--jaw-fixed-z Z]
-                [--upper-lip-group GROUP] [--lower-lip-group GROUP]
+                [--upper-lip-group GROUP] [--lower-lip-group GROUP] [--lip-band-mm MM]
 smooth-eyelid-depth: --input MODEL.blend --face-object Face --target-group GROUP --output-blend NEW.blend --report NEW.json
                 [--iterations 20] [--damping 0.5] [--forward-sign -1.0]
 inpaint-skin:   --input-image IN.png --mask-image MASK.png --output-image NEW.png --report NEW.json
@@ -514,6 +514,42 @@ def smooth_eyelid_depth_outward(
     }
 
 
+def lip_profile_audit(basis, target, sections, fractions=(0., .25, .5, .75, 1.)):
+    """Audit ordered outer/crest/inner samples in world YZ (metres), independent of lip translation.
+
+    Multiple sections per lip, indexed on Basis. Accept any key or evaluated combination.
+    Keep the actual point offsets, so a flattened roll cannot pass by retaining only two end points.
+    """
+    rest, end = (np.asarray(a, dtype=np.float64) for a in (basis, target))
+    if rest.ndim != 2 or rest.shape[1] != 3 or end.shape != rest.shape or not sections:
+        raise ValueError("Expected matching vertex arrays and lip sections")
+    if not np.isfinite(rest).all() or not np.isfinite(end).all():
+        raise ValueError("Non-finite lip coordinates")
+    samples = {}
+    for label, ids in sections.items():
+        ids = np.asarray(ids)
+        if (ids.ndim != 1 or len(ids) < 3 or not np.issubdtype(ids.dtype, np.integer)
+                or ids.min() < 0 or ids.max() >= len(rest) or len(set(ids)) != len(ids)):
+            raise ValueError("Invalid lip section: " + label)
+        base = rest[ids, 1:] * 1000.
+        delta = (end[ids, 1:] - rest[ids, 1:]) * 1000.
+        rows = []
+        for t in fractions:
+            points = base + delta * t
+            axis = points[-1] - points[0]
+            length = float(np.linalg.norm(axis))
+            perp = np.array([-axis[1], axis[0]]) / max(length, 1e-12)
+            roll = float(np.max(np.abs((points - points[0]) @ perp)))
+            drift = float(np.max(np.linalg.norm((delta - delta.mean(axis=0))*t, axis=1)))
+            rows.append(dict(value=t, depth_mm=float(np.ptp(points[:, 0])), height_mm=float(np.ptp(points[:, 1])),
+                             chord_mm=length, roll_mm=roll, profile_drift_mm=drift))
+        samples[label] = rows
+    return samples
+
+
+
+
+
 def compute_vowel_displacements(
     verts,
     mouth_center,
@@ -523,6 +559,7 @@ def compute_vowel_displacements(
     *,
     jaw_fixed_z=None,
     falloff_m=0.020,
+    lip_band_m=None,
 ):
     """Compute topology-preserving 5-vowel displacements (aa/ih/ou/ee/oh) moving both upper and lower lips.
 
@@ -547,6 +584,8 @@ def compute_vowel_displacements(
     lo_idx = np.asarray(list(lower_lip_mask), dtype=np.int64)
     if not len(up_idx) or not len(lo_idx):
         raise ValueError("upper_lip_mask and lower_lip_mask must both be non-empty")
+    if min(up_idx.min(), lo_idx.min()) < 0 or max(up_idx.max(), lo_idx.max()) >= n_verts:
+        raise ValueError("Lip mask index out of range")
     up_bool[up_idx] = True
     lo_bool[lo_idx] = True
     # Resolve any overlap cleanly by Z relative to mouth_center.
@@ -555,12 +594,21 @@ def compute_vowel_displacements(
         up_bool[both] = pts[both, 2] >= center[2]
         lo_bool[both] = pts[both, 2] < center[2]
 
+    if not up_bool.any() or not lo_bool.any():
+        raise ValueError("Lip masks must retain both sides of the seam")
+    # Lock the cross-section, not world position. A roll's outer/inner loops at
+    # equal X must receive the same displacement even when depth and height differ.
+    band = .42 * hw if lip_band_m is None else float(lip_band_m)
+    if not math.isfinite(band) or band <= 0:
+        raise ValueError("lip_band_m must be finite and positive")
     jaw_weight = np.ones(n_verts, dtype=np.float64)
     jaw_fixed_mask = np.zeros(n_verts, dtype=bool)
     if jaw_fixed_z is not None:
         jz = float(jaw_fixed_z)
         jaw_fixed_mask = pts[:, 2] <= jz
-        jaw_span = max(float(center[2]) - jz, 1e-6)
+        jaw_span = float(center[2]) - band - jz
+        if not math.isfinite(jaw_span) or jaw_span <= 0:
+            raise ValueError("Jaw lock intersects protected lip band. Check measured extents.")
         jaw_weight = quintic_smoothstep((pts[:, 2] - jz) / jaw_span)
         jaw_weight[jaw_fixed_mask] = 0.0
 
@@ -568,7 +616,10 @@ def compute_vowel_displacements(
     rel = pts - center[None, :]
     s_x = np.clip(np.abs(rel[:, 0]) / (hw * 1.35), 0.0, 1.0)
     bell = (1.0 - s_x * s_x) ** 2
-    radial = np.linalg.norm(rel, axis=1)
+    # Fade into cheeks/chin only outside the protected band. Do not smooth
+    # Basis positions or project sculpted vertices onto an opening curve.
+    beyond = np.maximum(np.abs(rel[:, 1:]) - band, 0.)
+    radial = np.sqrt(rel[:, 0] ** 2 + np.sum(beyond ** 2, axis=1))
     r_weight = quintic_smoothstep(1.0 - np.clip((radial - hw * 0.6) / falloff, 0.0, 1.0))
     spatial = bell * r_weight * jaw_weight
 
@@ -597,6 +648,7 @@ def compute_vowel_displacements(
         lo_max = float(np.max(np.linalg.norm(disp[lo_bool], axis=1))) * 1000.0
         jaw_max = float(np.max(np.linalg.norm(disp[jaw_fixed_mask], axis=1))) * 1000.0 if np.any(jaw_fixed_mask) else 0.0
         metrics[vname] = {
+            "protected_band_mm": round(band * 1000, 4),
             "upper_lip_max_mm": round(up_max, 4),
             "lower_lip_max_mm": round(lo_max, 4),
             "jaw_fixed_max_mm": round(jaw_max, 6),
@@ -1086,6 +1138,10 @@ def _cmd_mouth_vowels(args):
     verts, _, _ = _world_verts_and_normals(face_obj)
     center = np.asarray(args.mouth_center, dtype=np.float64)
     hw = float(args.mouth_half_width)
+    if bool(args.upper_lip_group) != bool(args.lower_lip_group):
+        raise ValueError("Supply both lip groups together")
+    if face_obj.data.shape_keys and any(face_obj.data.shape_keys.key_blocks.get(k) is not None for k in VOWEL_NAMES):
+        raise ValueError("Existing sculpted vowel keys found. Audit or use a separate clean duplicate.")
     if args.upper_lip_group and args.lower_lip_group:
         up_idx = _group_vertex_indices(face_obj, args.upper_lip_group)
         lo_idx = _group_vertex_indices(face_obj, args.lower_lip_group)
@@ -1101,6 +1157,7 @@ def _cmd_mouth_vowels(args):
         up_idx,
         lo_idx,
         jaw_fixed_z=args.jaw_fixed_z,
+        lip_band_m=args.lip_band_mm / 1000. if args.lip_band_mm is not None else None,
     )
     created = _apply_shape_keys_to_object(face_obj, res["vowels"])
     return {"created_keys": created, "metrics": res["metrics"], "warnings": []}
@@ -1141,6 +1198,7 @@ def _parser():
     sub.add_argument("--mouth-center", nargs=3, type=float, required=True)
     sub.add_argument("--mouth-half-width", type=float, required=True)
     sub.add_argument("--jaw-fixed-z", type=float)
+    sub.add_argument("--lip-band-mm", type=float, help="Measured lip half extent in depth/height from seam, mm")
     sub.add_argument("--upper-lip-group")
     sub.add_argument("--lower-lip-group")
 

@@ -8,7 +8,7 @@ neck-audit: --input MODEL.blend --objects MeshA MeshB [--rig Rig] [--z-min Z] [-
             --report NEW.json
 eye-audit: --input MODEL.blend --eye-objects EyeL EyeR [--eyelash-objects Lash]
            [--highlight-objects HL] [--shadow-objects Shadow]
-           [--cornea-objects Cornea] [--face-object Face] --report NEW.json
+           [--cornea-objects Cornea] [--face-object Face] [--socket-objects SocketL SocketR] --report NEW.json
 poly-optimize: --input MODEL.blend --objects MeshA MeshB [--platform vrchat-pc|vrchat-quest|vrm-standard|custom]
                [--target-tris N] [--max-materials M] [--min-ratio 0.35] [--protect-objects ...]
                [--output-blend NEW.blend] --report NEW.json
@@ -1384,6 +1384,187 @@ def _face_front_occlusion_ratio(face_verts, face_faces, eye_center, r_est, eye_f
     return float(blocked) / float(len(samples))
 
 
+def _socket_rim(socket, face_verts, face_faces):
+    """Trace the socket's skin-side boundary, independent of vertex order."""
+    from collections import Counter, defaultdict
+    import numpy as np
+
+    def boundary(polys):
+        uses = Counter()
+        for poly in polys:
+            for i, a in enumerate(poly):
+                uses[tuple(sorted((int(a), int(poly[i - 1]))))] += 1
+        return [edge for edge, count in uses.items() if count == 1]
+
+    verts = np.asarray(socket["vertices"], dtype=float)
+    if verts.ndim != 2 or verts.shape[1] != 3 or not np.isfinite(verts).all():
+        raise ValueError("Invalid socket vertices")
+    skin = {i for edge in boundary(face_faces) for i in edge}
+    graph = defaultdict(set)
+    for i, j in boundary(socket["faces"]):
+        if i < 0 or j >= len(verts):
+            raise ValueError("Invalid socket index")
+        graph[i].add(j)
+        graph[j].add(i)
+    if any(len(neighbors) != 2 for neighbors in graph.values()):
+        raise ValueError("Socket has a branched or open rim")
+    remaining = set(graph)
+    matches = []
+    while remaining:
+        loop = [min(remaining)]
+        remaining.remove(loop[0])
+        while graph[loop[-1]] & remaining:
+            nxt = min(graph[loop[-1]] & remaining)
+            remaining.remove(nxt)
+            loop.append(nxt)
+        rim = verts[loop]
+        # All rim points must actually be on the face. Some canthi are non-manifold.
+        nearest = []
+        for p in rim:
+            dist = np.linalg.norm(face_verts - p, axis=1)
+            if dist.min() > 1e-5:
+                break
+            nearest.append(int(dist.argmin()))
+        if (len(nearest) == len(loop) and len(loop) >= 6 and
+                sum(i in skin for i in nearest) >= 0.75 * len(loop)):
+            matches.append(rim)
+    if len(matches) != 1:
+        raise ValueError("Expected exactly one socket rim coincident with the open face boundary")
+    return matches[0]
+
+
+def _front_depth_grid(vertices, faces, xs, zs):
+    """Nearest -Y-facing depth per orthographic ray. Count both face windings."""
+    import numpy as np
+    depth = np.full((len(zs), len(xs)), np.inf)
+    for poly in faces:
+        pts = vertices[list(poly)]
+        if (pts[:, 0].max() < xs[0] or pts[:, 0].min() > xs[-1] or
+                pts[:, 2].max() < zs[0] or pts[:, 2].min() > zs[-1]):
+            continue
+        a = pts[0]
+        for i in range(1, len(pts) - 1):
+            b, c = pts[i:i + 2]
+            u, v = b - a, c - a
+            det = u[0] * v[2] - u[2] * v[0]
+            if abs(det) < 1e-16:
+                continue
+            def span(axis, k):
+                return slice(axis.searchsorted(min(a[k], b[k], c[k])),
+                             axis.searchsorted(max(a[k], b[k], c[k]), side="right"))
+            ix, iz = span(xs, 0), span(zs, 2)
+            if ix.start == ix.stop or iz.start == iz.stop:
+                continue
+            x = xs[None, ix] - a[0]
+            z = zs[iz, None] - a[2]
+            s = (x * v[2] - z * v[0]) / det
+            t = (z * u[0] - x * u[2]) / det
+            inside = (s >= -1e-8) & (t >= -1e-8) & (s + t <= 1 + 1e-8)
+            dst = depth[iz, ix]
+            np.minimum(dst, a[1] + s * u[1] + t * v[1], out=dst, where=inside)
+    return depth
+
+
+def _aperture_metrics(socket, face_verts, face_faces, verts, faces, center, radius):
+    """Sample the whole projected opening and report the central half separately."""
+    import numpy as np
+    rim = _socket_rim(socket, face_verts, face_faces)
+    path = np.vstack((rim, rim[0]))
+    lengths = np.linalg.norm(np.diff(path, axis=0), axis=1)
+    if (lengths < 1e-9).any():
+        raise ValueError("Degenerate socket edge")
+    # Uniform arc length prevents a dense canthus from dominating p20.
+    dist = np.r_[0., np.cumsum(lengths)]
+    rim_y = np.interp((np.arange(4096) + .5) * dist[-1] / 4096, dist, path[:, 1])
+    front = float(np.percentile(rim_y, 20))
+    lo, hi = rim.min(axis=0), rim.max(axis=0)
+    middle = (lo + hi) / 2
+    if (not (lo[0] < center[0] < hi[0] and lo[2] < center[2] < hi[2])
+            or hi[0] - lo[0] < .5 * radius or hi[2] - lo[2] < .1 * radius):
+        raise ValueError("Socket does not correspond to this eye or opening is too small")
+    def axis(k):
+        n = max(64, min(512, math.ceil((hi[k] - lo[k]) / .00025)))
+        return lo[k] + (np.arange(n) + .5) * (hi[k] - lo[k]) / n
+    xs, zs = axis(0), axis(2)
+    x, z = xs[None, :], zs[:, None]
+    aperture = np.zeros((len(zs), len(xs)), dtype=bool)
+    for a, b in zip(path, path[1:]):
+        if a[2] != b[2]:
+            cross = ((a[2] > z) != (b[2] > z))
+            aperture ^= cross & (x < a[0] + (z - a[2]) * (b[0] - a[0]) / (b[2] - a[2]))
+    central = (aperture & (abs(x - middle[0]) <= .25 * (hi[0] - lo[0]))
+               & (abs(z - middle[2]) <= .25 * (hi[2] - lo[2])))
+    if central.sum() < 64 or aperture.sum() < .25 * aperture.size:
+        raise ValueError("Insufficient aperture samples")
+    eye = _front_depth_grid(verts, faces, xs, zs)
+    face = _front_depth_grid(face_verts, face_faces, xs, zs)
+    missing = aperture & ~np.isfinite(eye)
+    blocked = aperture & ~missing & (face < eye + .0005)
+    # Small floating remnants must not pass the area threshold at the periphery.
+    # Flood from the aperture edge; only skin continuous with the lid can be a margin.
+    from collections import deque
+    outside = np.pad(~aperture, 1, constant_values=True)
+    rows, cols = aperture.shape
+    edge = np.zeros_like(aperture)
+    for dr in range(3):
+        for dc in range(3):
+            edge |= outside[dr:dr + rows, dc:dc + cols]
+    isolated = blocked.copy()
+    queue = deque(zip(*np.nonzero(edge & blocked)))
+    while queue:
+        i, j = queue.popleft()
+        if not isolated[i, j]:
+            continue
+        isolated[i, j] = False
+        for ii in range(max(0, i - 1), min(rows, i + 2)):
+            for jj in range(max(0, j - 1), min(cols, j + 2)):
+                if isolated[ii, jj]:
+                    queue.append((ii, jj))
+    return {
+        "isolated_blocked": int(isolated.sum()),
+        "method": "socket_boundary", "rim_vertices": len(rim),
+        "rim_p20_y_mm": round(front * 1000, 5),
+        "recess_mm": (float(verts[:, 1].min()) - front) * 1000,
+        "rays": int(aperture.sum()), "blocked": int(blocked.sum()),
+        "central_rays": int(central.sum()), "central_blocked": int((blocked & central).sum()),
+        "missing_eye": int(missing.sum()),
+    }
+
+
+def _socket_contrast_edges(socket):
+    """Flag high-contrast flat colors across shared edges, independent of slot names."""
+    colors = socket.get("face_rgb")
+    if colors is None:
+        return 0
+    if len(colors) != len(socket["faces"]):
+        raise ValueError("Expected one color or None per socket polygon")
+    seen = {}
+    jumps = set()
+    for face, rgb in zip(socket["faces"], colors):
+        if rgb is None:
+            continue
+        y = sum(float(v) * w for v, w in zip(rgb, (.2126, .7152, .0722)))
+        for a, b in zip(face, (*face[1:], face[0])):
+            edge = tuple(sorted((int(a), int(b))))
+            prev = seen.setdefault(edge, y)
+            # Review threshold for an abrupt light/dark transition in linear RGB.
+            if max(y, prev) + .05 >= 3 * (min(y, prev) + .05):
+                jumps.add(edge)
+    return len(jumps)
+
+
+def _socket_flat_rgb(material):
+    if material is None:
+        return None
+    if not material.node_tree:
+        return tuple(material.diffuse_color[:3])
+    shaders = [n for n in material.node_tree.nodes if n.type == 'BSDF_PRINCIPLED']
+    if len(shaders) != 1:
+        return None
+    color = shaders[0].inputs['Base Color']
+    return None if color.is_linked else tuple(color.default_value[:3])
+
+
 def audit_eye_meshes_data(
     eye_meshes,
     *,
@@ -1392,6 +1573,7 @@ def audit_eye_meshes_data(
     shadow_meshes=None,
     cornea_meshes=None,
     face_mesh=None,
+    socket_meshes=None,
     eye_materials=None,
     highlight_materials=None,
     shadow_materials=None,
@@ -1441,6 +1623,9 @@ def audit_eye_meshes_data(
         if face_verts.ndim != 2 or face_verts.shape[1] != 3:
             raise ValueError("face_mesh vertices must have shape (N, 3)")
 
+    if socket_meshes is not None:
+        if face_verts is None or not face_faces or set(socket_meshes) != set(eye_meshes):
+            raise ValueError("Socket audit requires a face and exactly one socket per eye")
     eye_summaries = {}
     eye_centers = []
     for name in sorted(eye_meshes):
@@ -1497,7 +1682,16 @@ def audit_eye_meshes_data(
 
         # Recess behind local eyelid opening rim (-Y front), ignoring distant nose tip / cheeks.
         recess_mm = None
-        if face_verts is not None and len(face_verts):
+        aperture = None
+        if socket_meshes is not None:
+            aperture = _aperture_metrics(socket_meshes[name], face_verts, face_faces,
+                                         verts, faces, center, r_est)
+            recess_mm = aperture.pop("recess_mm")
+            jumps = _socket_contrast_edges(socket_meshes[name])
+            if jumps:
+                add_issue(eye_issues, "socket_material_contrast", object=name,
+                          shared_edges=jumps, min_luminance_ratio=3.0)
+        elif face_verts is not None and len(face_verts):
             rx = max(1.15 * r_est, 0.012)
             rz = max(1.15 * r_est, 0.012)
             fmask = (
@@ -1510,11 +1704,9 @@ def audit_eye_meshes_data(
                 # Use front-biased p20 so inner eye-socket wall vertices (+Y) do not mask excessive recess.
                 lid_rim_y = float(np.percentile(f_local[:, 1], 20))
                 recess_mm = (y_min - lid_rim_y) * 1000.0
-                if recess_mm > max_recess_mm:
-                    add_issue(
-                        eye_issues, "eye_excessive_recess", object=name,
-                        recess_mm=round(recess_mm, 4), threshold_mm=max_recess_mm,
-                    )
+        if recess_mm is not None and recess_mm > max_recess_mm:
+            add_issue(eye_issues, "eye_excessive_recess", object=name,
+                      recess_mm=round(recess_mm, 4), threshold_mm=max_recess_mm)
 
         # Horizontal angular coverage (sclera span) seen from eyeball center around -Y front.
         az = np.arctan2(verts[:, 0] - center[0], -(verts[:, 1] - center[1]))
@@ -1528,7 +1720,19 @@ def audit_eye_meshes_data(
         # Front occlusion check (leftover eye-floor faces on face mesh blocking eyeball front).
         front_occlusion_ratio = None
         if face_verts is not None and face_faces:
-            front_occlusion_ratio = _face_front_occlusion_ratio(face_verts, face_faces, center, r_est, y_min)
+            if aperture is None:
+                front_occlusion_ratio = _face_front_occlusion_ratio(face_verts, face_faces, center, r_est, y_min)
+            else:
+                front_occlusion_ratio = aperture["blocked"] / aperture["rays"]
+                if aperture["missing_eye"]:
+                    add_issue(eye_issues, "eye_aperture_uncovered", object=name,
+                              rays=aperture["missing_eye"])
+                if aperture["isolated_blocked"]:
+                    add_issue(eye_issues, "eye_isolated_occluder", object=name,
+                              rays=aperture["isolated_blocked"])
+                if aperture["central_blocked"]:
+                    add_issue(eye_issues, "eye_center_occluded", object=name,
+                              rays=aperture["central_blocked"])
             if front_occlusion_ratio > max_eye_front_occlusion:
                 add_issue(
                     eye_issues, "eye_front_occluded_by_face", object=name,
@@ -1545,6 +1749,9 @@ def audit_eye_meshes_data(
             "sclera_span_deg": round(sclera_span_deg, 2),
             "front_occlusion_ratio": round(front_occlusion_ratio, 5) if front_occlusion_ratio is not None else None,
         }
+
+        if aperture is not None:
+            eye_summaries[name]["aperture"] = aperture
 
     eyelash_summaries = {}
     if eyelash_meshes is not None:
@@ -1930,6 +2137,7 @@ def audit_eye_meshes(
     shadow_objects=None,
     cornea_objects=None,
     face_object=None,
+    socket_objects=None,
     max_recess_mm=3.5,
     max_concavity_mm=1.5,
     max_inward_normal_ratio=0.05,
@@ -1950,6 +2158,16 @@ def audit_eye_meshes(
         return result
 
     eye_meshes = extract(eye_objects)
+    socket_meshes = None
+    if socket_objects is not None:
+        sockets = extract(socket_objects)
+        for sock in _meshes(socket_objects):
+            colors = {i: _socket_flat_rgb(slot.material) for i, slot in enumerate(sock.material_slots)}
+            sockets[sock.name]["face_rgb"] = [colors.get(p.material_index) for p in sock.data.polygons]
+        if (len(sockets) != len(eye_meshes) or len(sockets) != len(socket_objects)
+                or len(eye_meshes) != len(eye_objects)):
+            raise ValueError("Provide one unique socket per eye, in eye order")
+        socket_meshes = {eye.name: sockets[sock.name] for eye, sock in zip(eye_objects, socket_objects)}
     eyelash_meshes = extract(eyelash_objects) if eyelash_objects else ([] if eyelash_objects is not None else None)
     if isinstance(eyelash_meshes, list):
         eyelash_meshes = {}
@@ -2002,6 +2220,7 @@ def audit_eye_meshes(
         shadow_meshes=shadow_meshes,
         cornea_meshes=cornea_meshes,
         face_mesh=face_mesh,
+        socket_meshes=socket_meshes,
         eye_materials=eye_materials,
         highlight_materials=highlight_materials,
         shadow_materials=shadow_materials,
@@ -2595,6 +2814,8 @@ def _parser():
     sub.add_argument("--shadow-objects", nargs="+")
     sub.add_argument("--cornea-objects", nargs="+")
     sub.add_argument("--face-object")
+    sub.add_argument("--socket-objects", nargs="+",
+                     help="Socket lining meshes in eye order. Requires --face-object and matched rims.")
     sub.add_argument("--max-recess-mm", type=float, default=3.5)
     sub.add_argument("--max-concavity-mm", type=float, default=1.5)
     sub.add_argument("--max-inward-normal-ratio", type=float, default=0.05)
@@ -2722,6 +2943,7 @@ def main(argv=None):
                     shadow_objects=resolve_objs(args.shadow_objects),
                     cornea_objects=resolve_objs(args.cornea_objects),
                     face_object=face_obj,
+                    socket_objects=resolve_objs(args.socket_objects),
                     max_recess_mm=args.max_recess_mm,
                     max_concavity_mm=args.max_concavity_mm,
                     max_inward_normal_ratio=args.max_inward_normal_ratio,
