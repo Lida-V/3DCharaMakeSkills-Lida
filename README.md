@@ -2,13 +2,13 @@
 
 日本語 · [English](README.en.md)
 
-画像から3Dキャラクターを作るための、AIエージェント用スキルです（日本語・英語、プレビュー版 1.22.0-preview）。素材の用意、3D生成、形・顔・手・髪・衣装・翼の修正、骨とウェイト、表情、材質、VRMの出力までを、AIへ頼む文と図つきでまとめています。
+画像から3Dキャラクターを作るための、AIエージェント用スキルです（日本語・英語、プレビュー版 1.23.0-preview）。素材の用意、3D生成、形・顔・手・髪・衣装・翼の修正、骨とウェイト、表情、材質、VRMの出力までを、AIへ頼む文と図つきでまとめています。
 
 **Tripoなどの3Dモデル生成サービスでベースを作り、Blenderなどで仕上げる制作手順です。商用利用も可能です。**
 
 ## 症状から調べる
 
-**ローカル版 1.22.0-preview** · [導入手順](#入手して使う) · [変更履歴](CHANGELOG.md)
+**ローカル版 1.23.0-preview** · [導入手順](#入手して使う) · [変更履歴](CHANGELOG.md)
 
 | 症状 | 最初に確認すること | 次の検査 |
 | --- | --- | --- |
@@ -25,9 +25,9 @@
 | 収録物 | 数 | 内容 |
 | --- | --- | --- |
 | スキル | 1 | `lida-avatar-workflow`。入口の [SKILL.md](skills/lida-avatar-workflow/SKILL.md) から、今の工程に要る章だけを読む |
-| 参照章 | 51章 | 参照フォルダの案内を除く。全章に日本語版と英語版があります |
+| 参照章 | 52章 | 参照フォルダの案内を除く。全章に日本語版と英語版があります |
 | 図解 | 48組 | PNG・SVGの自作模式図。[図解索引](skills/lida-avatar-workflow/references/diagram-index.md) |
-| Pythonファイル | 29本 | 任意パネルを含む `lida_*.py` 28本と出典記載用1本 |
+| Pythonファイル | 30本 | 任意パネルを含む `lida_*.py` 29本と出典記載用1本 |
 | 参照モデル | 3体 | 完成したVRM 1.0（チャイナ和服 r35・ファイター r1）と、フェイシャルリグ付きのBlend（エリース）。公式ZIPに同梱（専用条件） |
 
 ### 工程ごとの章
@@ -73,6 +73,7 @@
 | `lida_rig_return.py` | オートリグの返却を送ったFBXの枠へ戻し、骨と重みだけを自分のモデルへ写す。枝の外の重み・頭だけ回したずれ・高さごとの重みを数える | [Tripoのオートリグ](skills/lida-avatar-workflow/references/tripo-autorig.md) |
 | `lida_spring_check.py` | VRMの揺れを試しの動きで計算し、基準姿勢のずれ・親からの遅れ・止めた後を鎖ごとに数える | [二次揺れ](skills/lida-avatar-workflow/references/secondary-motion.md) |
 | `lida_spring_build.py` | 髪・すそ・袖・尾・垂れ飾りの揺れ物の骨と重みを表から作り、VRMの揺れの値・当たり判定・末端の骨を足す | [二次揺れ](skills/lida-avatar-workflow/references/secondary-motion.md) |
+| [`lida_camera_review.py`](skills/lida-avatar-workflow/scripts/lida_camera_review.py) | 8-1Bで頬の膨らみを単独確認。8-1Cで目元の補正をそろえ、追加層の有無を比較する。 | [頬の基本動作とカメラ連動補正](skills/lida-avatar-workflow/references/camera-review.md) |
 | [`lida_rig_motion.py`](skills/lida-avatar-workflow/scripts/lida_rig_motion.py) | 開脚と左右の手足の回転、重みのずれ、辺の伸縮と戻りを検査。`--frames` で実際の動きの急回転も抽出 | [オートリグの動作検査](skills/lida-avatar-workflow/references/rig-motion.md) |
 | `lida_pose_stretch.py` | 全身にいくつかのポーズを付けて物体ごとに伸びた辺を数え、伸びた辺の周りだけ重みをならし、全部のポーズで数え直す | [曲がるメッシュ](skills/lida-avatar-workflow/references/mesh-weight.md) |
 | `lida_retexture_kit.py` | 再テクスチャの組を1物体・1材質で書き出してガイドを描き、参照画像の外枠を合わせ、返却のUVを点と面の向きで照らして角ごとに写す | [Tripoでの再テクスチャ](skills/lida-avatar-workflow/references/tripo-retexture.md) |
@@ -120,7 +121,7 @@
 
 ## 入手して使う
 
-1. ローカルの `dist/3DCharaMakeSkills-Lida-1.22.0-preview.zip` を展開します。[公開済みの旧版（1.21.1-preview）](https://github.com/Lida-V/3DCharaMakeSkills-Lida/releases/tag/v1.21.1-preview)には今回の追加分がありません。GitHubの自動生成ソースZIPにはモデル本体が含まれません。
+1. ローカルの `dist/3DCharaMakeSkills-Lida-1.23.0-preview.zip` を展開します。[公開済みの旧版（1.21.1-preview）](https://github.com/Lida-V/3DCharaMakeSkills-Lida/releases/tag/v1.21.1-preview)には今回の追加分がありません。GitHubの自動生成ソースZIPにはモデル本体が含まれません。
 2. `skills/lida-avatar-workflow` を、参照文書・画像・LICENSE・NOTICE・補助スクリプトを含め、エージェントのスキル保存先へ丸ごとコピーします。`SKILL.md`だけにしないでください。
 3. スキルを読み込ませ、次の導入確認を依頼します。読むだけの利用者にPythonやシェーダーの導入は必要ありません。
 
@@ -144,7 +145,7 @@
 
 ## Skillsに含まれる完成参照モデル
 
-1.22.0-preview の一式ZIPには、参照モデル3体と専用条件を `skills/lida-avatar-workflow/assets/model-reference/` に収録しています。チャイナ和服 r35 は VRM 1.0 です。スキルフォルダごと導入すると3体すべてを参照できます。
+1.23.0-preview の一式ZIPには、参照モデル3体と専用条件を `skills/lida-avatar-workflow/assets/model-reference/` に収録しています。チャイナ和服 r35 は VRM 1.0 です。スキルフォルダごと導入すると3体すべてを参照できます。
 
 このモデルはSkillsの制作参照資料です。顔・手指・関節・袖・材質・表情・揺れの関係を実物で学べます。[何を見るか・AIへの依頼例](skills/lida-avatar-workflow/references/model-reference.md)から必要な部位だけを参照してください。
 

@@ -2,6 +2,8 @@
 
 Step 5　[開脚・片脚上げ・手首と足首の回旋・戻りの検査](rig-motion.md)。保存版で9動作の途中を測り、連続再生の目視記録も残す。
 
+8-1B / 8-1C　[頬の基本動作とカメラ連動補正](camera-review.md)　8-1Bで頬の膨らみを単独確認。8-1Cで目元の補正をそろえ、追加層の有無を比較する。
+
 4-4 / 9　[頬の主輪郭と顎下の補助線を作る](chin-ink.md)　·　8-1B / 8-1C　[歯列の断面と笑顔で見える弧を作る](dental-build.md)
 
 4-2 / 5 / 6　[膝の局所リトポと曲げ検査](knee-edge-placement.md)・[ウェイトと補助骨](mesh-weight.md)　·　8-2　[顔のウェイトとr4の検査](expression-adjustment.md)

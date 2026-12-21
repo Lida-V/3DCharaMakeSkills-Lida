@@ -2,6 +2,8 @@
 
 Step 5 · [Wide stance, individual leg lifts, wrist and ankle rotation, and return](references/en/rig-motion.md). Check the saved rig through all nine sequences and record playback observations.
 
+8-1B / 8-1C　[Cheek motion and camera correction](references/en/camera-review.md)　Isolate puff in 8-1B. Compare the extra layer with the same eye correction in 8-1C.
+
 4-4 / 9　[Cheek outline and under-chin accent](references/en/chin-ink.md)　·　8-1B / 8-1C　[Dental sections and the visible arc](references/en/dental-build.md)
 
 4-2 / 5 / 6　[Knee retopology and bend test](references/en/knee-edge-placement.md) · [Weights and helpers](references/en/mesh-weight.md)　 ·　8-2　[Facial weights and the r4 example](references/en/expression-adjustment.md)

@@ -1,5 +1,7 @@
 # Adjust expressions without breaking the facial mesh
 
+8-1B / 8-1C　[Cheek motion and camera correction](camera-review.md)　Isolate puff in 8-1B. Compare the extra layer with the same eye correction in 8-1C.
+
 [日本語 / Japanese](../expression-adjustment.md)
 
 Before posing, restore the [model shader and edited normals](model-toon.md) and match the neutral reference after rigging. Compare clay, wireframe and toon for both basic and extended expressions. Keep connectivity and vertex order fixed.

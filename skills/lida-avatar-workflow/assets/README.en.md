@@ -12,7 +12,7 @@ Redistribution of the model and sale of modified versions are prohibited. Its [m
 
 The Elyse reference model `model-reference/elyse/Elyse-Reference-r4.blend` (a Blend with facial rig) is also included. See the [observation guide](../references/en/model-reference.md#elyse-blend-with-facial-rig); its [model-specific terms](model-reference/elyse/MODEL-TERMS.en.md) apply.
 
-GitHub Code / Source code ZIP contains maintenance source. Use the `3DCharaMakeSkills-Lida-1.22.0-preview.zip` to install the model together with the skill.
+GitHub Code / Source code ZIP contains maintenance source. Use the `3DCharaMakeSkills-Lida-1.23.0-preview.zip` to install the model together with the skill.
 
 ## Origin and role
 

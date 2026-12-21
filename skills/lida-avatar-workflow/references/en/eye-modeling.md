@@ -1,5 +1,7 @@
 # Build eyeballs, pupils, and gaze
 
+8-1B / 8-1C　[Cheek motion and camera correction](camera-review.md)　Isolate puff in 8-1B. Compare the extra layer with the same eye correction in 8-1C.
+
 ## Separate eyelid, socket and lash defects
 
 Before building expressions check the aperture for branching or overlapping edges. Restore a continuous rim before moving the eyeball. Preserve bangs and original lash references. Match the lining to the sclera and check sockets, depth and material contrast with [eye-audit](model-tools.md). Test gaze and blink independently and together, including intermediate values. Match the approved closed arcs for normal and smiling eyes without adding jaw motion.
@@ -38,7 +40,7 @@ In 8-1A prepare review footage after [eye-base]. Configure optional external foo
 
 ## Inspect view-dependent eye deformation in a continuous orbit
 
-In 8-1A and again after integration in 8-1C, reopen the same saved model and render both local videos. Present the moving comparison first. External references, frontal clips or five stills cannot replace it. Keep 8-1B focused on the jaw and mouth and retain 8-2.
+In 8-1A and again after integration in 8-1C, reopen the same saved model and render both local videos. Present the moving comparison first. External references, frontal clips or five stills cannot replace it. Keep 8-1B focused on the jaw, mouth and chewing puff and retain 8-2.
 
 - [eye-orbit] pairs correction off and on with all hair and accessories hidden. Sweep continuously between profiles through both 45° views and a level frontal crossing. Include low and high angles on the return. Never hold or reset to front on an expression change. Match scale, light and poses. Keep gaze head-relative. Show open, half and closed eyes at oblique angles and wink on both sides.
 - [eye-orbit-hair] pairs the corrected hair-off and hair-on views in sync. Protect hair and, in 8-1A, the mouth and jaw. Preserve globe shape. Drive local lid and lash correction smoothly from head-relative camera direction and release it at level front. Camera motion alone cannot establish deformation.

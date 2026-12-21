@@ -16,7 +16,7 @@
 
 エリースの参照モデル `model-reference/elyse/Elyse-Reference-r4.blend`（フェイシャルリグ付きのBlend）も同梱します。[観察ガイド](../references/model-reference.md#エリースblendフェイシャルリグ付き)を参照し、[モデル専用条件](model-reference/elyse/MODEL-TERMS.md)を適用します。
 
-GitHubのCode / Source code ZIPは保守用ソースです。モデルも一緒に導入する場合は`3DCharaMakeSkills-Lida-1.22.0-preview.zip`を使ってください。
+GitHubのCode / Source code ZIPは保守用ソースです。モデルも一緒に導入する場合は`3DCharaMakeSkills-Lida-1.23.0-preview.zip`を使ってください。
 
 ## 出所と役割
 
