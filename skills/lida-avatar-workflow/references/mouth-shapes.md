@@ -2,7 +2,7 @@
 
 [歯列の断面と笑顔で見える弧を作る](dental-build.md)
 
-顔と結合済みの歯は[同梱r4の検査](expression-adjustment.md)を先に行う。顎骨を新設する手順は口の動きを新規制作する場合に使う。唇の断面は[表情補助コード](../scripts/lida_facial_builder.py)の `lip_profile_audit` を使う。
+顔と結合済みの歯は[同梱r5の検査](expression-adjustment.md)を先に行う。顎骨を新設する手順は口の動きを新規制作する場合に使う。唇の断面は[表情補助コード](../scripts/lida_facial_builder.py)の `lip_profile_audit` を使う。
 
 [口周りの頂点補正（任意）](mouth-topology.md)
 

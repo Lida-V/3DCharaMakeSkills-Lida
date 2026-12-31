@@ -2,7 +2,7 @@
 
 Build in 8-1B and review deformation in 8-1C and 9. Skip toothless designs. See [mouth poses](mouth-shapes.md) and the [helper](../../scripts/lida_dental_arch.py).
 
-**Check existing geometry first.** The following construction steps apply to new separate arches. For the integrated teeth in [Elyse r4](expression-adjustment.md), inspect the existing vertex groups and keyed motion. Use `intersections` only for distinct meshes. It cannot detect self-intersection within one mesh.
+**Check existing geometry first.** The following construction steps apply to new separate arches. For the integrated teeth in [Elyse r5](expression-adjustment.md), inspect the existing vertex groups and keyed motion. Use `intersections` only for distinct meshes. It cannot detect self-intersection within one mesh.
 
 ![Top, side, front and half-smile sections](../../assets/dental-build.png)
 

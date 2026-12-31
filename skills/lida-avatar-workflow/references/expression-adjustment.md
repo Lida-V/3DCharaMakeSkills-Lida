@@ -76,19 +76,19 @@ J_Face 系の名称を使う直立した顔ボーンリグ用。既存の出力�
 
 顔リグの8-2完了時は shape_key_sweep と face_weights の2件を audit_evidence に含める。別構造や推定の誤検出は、実測を添えた同等の検査JSON（tool が face_weights、status が ok、finding_count が0、計測内容を含む）で確認する。元の検出レポートは書き換えない。
 
-### エリース r4 のキーを使った検査
+### エリース r5 のキーを使った検査
 
-同梱の r4 は `Face.Head52` の中に上下の歯の頂点グループがあります。どちらも頭に追従し、下歯は `jawOpen` キーで動きます。顎の回転を重ねたり、別の歯列を追加したりせずに、`skills/lida-avatar-workflow` から未使用のレポート名で実行します。
+同梱の r5 は `Face.Head52` の中に上下の歯の頂点グループがあります。どちらも頭に追従し、下歯は `jawOpen` キーで動きます。顎の回転を重ねたり、別の歯列を追加したりせずに、`skills/lida-avatar-workflow` から未使用のレポート名で実行します。
 
 ```sh
-blender -b --factory-startup --disable-autoexec assets/model-reference/elyse/Elyse-Reference-r4.blend --python-exit-code 1 -P scripts/lida_face_weights.py -- --preset elyse-r4 --report face-r4.json
+blender -b --factory-startup --disable-autoexec assets/model-reference/elyse/Elyse-Reference-r5.blend --python-exit-code 1 -P scripts/lida_face_weights.py -- --preset elyse-r5 --report face-r5.json
 ```
 
 このモードでは歯と口内の頭への重み、`jawOpen` による上下歯の変位、肌と上下まつ毛の瞬きキーの変位方向を調べます。骨単独の閉眼、唇による遮蔽、交差、書き出し後の動作は別に確認します。顔ボーンで動かすリグには通常のウェイト検査を使います。[歯の露出の確認](dental-build.md)
 
 ## 表情レベルの選び方（表情工程で確定）
 
-以下の `SCRIPTED = 0` は、組み込みドライバーで新規リグを作る場合の検査条件です。既存の参照モデルを調べるときは、先に種類と駆動先を記録します。エリース参照モデル r4 は式を使う `SCRIPTED` ドライバーを102本持ちます。これらを保持して開き直し、対応する表情が動くことを確認します。
+以下の `SCRIPTED = 0` は、組み込みドライバーで新規リグを作る場合の検査条件です。既存の参照モデルを調べるときは、先に種類と駆動先を記録します。エリース参照モデル r5 は式を使う `SCRIPTED` ドライバーを102本持ちます。これらを保持して開き直し、対応する表情が動くことを確認します。
 
 表情の作り込みは用途と使用先に合わせて本工程で選択する。既定は **標準表情** とし、必要以上に重い構成を自動適用しない。
 

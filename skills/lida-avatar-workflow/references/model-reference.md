@@ -6,7 +6,7 @@
 
 ## 一緒に取得・配置する
 
-1. `3DCharaMakeSkills-Lida-1.23.0-preview.zip`を取得し、展開します。参照VRMは約41MBで、このZIPに含まれます。
+1. `3DCharaMakeSkills-Lida-1.23.1-preview.zip`を取得し、展開します。参照VRMは約41MBで、このZIPに含まれます。
 2. `skills/lida-avatar-workflow`フォルダを、`assets`・`references`・`scripts`・利用条件を含めて丸ごとスキル保存先へコピーします。参照モデルの場所は`assets/model-reference/china-wafuku/ChinaWafuku-Reference-r35.vrm`です。
 3. [モデル専用条件](../assets/model-reference/china-wafuku/MODEL-TERMS.md)を確認し、制作で必要な部位だけをVRM対応ソフトの別セッションで観察します。読むだけでモデル処理や環境変更を始めません。
 
@@ -14,7 +14,7 @@ GitHubの **Code → Download ZIP / Source code ZIP** は保守用ソースで�
 
 ## エリース（Blend・フェイシャルリグ付き）
 
-`assets/model-reference/elyse/Elyse-Reference-r4.blend` は、顔と体を結合した編集用の参照モデルです。Blender 5.3.1 で保存し、骨151本、ドライバー360本、内蔵画像32枚を収録しています。作業中のファイルとは別に開き、変更を試すときはコピーを使います。
+`assets/model-reference/elyse/Elyse-Reference-r5.blend` は、顔と体を結合した編集用の参照モデルです。Blender 5.3.1 で保存し、骨151本、ドライバー360本、内蔵画像32枚を収録しています。作業中のファイルとは別に開き、変更を試すときはコピーを使います。
 
 1. `Face.Head52` のシェイプキーで、ARKit 52項目を確認します。`eyeBlinkLeft` を1にして左まぶたとまつ毛を、`jawOpen` を0.6にして口と舌を見比べ、確認後は0に戻します。
 2. ポーズモードで `LowerLeg.L` または `LowerLeg.R` をローカルの負のX方向に曲げます。`KneeBend.L` と `KneeBend.R`、左右の `AFXF_Knee` 補正、太ももとふくらはぎの厚みを確認します。深く曲げたときは布の重なりも確認します。

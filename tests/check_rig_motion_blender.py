@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Lida
-"""Run only on a disposable background session of the bundled Elyse r4."""
+"""Run only on a disposable background session of the bundled Elyse r5."""
 import sys
 from pathlib import Path
 import bpy
@@ -9,7 +9,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_rig_motion import module
 
-if not bpy.app.background or Path(bpy.data.filepath).name != "Elyse-Reference-r4.blend":
+if not bpy.app.background or Path(bpy.data.filepath).name != "Elyse-Reference-r5.blend":
     raise RuntimeError("Requires a background copy of the bundled reference")
 m = module()
 mapping = {side + part: ("Forearm" if part == "LowerArm" else part) + "." + suffix

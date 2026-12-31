@@ -11,7 +11,7 @@ Step 5　[開脚・片脚上げ・手首と足首の回旋・戻りの検査](re
 
 4-4 / 9　[頬の主輪郭と顎下の補助線を作る](references/chin-ink.md)　·　8-1B / 8-1C　[歯列の断面と笑顔で見える弧を作る](references/dental-build.md)
 
-4-2 / 5 / 6　[膝の局所リトポと曲げ検査](references/knee-edge-placement.md)・[ウェイトと補助骨](references/mesh-weight.md)　·　8-2　[顔のウェイトとr4の検査](references/expression-adjustment.md)
+4-2 / 5 / 6　[膝の局所リトポと曲げ検査](references/knee-edge-placement.md)・[ウェイトと補助骨](references/mesh-weight.md)　·　8-2　[顔のウェイトとr5の検査](references/expression-adjustment.md)
 
 [日本語](SKILL.md) · [English](SKILL.en.md)
 
@@ -41,7 +41,7 @@ Lida制作の試行錯誤から、再利用できる判断と具体的な指示�
 
 ベース再テクスチャ後、リグ前に原画、UV、使用先から[モデル専用のトゥーンシェーダー](references/model-toon.md)を新規構築する。**輪郭線を保存モデルに実装する**。標準トゥーンを基準に頬・顎・髪の線を確認し、再読込後の同一画角で線あり・なしを比較する。**リップは中央から口角の手前で肌色に消えるグラデーションにする。口全体を一色で塗らない。** 口幅・閉口線・口腔は保持する。表情動画は[カメラ軌道とキャラクター固有の演技を分け](references/expression-adjustment.md)、表情ごとに正面に戻さない。4-2・8-1A・8-1Cで最初に [eye-base] 動画で目頭の段差を検査・解消する。外部の参考動画は8-1Aでのみ設定。8-1Aと統合後の8-1Cで [eye-lids] と eye_detail により閉眼・線・全コマの交差・法線・遮蔽・材質を検査。8-1Aと8-1Cで[連続回転動画による画角変形の検収](references/eye-modeling.md)を必須にする。8-1A 目 → 8-1B 口と顎 → 8-1C 統合表情 → 8-2 拡張の順。髪なしの目の造形確認と、基本表情から顎骨で開口する検査を必須にする。[睫毛の品質](references/eye-modeling.md)をリグ・表情追加・軽量化・書き出し後も維持する。基準を保存し、再読込して両目の動きを比較する。指定の画風を優先し、[別配布のシェーダー](references/shader-setup.md)は指定時だけ確認する。[口周りの頂点補正](references/mouth-topology.md)は新規プロジェクトで既定ON。保存済みのOFFを尊重し、リグ前の複製で表情スタイルに合わせて行う。専用シェーダーで表情を検品し、最後に微調整する。
 
-[完成モデルの参照手順](references/model-reference.md)に従い、同梱のチャイナ和服新キャラr35を、形・骨・ウェイト・材質・表情・揺れの関係を読む構成要素として使う。保存場所は`assets/model-reference/china-wafuku/ChinaWafuku-Reference-r35.vrm`。必要な部位の制作依頼で構造を観察し、読むだけでモデル処理や環境変更を始めない。モデル本体の再配布・改変による販売は禁止なので、モデルを含む一式ZIPは再配布しない。資料・コードだけを分けた利用・配布は従来の各条件に従う。[モデル専用条件](assets/model-reference/china-wafuku/MODEL-TERMS.md)を確認する。 ARKit 52項目、顔と口内の連動、膝の補助骨と補正を調べるときは、同梱のエリースのBlend（`assets/model-reference/elyse/Elyse-Reference-r4.blend`）を使う。条件は同じ内容の[専用条件](assets/model-reference/elyse/MODEL-TERMS.md)。
+[完成モデルの参照手順](references/model-reference.md)に従い、同梱のチャイナ和服新キャラr35を、形・骨・ウェイト・材質・表情・揺れの関係を読む構成要素として使う。保存場所は`assets/model-reference/china-wafuku/ChinaWafuku-Reference-r35.vrm`。必要な部位の制作依頼で構造を観察し、読むだけでモデル処理や環境変更を始めない。モデル本体の再配布・改変による販売は禁止なので、モデルを含む一式ZIPは再配布しない。資料・コードだけを分けた利用・配布は従来の各条件に従う。[モデル専用条件](assets/model-reference/china-wafuku/MODEL-TERMS.md)を確認する。 ARKit 52項目、顔と口内の連動、膝の補助骨と補正を調べるときは、同梱のエリースのBlend（`assets/model-reference/elyse/Elyse-Reference-r5.blend`）を使う。条件は同じ内容の[専用条件](assets/model-reference/elyse/MODEL-TERMS.md)。
 
 ## 必要な説明だけ読む
 

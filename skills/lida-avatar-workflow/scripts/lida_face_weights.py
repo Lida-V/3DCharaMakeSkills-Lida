@@ -86,7 +86,7 @@ def blink_probe(obj, lashes, keys, xyz, lateral, mm, side, names):
             "rim_target_error_mm": round(float(np.max(np.abs(shift[ids] - target[ids]))), 3)}
 
 
-def elyse_r4_names():
+def elyse_r5_names():
     names = {"Head_Face": "Face.Head52", "Oral_Cavity": "Oral.Inner",
              "J_Bip_C_Head": "Head", "J_Adj_C_Jaw": "Jaw",
              "J_Face_Lip_U_C": "LipUpper", "J_Face_Lip_D_C": "LipLower"}
@@ -160,7 +160,7 @@ def reference_shapes(face, mm, name):
             blink[side][part + "_median_z_mm"] = stroke
             if sign * stroke <= .001:
                 flag("check_lash_direction", lash.name)
-    return dict(tool="lida_face_weights", mode="elyse-r4-shape-keys", face=face.name,
+    return dict(tool="lida_face_weights", mode="elyse-r5-shape-keys", face=face.name,
                 jaw_open=arches, oral_vertices=len(cavity), blink=blink, findings=issues,
                 status="findings" if issues else "ok", finding_count=len(issues),
                 unverified=["facial bone weights", "evaluated motion and closure",
@@ -169,7 +169,7 @@ def reference_shapes(face, mm, name):
 
 def audit(args):
     import bpy
-    mapping = elyse_r4_names() if getattr(args, "preset", None) == "elyse-r4" else {}
+    mapping = elyse_r5_names() if getattr(args, "preset", None) == "elyse-r5" else {}
     if args.map:
         custom = json.loads(Path(args.map).read_text(encoding="utf-8"))
         if not isinstance(custom, dict) or not all(isinstance(v, str) and v.strip() for v in custom.values()):
@@ -179,7 +179,7 @@ def audit(args):
         return mapping.get(key, key)
     face = bpy.data.objects[name("Head_Face")]
     mm = bpy.context.scene.unit_settings.scale_length * 1000
-    if getattr(args, "preset", None) == "elyse-r4":
+    if getattr(args, "preset", None) == "elyse-r5":
         return reference_shapes(face, mm, name)
     arm = face.find_armature()
     if arm is None:
@@ -281,7 +281,7 @@ def measure(obj, key, x, xyz, threshold):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--report", required=True)
-    parser.add_argument("--preset", choices=["elyse-r4"], help="Check keyed teeth and blink deltas on the bundled reference, skip the bone audit")
+    parser.add_argument("--preset", choices=["elyse-r5"], help="Check keyed teeth and blink deltas on the bundled reference, skip the bone audit")
     parser.add_argument("--map", help="JSON mapping canonical to actual object, material, bone and key names")
     parser.add_argument("--threshold", type=float, default=0.02)
     parser.add_argument("--corner-mm", type=float, default=20)

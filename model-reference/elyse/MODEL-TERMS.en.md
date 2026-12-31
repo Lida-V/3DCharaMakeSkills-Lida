@@ -2,7 +2,7 @@
 
 [日本語](MODEL-TERMS.md) · English
 
-© 2026 Lida. These terms cover `assets/model-reference/elyse/Elyse-Reference-r4.blend` in the official complete Skills ZIP and its constituent mesh, bone, weight, shape key, driver, material, image, and other asset data. They also apply to the identical file in the standalone reference ZIP (`model-reference-elyse-r4`). The model is a production-reference component of the Skills, with terms separate from the documentation, diagrams, and helper code.
+© 2026 Lida. These terms cover `assets/model-reference/elyse/Elyse-Reference-r5.blend` in the official complete Skills ZIP and its constituent mesh, bone, weight, shape key, driver, material, image, and other asset data. They also apply to the identical file in the standalone reference ZIP (`model-reference-elyse-r5`). The model is a production-reference component of the Skills, with terms separate from the documentation, diagrams, and helper code.
 
 ## Permission
 
@@ -19,6 +19,8 @@ These terms do not prohibit selling **a different, independently created model**
 - Do not impose these model-specific terms on the Skills pack or its separately licensed GPL code.
 
 ## What the Blend contains
+
+Revision r5 rebuilds the hand shape, nails, finger joints and finger weights. Other parts, expression keys, drivers and images are unchanged from r4.
 
 Revision r4 removes production notes and local paths from the combined model. It retains the 52 ARKit channels, knee correctives, 102 scripted drivers and 32 packed images.
 

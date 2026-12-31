@@ -28,15 +28,15 @@ Step 5　[開脚・片脚上げ・手首と足首の回旋・戻りの検査](ri
 3. **同じリグで再検査する。** 接続変更後はUVの継ぎ目、分割法線、材質、ウェイト、各相対キーを表面の対応から復元します。異なる網目の頂点番号を同一視せず、内膝への反対脚の重み混入も確認。穴、二重面、面の反転、伸び、衣装からの露出を調べ、出力した三角面で曲げ戻します。
 4. **左右・角度・コピーごとに比較する。** 膝の上下の同じ位置で前後厚、幅、断面積を各自の立位と比較します。ワイヤー、無地、仕上げ材質の画像を残し、警告が減っても膝頭の平坦化、膝裏の深い溝、新しい膨らみがあれば採用を保留します。
 
-### エリース r4 で曲げ検査を再現する
+### エリース r5 で曲げ検査を再現する
 
 `skills/lida-avatar-workflow` から未使用のレポート名で実行します。作例は頭部と脚が結合されたメッシュです。別モデルでは軸と角度を合わせ直してください。
 
 ```sh
-blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P scripts/lida_joint_check.py -- check --input assets/model-reference/elyse/Elyse-Reference-r4.blend --rig Elyse_Rig --mesh Face.Head52 --joint LowerLeg.L LowerLeg.R --axis local-x --angles 0 -45 -90 -120 -90 -45 0 --report knee-r4.json
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P scripts/lida_joint_check.py -- check --input assets/model-reference/elyse/Elyse-Reference-r5.blend --rig Elyse_Rig --mesh Face.Head52 --joint LowerLeg.L LowerLeg.R --axis local-x --angles 0 -45 -90 -120 -90 -45 0 --report knee-r5.json
 ```
 
-[関節検査](mesh-weight.md)は指定した姿勢で中心からの距離の変化と辺長比を測ります。JSONで骨先の向きと警告を確認します。終了コード2は指摘または引数の誤りです。断面積や厚みは別に測り、途中の補間と衣装の接触は動画で確認します。新しい補助骨が必要な場合は既存制約を調べ、`--knee-front` に左右それぞれのすねの前方軸と符号を指定します。r4には既存の補助骨があるので重ねません。全身の四角面化とUVベイクは別の任意工程です。
+[関節検査](mesh-weight.md)は指定した姿勢で中心からの距離の変化と辺長比を測ります。JSONで骨先の向きと警告を確認します。終了コード2は指摘または引数の誤りです。断面積や厚みは別に測り、途中の補間と衣装の接触は動画で確認します。新しい補助骨が必要な場合は既存制約を調べ、`--knee-front` に左右それぞれのすねの前方軸と符号を指定します。r5には既存の補助骨があるので重ねません。全身の四角面化とUVベイクは別の任意工程です。
 
 ## 実エッジと配置案を分けて読む
 

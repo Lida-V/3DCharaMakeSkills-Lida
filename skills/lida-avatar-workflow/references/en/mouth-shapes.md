@@ -2,7 +2,7 @@
 
 [Dental sections and the visible arc](dental-build.md)
 
-For integrated keyed teeth, use the [r4 reference check](expression-adjustment.md) before attempting new construction. The jaw bone instructions apply when building new mouth motion. For lip profiles, call `lip_profile_audit` from [the facial builder](../../scripts/lida_facial_builder.py) with matching world coordinates in metres (Z up, front along −Y) and ordered outer, crest and inner indices for each section. Inspect intermediate shapes and rendered lip thickness.
+For integrated keyed teeth, use the [r5 reference check](expression-adjustment.md) before attempting new construction. The jaw bone instructions apply when building new mouth motion. For lip profiles, call `lip_profile_audit` from [the facial builder](../../scripts/lida_facial_builder.py) with matching world coordinates in metres (Z up, front along −Y) and ordered outer, crest and inner indices for each section. Inspect intermediate shapes and rendered lip thickness.
 
 [Optional mouth mesh simplification](mouth-topology.md)
 

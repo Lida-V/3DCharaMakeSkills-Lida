@@ -6,7 +6,7 @@ Step 5　[開脚・片脚上げ・手首と足首の回旋・戻りの検査](ri
 
 4-4 / 9　[頬の主輪郭と顎下の補助線を作る](chin-ink.md)　·　8-1B / 8-1C　[歯列の断面と笑顔で見える弧を作る](dental-build.md)
 
-4-2 / 5 / 6　[膝の局所リトポと曲げ検査](knee-edge-placement.md)・[ウェイトと補助骨](mesh-weight.md)　·　8-2　[顔のウェイトとr4の検査](expression-adjustment.md)
+4-2 / 5 / 6　[膝の局所リトポと曲げ検査](knee-edge-placement.md)・[ウェイトと補助骨](mesh-weight.md)　·　8-2　[顔のウェイトとr5の検査](expression-adjustment.md)
 
 [日本語](process-index.md) · [English](en/process-index.md)
 

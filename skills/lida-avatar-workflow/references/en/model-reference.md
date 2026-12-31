@@ -6,7 +6,7 @@ The finished **r35** example of the new China/Wafuku character is included as a 
 
 ## Download and install together
 
-1. Extract `3DCharaMakeSkills-Lida-1.23.0-preview.zip`. It includes the reference VRM, approximately 41 MB.
+1. Extract `3DCharaMakeSkills-Lida-1.23.1-preview.zip`. It includes the reference VRM, approximately 41 MB.
 2. Copy the entire `skills/lida-avatar-workflow` folder to your skill location, including `assets`, `references`, `scripts`, and terms. The reference model is at `assets/model-reference/china-wafuku/ChinaWafuku-Reference-r35.vrm`.
 3. Read the [model-specific terms](../../assets/model-reference/china-wafuku/MODEL-TERMS.en.md), then inspect only the parts needed for production in a separate session of a VRM-compatible tool. Reading alone must not start model processing or environment changes.
 
@@ -14,7 +14,7 @@ GitHub **Code → Download ZIP / Source code ZIP** is the maintenance source and
 
 ## Elyse (Blend with facial rig)
 
-`assets/model-reference/elyse/Elyse-Reference-r4.blend` is an editable reference with the head and body combined. Saved in Blender 5.3.1, it contains 151 bones, 360 drivers and 32 packed images. Open it separately from your work and experiment on a copy.
+`assets/model-reference/elyse/Elyse-Reference-r5.blend` is an editable reference with the head and body combined. Saved in Blender 5.3.1, it contains 151 bones, 360 drivers and 32 packed images. Open it separately from your work and experiment on a copy.
 
 1. Inspect the 52 ARKit shape keys on `Face.Head52`. Set `eyeBlinkLeft` to 1 to check the left lids and lashes, then `jawOpen` to 0.6 to compare the mouth and tongue. Reset both to zero.
 2. In Pose Mode, bend `LowerLeg.L` or `LowerLeg.R` around negative local X. Inspect `KneeBend.L`, `KneeBend.R`, the left and right `AFXF_Knee` correctives, and thigh and calf thickness. Check garment overlap in deep flexion.

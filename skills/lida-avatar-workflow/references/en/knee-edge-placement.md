@@ -28,15 +28,15 @@ Flex each leg separately and return. One example used 0, 45, 75, 95, 110, 125 an
 3. **Retest on the same rig.** After changing connectivity, remap UV seams, split normals, material assignments, weights and each relative shape. Use surface correspondence, never raw indices across different meshes. Inspect the inner knee for transfer from the opposite leg. Check openings, doubled faces, flipped normals, stretches and skin showing through clothes. Reopen the exported triangles and repeat the bend and return.
 4. **Record the difference.** For each side, pose and copy log changes in front-to-back depth, width and area at matched sections above and below the joint. Compare each section against its own rest pose. Keep wire, clay and final shaded captures. Reject a flatter kneecap, a deeper crease or a new bulge even if fewer edges triggered warnings.
 
-### Reproduce a bend on Elyse r4
+### Reproduce a bend on Elyse r5
 
 Run from `skills/lida-avatar-workflow` with a fresh report path. In this example the limbs and head share one mesh. Adapt the axis and angles for other rigs.
 
 ```sh
-blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P scripts/lida_joint_check.py -- check --input assets/model-reference/elyse/Elyse-Reference-r4.blend --rig Elyse_Rig --mesh Face.Head52 --joint LowerLeg.L LowerLeg.R --axis local-x --angles 0 -45 -90 -120 -90 -45 0 --report knee-r4.json
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P scripts/lida_joint_check.py -- check --input assets/model-reference/elyse/Elyse-Reference-r5.blend --rig Elyse_Rig --mesh Face.Head52 --joint LowerLeg.L LowerLeg.R --axis local-x --angles 0 -45 -90 -120 -90 -45 0 --report knee-r5.json
 ```
 
-[Joint check](mesh-weight.md) samples poses and reports radial collapse and edge length ratios. Review the tail direction and warnings in the JSON. Exit 2 can indicate findings or usage errors. A sampled pose does not test temporal interpolation, cross-section volume or every collision. Measure sections separately and play the motion. For a new helper, check for existing constraints and use `--knee-front` once per shin with its own signed front axis. Do not stack helpers on the r4 rig. Full-body quad remeshing and UV baking are separate optional steps.
+[Joint check](mesh-weight.md) samples poses and reports radial collapse and edge length ratios. Review the tail direction and warnings in the JSON. Exit 2 can indicate findings or usage errors. A sampled pose does not test temporal interpolation, cross-section volume or every collision. Measure sections separately and play the motion. For a new helper, check for existing constraints and use `--knee-front` once per shin with its own signed front axis. Do not stack helpers on the r5 rig. Full-body quad remeshing and UV baking are separate optional steps.
 
 ## Read actual edges separately from proposed placement
 

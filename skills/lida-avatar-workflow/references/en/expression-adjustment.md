@@ -64,19 +64,19 @@ Adjust contour lines, neighboring faces, and the motion between expression value
 
 Protect original lashes at 4-2. Rebuild them after hair separation in 8-1. Follow [the eye and jaw review](eye-modeling.md) before completion. Include the basic jaw bone in 8-1 and extend only after approval.
 
-### Check the keyed Elyse r4 reference
+### Check the keyed Elyse r5 reference
 
 The upper and lower teeth are vertex groups inside `Face.Head52`. Both follow the head. The `jawOpen` shape key moves the lower teeth. Do not add a second jaw rotation or build duplicate arches. From `skills/lida-avatar-workflow` run the following with a new report path.
 
 ```sh
-blender -b --factory-startup --disable-autoexec assets/model-reference/elyse/Elyse-Reference-r4.blend --python-exit-code 1 -P scripts/lida_face_weights.py -- --preset elyse-r4 --report face-r4.json
+blender -b --factory-startup --disable-autoexec assets/model-reference/elyse/Elyse-Reference-r5.blend --python-exit-code 1 -P scripts/lida_face_weights.py -- --preset elyse-r5 --report face-r5.json
 ```
 
 The preset checks head weights on teeth and the oral surface, tooth displacement in `jawOpen` and the directions of the blink key deltas on skin and separate lashes. It does not certify bone-driven closure, lip coverage, collisions or exported motion. Use the normal bone audit for a rig built around facial bones. See [dental exposure](dental-build.md).
 
 ## Choosing the expression level (settled in the expression stage)
 
-When building a new rig under the built-in-driver policy below, check that the new drivers meet its `SCRIPTED = 0` target. When inspecting an existing model, inventory its driver types and test what they control before editing. The Elyse r4 reference contains 102 drivers of type `SCRIPTED`. Preserve those drivers and verify the expressions they drive when reopening the model.
+When building a new rig under the built-in-driver policy below, check that the new drivers meet its `SCRIPTED = 0` target. When inspecting an existing model, inventory its driver types and test what they control before editing. The Elyse r5 reference contains 102 drivers of type `SCRIPTED`. Preserve those drivers and verify the expressions they drive when reopening the model.
 
 Choose how far to build expressions in this stage to match the use and destination. The default is **standard expressions**; do not apply a heavier setup than needed automatically.
 

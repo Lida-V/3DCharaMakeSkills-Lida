@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "version": "1.23.0-preview",
+  "version": "1.23.1-preview",
   "status": "distribution-ready",
   "scope": "Production skill, methods, diagrams, helpers, and a reference-model component included in the official complete distribution ZIP. Source checkout stores pinned acquisition metadata; reference dance and other models are excluded.",
   "visual_review_required": true,
@@ -502,12 +502,12 @@
       {
         "source": "README.md",
         "translation": "README.en.md",
-        "source_sha256": "5ec9dfaa0f17100f93df9b42cd1b141777237353d6a0e41b1c105df09e512bd4"
+        "source_sha256": "b87f3d9fe3f65d415c6e6e7c1fbf67d92637e3d7624026a62f4dc70133f07a5b"
       },
       {
         "source": "UPDATING.md",
         "translation": "UPDATING.en.md",
-        "source_sha256": "51cf59e9bd7d41f10e1d66e0b7a30cddd613a720b62a031f0fb1ed177e79d1c6"
+        "source_sha256": "8cebe70edec88243fb235c66ba5369a30c933d72037bfa06d81950eeab209b4c"
       },
       {
         "source": "media/README.md",
@@ -532,17 +532,17 @@
       {
         "source": "skills/lida-avatar-workflow/SKILL.md",
         "translation": "skills/lida-avatar-workflow/SKILL.en.md",
-        "source_sha256": "5ae397b67d2dd667ff35f7bbe8a4f933e079ce02abffd015c19c4924f8ae7c36"
+        "source_sha256": "e5487371f0f79422a5b0cf8483425a038142501113e5acfb30a947a02322de25"
       },
       {
         "source": "skills/lida-avatar-workflow/assets/README.md",
         "translation": "skills/lida-avatar-workflow/assets/README.en.md",
-        "source_sha256": "aede2662d3ef883d824cf0456133280cd516d119d80dfa26cffc0cbd7ec26e0f"
+        "source_sha256": "d9819751ab38db759ec16aefbab4147171807ccd39f909c1387c8d0ec9303eed"
       },
       {
         "source": "skills/lida-avatar-workflow/references/README.md",
         "translation": "skills/lida-avatar-workflow/references/en/README.md",
-        "source_sha256": "5416c6354f3dc546f14da3a962b2e796c0ab61a361b6efcdbe71a3a2ae184065"
+        "source_sha256": "79a75aef6dfcc769f2b59630537861673ee7b3a6c0e8d63332a80b1ef207d8b6"
       },
       {
         "source": "skills/lida-avatar-workflow/references/accessory-materials.md",
@@ -572,7 +572,7 @@
       {
         "source": "skills/lida-avatar-workflow/references/expression-adjustment.md",
         "translation": "skills/lida-avatar-workflow/references/en/expression-adjustment.md",
-        "source_sha256": "98dc02eab9844877a14ad7145fae005b2c6d979dd6cef16af776083465da4103"
+        "source_sha256": "dc5300f9b2680eaaed51ed8146b89e1b2cf1a07b1b6d218e9c07f7339570f9bd"
       },
       {
         "source": "skills/lida-avatar-workflow/references/expression-sheets.md",
@@ -607,7 +607,7 @@
       {
         "source": "skills/lida-avatar-workflow/references/knee-edge-placement.md",
         "translation": "skills/lida-avatar-workflow/references/en/knee-edge-placement.md",
-        "source_sha256": "781148f1ec021be6fc879b372e74541194e3d69da29f54d18d2e1d40335b168b"
+        "source_sha256": "bc22bedac94197ce8bc9c8b11e1dcf4c6b6910b43dfb0ef7bb01e998ea57bed2"
       },
       {
         "source": "skills/lida-avatar-workflow/references/lida-design.md",
@@ -637,7 +637,7 @@
       {
         "source": "skills/lida-avatar-workflow/references/mouth-shapes.md",
         "translation": "skills/lida-avatar-workflow/references/en/mouth-shapes.md",
-        "source_sha256": "ddf403fe231f3c570b50a64f2684729d211e8feeebb3031edb3a007bed84ecb0"
+        "source_sha256": "c7fdc7fb8f0c1f0044a416e6bfa8b2ba0b2bc8fc3b975d9e98ecc0b91a370151"
       },
       {
         "source": "skills/lida-avatar-workflow/references/multiangle-threeview.md",
@@ -647,7 +647,7 @@
       {
         "source": "skills/lida-avatar-workflow/references/process-index.md",
         "translation": "skills/lida-avatar-workflow/references/en/process-index.md",
-        "source_sha256": "bbf139223a7154b0076418d313f210a8d2c661cd4364693cceba43755f9c7ee7"
+        "source_sha256": "058eec7d133f5a89d6d7bdb464082100b984bfe5a4c27b20d5d24292480e5da8"
       },
       {
         "source": "skills/lida-avatar-workflow/references/production-plan.md",
@@ -717,7 +717,7 @@
       {
         "source": "model-reference/china-wafuku/README.md",
         "translation": "model-reference/china-wafuku/README.en.md",
-        "source_sha256": "77eee4f1ef2151b138d51507ea34b3d26ee8d73e67d8834a676155015ab49ec9"
+        "source_sha256": "70af82387d198e5aa49ebfbc1d4f0608e932bb0beb2fb153cd381b819bcff0ee"
       },
       {
         "source": "model-reference/china-wafuku/MODEL-TERMS.md",
@@ -727,7 +727,7 @@
       {
         "source": "skills/lida-avatar-workflow/references/model-reference.md",
         "translation": "skills/lida-avatar-workflow/references/en/model-reference.md",
-        "source_sha256": "78ec92a6196223fd70d368ff2b903fa34de87030823812e39bfc006670bcf7b6"
+        "source_sha256": "7224ce2cf780f8cba637678e5ffd38d05c542886360050300c4eeb556fbeb6ba"
       },
       {
         "source": "skills/lida-avatar-workflow/assets/model-reference/china-wafuku/MODEL-TERMS.md",
@@ -792,17 +792,17 @@
       {
         "source": "model-reference/elyse/README.md",
         "translation": "model-reference/elyse/README.en.md",
-        "source_sha256": "5f7159badbad250575868e9864afb53c2b373aaf1f795f26110914baa185b3ae"
+        "source_sha256": "4d7019c431628009385f101f04a334d44db6205d10a245d09b09b3af827fb593"
       },
       {
         "source": "model-reference/elyse/MODEL-TERMS.md",
         "translation": "model-reference/elyse/MODEL-TERMS.en.md",
-        "source_sha256": "0f13808da5944f2a35682ef0ddeae7a13a345a1805a014d5ff8353461b56302b"
+        "source_sha256": "0a09587fc4a505a90a1d690530ee28b8c4dc5c23a149a7d3644fc88477542a37"
       },
       {
         "source": "skills/lida-avatar-workflow/assets/model-reference/elyse/MODEL-TERMS.md",
         "translation": "skills/lida-avatar-workflow/assets/model-reference/elyse/MODEL-TERMS.en.md",
-        "source_sha256": "0f13808da5944f2a35682ef0ddeae7a13a345a1805a014d5ff8353461b56302b"
+        "source_sha256": "0a09587fc4a505a90a1d690530ee28b8c4dc5c23a149a7d3644fc88477542a37"
       },
       {
         "source": "model-reference/fighter/README.md",
@@ -837,7 +837,7 @@
       {
         "source": "skills/lida-avatar-workflow/references/dental-build.md",
         "translation": "skills/lida-avatar-workflow/references/en/dental-build.md",
-        "source_sha256": "1187f83cb8730923816803d3ded2fe02867a3b326b1813d0acbcdf89ea3334ac"
+        "source_sha256": "a2799551f242200ca9edab07da4cdb43802d8540261985c6064ba70862662f50"
       },
       {
         "source": "skills/lida-avatar-workflow/references/chin-ink.md",
@@ -871,13 +871,13 @@
   },
   "additional_reference_models": [
     {
-      "path": "skills/lida-avatar-workflow/assets/model-reference/elyse/Elyse-Reference-r4.blend",
-      "sha256": "89cd77ead8e36387c5699b89b5bcefb213cfc5febd09f5601623580c3a0900cb",
-      "bytes": 36874518,
-      "archive_url": "https://github.com/Lida-V/3DCharaMakeSkills-Lida/releases/download/model-reference-elyse-r4/Elyse-Reference-r4.zip",
-      "archive_sha256": "9f29169435faff66ddd3ff8dfd61584c656016c29965bd5bca3f01f69014861c",
-      "archive_bytes": 36691618,
-      "archive_member": "Elyse-Reference-r4/Elyse-Reference-r4.blend",
+      "path": "skills/lida-avatar-workflow/assets/model-reference/elyse/Elyse-Reference-r5.blend",
+      "sha256": "35c5715d306bcd023d98fe96c57b038d5b16f9cb6f80098f861e8aa877eefa2a",
+      "bytes": 40286748,
+      "archive_url": "https://github.com/Lida-V/3DCharaMakeSkills-Lida/releases/download/model-reference-elyse-r5/Elyse-Reference-r5.zip",
+      "archive_sha256": "e9238accc898c05b4248784c9ed97e184e2c4e8ca573f67256876af867b905a1",
+      "archive_bytes": 40071180,
+      "archive_member": "Elyse-Reference-r5/Elyse-Reference-r5.blend",
       "terms": [
         "skills/lida-avatar-workflow/assets/model-reference/elyse/MODEL-TERMS.md",
         "skills/lida-avatar-workflow/assets/model-reference/elyse/MODEL-TERMS.en.md"

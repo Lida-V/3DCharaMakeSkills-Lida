@@ -46,7 +46,7 @@ class WorkflowCoverage(unittest.TestCase):
         spec = importlib.util.spec_from_file_location("weights", path)
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
-        names = mod.elyse_r4_names()
+        names = mod.elyse_r5_names()
         self.assertEqual(names["Head_Face"], "Face.Head52")
         for side in "LR":
             self.assertNotEqual(names["Head_Eyelashes_U_" + side], names["Head_Eyelashes_D_" + side])
